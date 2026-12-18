@@ -680,8 +680,8 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
 #rsCode:placeholder-shown,#rtMail:placeholder-shown{direction:rtl!important;letter-spacing:0!important}
 @media (max-width:380px){#auth input.f,#reg input.f,#reg select.f{font-size:15px!important}#auth input.f::placeholder,#reg input.f::placeholder{font-size:13.5px!important}}
 /* v26: original 3D bubbles transition overlay */
-.trb{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:99999;pointer-events:none;display:none;background:transparent}
-.trbv{position:fixed;inset:0;z-index:99998;pointer-events:none;display:none;opacity:0;background:radial-gradient(ellipse at 50% 60%,rgba(40,170,210,.55),rgba(4,40,80,.85))}
+.trbw{position:fixed;inset:0;z-index:99999;pointer-events:none;display:none;overflow:hidden;contain:strict}.trbw i{position:absolute;left:0;top:0;display:block;will-change:transform,opacity}.trbw b{display:block;width:100%;height:100%;background:center/100% 100% no-repeat;will-change:transform}.trbw b.f{border-radius:50%;background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.95) 0 7%,rgba(255,255,255,0) 15%),radial-gradient(circle at 50% 50%,rgba(120,220,255,.08) 55%,rgba(160,235,255,.55) 70%,rgba(255,255,255,.85) 76%,rgba(255,255,255,0) 78%)}
+.trbv{position:fixed;inset:0;z-index:99998;pointer-events:none;display:none;opacity:0;background:radial-gradient(ellipse at 50% 62%,#2aa6cf 0%,#0d5f8f 48%,#04294f 100%);will-change:opacity}
 /* v27: no white drop dots on the blue buttons of the login and sign-up screens */
 #auth .btn:not(.alt):not(.gold):not(.red),#reg .btn:not(.alt):not(.gold):not(.red){background:linear-gradient(180deg,#9ffcff 0%,#33dcec 42%,#07aecd 100%)!important}
 </style>
@@ -745,7 +745,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
 <!-- MENU -->
 <div id="menu" class="screen"><div class="wrap mhome">
   <h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1>
-  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 18.12 · 17:55</div>
+  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 18.12 · 18:10</div>
   <h3 class="sec" id="mGradeH">בחרו כיתה</h3>
   <div class="grades">
     <button class="grade g1" data-g="1" type="button"><i class="gl">א</i><div class="tx"><em>כיתה א'</em><span>כפולות 1, 2, 5, 10</span></div></button>
@@ -5140,15 +5140,18 @@ function renderChips(){if(!me)return;$('mShop').style.display=ecoOK()?'':'none';
 var PICK=null,trBusy=false;
 try{PICK=new Audio('assets/sfx/pick.mp3');PICK.preload='auto'}catch(_){}
 function pickSfx(){musDuck(3600);if(!soundOn||!PICK)return;try{var a=PICK.cloneNode();a.volume=1;var p=a.play();if(p&&p.catch)p.catch(function(){})}catch(_){}}
-/* v26: original transition - the game's own 3D glass bubbles rise and fill the screen, hold while the level is built, then float away; bubble sound made in code */
+/* v32 transition: bubble pictures are drawn once with the game's glass shader, then animated by the browser's compositor
+   (Web Animations, transform/opacity only), so they keep moving smoothly even while the level is being built */
 var TRB=null,TRBMOB=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)||Math.min(screen.width,screen.height)<500;
-function trbInit(){if(TRB!==null)return TRB;if(typeof THREE==='undefined')return false;TRB=false;try{
- var cv=document.createElement('canvas');cv.className='trb';cv.setAttribute('aria-hidden','true');
- var veil=document.createElement('div');veil.className='trbv';document.body.appendChild(veil);document.body.appendChild(cv);
- var r=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:!TRBMOB,premultipliedAlpha:false});r.setClearColor(0x000000,0);
- var sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,1,.1,100);cam.position.set(0,0,10);
- var tU={value:0},geo=new THREE.SphereGeometry(1,TRBMOB?22:30,TRBMOB?16:22),N=TRBMOB?64:100,tints=[[.2,.95,1.],[1.,.45,.85],[.7,.5,1.],[.4,1.,.55]],list=[];
- var base=new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,uniforms:{t:tU,uShift:{value:0},uAlpha:{value:1},uTint:{value:new THREE.Color(1,1,1)}},
+function trbInit(){if(TRB!==null)return TRB;TRB={spr:[]};
+ var veil=document.createElement('div');veil.className='trbv';document.body.appendChild(veil);TRB.veil=veil;
+ var wrap=document.createElement('div');wrap.className='trbw';wrap.setAttribute('aria-hidden','true');document.body.appendChild(wrap);TRB.wrap=wrap;
+ if(typeof THREE==='undefined')return TRB;
+ try{var cv=document.createElement('canvas'),S=192;cv.width=cv.height=S;
+  var r=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true,premultipliedAlpha:false,preserveDrawingBuffer:true});r.setClearColor(0x000000,0);r.setPixelRatio(1);r.setSize(S,S,false);
+  var sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,1,.1,100);cam.position.set(0,0,2.42);
+  var tU={value:0},geo=new THREE.SphereGeometry(1,40,28),tints=[[.2,.95,1.],[1.,.45,.85],[.7,.5,1.],[.4,1.,.55]];
+  var mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,uniforms:{t:tU,uShift:{value:0},uAlpha:{value:1},uTint:{value:new THREE.Color(1,1,1)}},
   vertexShader:'varying vec3 vWN;varying vec3 vWV;varying vec3 vON;void main(){vec4 wp=modelMatrix*vec4(position,1.);vWN=normalize(mat3(modelMatrix)*normal);vWV=cameraPosition-wp.xyz;vON=normal;gl_Position=projectionMatrix*viewMatrix*wp;}',
   fragmentShader:['uniform float t;uniform float uShift;uniform float uAlpha;uniform vec3 uTint;varying vec3 vWN;varying vec3 vWV;varying vec3 vON;',
   'void main(){vec3 N=normalize(vWN),V=normalize(vWV);float ndv=clamp(dot(N,V),0.,1.);float fr=pow(1.-ndv,2.4);vec3 Rr=reflect(-V,N);',
@@ -5161,13 +5164,15 @@ function trbInit(){if(TRB!==null)return TRB;if(typeof THREE==='undefined')return
   ' float rimLight=pow(1.-ndv,5.);vec3 body=uTint*(.14+.34*pow(ndv,1.1));',
   ' vec3 col=body+irid*fr*.9+env*fr*.5+vec3(s1*1.7+s2)+vec3(1.,.98,.92)*(band*(.2+.5*fr)+band2*.22)+uTint*rimLight*.6;',
   ' float a=clamp(.13+fr*.78+s1+s2*.5+band*.2+band2*.1+.12*(1.-ndv),0.,1.)*uAlpha;gl_FragColor=vec4(col,a);}'].join('\n')});
- for(var i=0;i<N;i++){var m=base.clone(),tc=tints[i%4];m.uniforms={t:tU,uShift:{value:Math.random()*6.28},uAlpha:{value:1},uTint:{value:new THREE.Color(tc[0],tc[1],tc[2])}};
-  var me_=new THREE.Mesh(geo,m);me_.visible=false;sc.add(me_);list.push({m:me_,mat:m})}
- TRB={cv:cv,veil:veil,r:r,sc:sc,cam:cam,tU:tU,list:list};
- /* compile the bubble shader now, so the first transition does not stutter while it compiles */
- try{list[0].m.visible=true;r.setSize(2,2,false);r.compile(sc,cam);r.render(sc,cam);list[0].m.visible=false}catch(_){}
-}catch(e){TRB=false}return TRB}
-setTimeout(trbInit,1500);
+  var m=new THREE.Mesh(geo,mat);sc.add(m);
+  for(var i=0;i<8;i++){var tc=tints[i%4];mat.uniforms.uTint.value.setRGB(tc[0],tc[1],tc[2]);mat.uniforms.uShift.value=i*.83+.4;tU.value=i*.37;m.rotation.set(i*.5,i*.9,0);
+   r.clear();r.render(sc,cam);TRB.spr.push(cv.toDataURL('image/png'))}
+  geo.dispose();mat.dispose();r.dispose();try{r.forceContextLoss()}catch(_){}
+ }catch(e){TRB.spr=[]}
+ /* load the pictures now so the first transition has them ready */
+ TRB.spr.forEach(function(u){var im=new Image();im.src=u});
+ return TRB}
+setTimeout(trbInit,1200);
 function trbSound(){if(!soundOn)return;try{var c=auCtx(),out=AU.sfx,t0=c.currentTime+.02;
  /* soft rising water rush */
  var len=Math.floor(c.sampleRate*1.6),nb=c.createBuffer(1,len,c.sampleRate),d=nb.getChannelData(0);for(var i=0;i<len;i++)d[i]=Math.random()*2-1;
@@ -5180,26 +5185,30 @@ function trbSound(){if(!soundOn)return;try{var c=auCtx(),out=AU.sfx,t0=c.current
    if(c.createStereoPanner){var p=c.createStereoPanner();p.pan.value=Math.random()*1.6-.8;g.connect(p);node=p}node.connect(out);o.start(st);o.stop(st+du+.02)}
 }catch(e){}}
 function bubbleTrans(go){if(trBusy)return;trBusy=true;var done=false;
- function fin(){if(done)return;done=true;try{go()}catch(err){console.warn(err)}trBusy=false}
- trbSound();var T=trbInit();if(!T){setTimeout(fin,350);return}
- var W=innerWidth,H=innerHeight,hh=10*Math.tan(25*Math.PI/180),hw;T.r.setPixelRatio(Math.min(window.devicePixelRatio||1,TRBMOB?1.25:2));T.r.setSize(W,H,false);T.cam.aspect=W/H;T.cam.updateProjectionMatrix();hw=hh*W/H;
- var TC=.8,bs=T.list.map(function(o,i){var u=Math.random(),r=hh*(.05+.2*Math.pow(u,2.3))*(W<H?1:.85),x=(Math.random()*2-1)*(hw+r*.5),ty=(Math.random()*2.1-1.05)*hh,y0=-hh-r-Math.random()*hh*.7,d=Math.random()*.26;
-  o.m.visible=true;o.m.scale.setScalar(r);o.m.position.set(x,y0,r*.2);o.m.renderOrder=Math.round(r*100);o.mat.uniforms.uAlpha.value=1;
-  return{o:o,r:r,x:x,y:y0,y0:y0,ty:ty,d:d,ph:Math.random()*6.28,v:0,a:hh*(2.2+Math.random()*3),dr:hh*(.05+Math.random()*.12)}});
- T.cv.style.display='block';T.veil.style.transition='none';T.veil.style.opacity='0';T.veil.style.display='block';
- var start=performance.now(),last=start,phase=0,rel=0,clock=0;
- function frame(now){var dt=Math.min(.05,(now-last)/1000);last=now;clock+=dt;var t=(now-start)/1000;T.tU.value=clock;
-  if(phase===0){var k=Math.min(1,t/TC);T.veil.style.opacity=String(.8*k*k*(3-2*k));
-   bs.forEach(function(b){var u=Math.max(0,Math.min(1,(t-b.d)/(TC-b.d))),e=1-Math.pow(1-u,3);b.y=b.y0+(b.ty-b.y0)*e;b.sc=.7+.3*e});
-   if(t>=TC){phase=1;draw();setTimeout(function(){fin();requestAnimationFrame(function(){requestAnimationFrame(function(){phase=2;rel=performance.now();last=rel;requestAnimationFrame(frame)})})},30);return}}
-  else if(phase===1){bs.forEach(function(b){b.y+=b.dr*dt})}
-  else{var tr=(now-rel)/1000,alive=0,vk=Math.max(0,1-tr/.9);T.veil.style.opacity=String(.8*vk*vk*(3-2*vk));
-   bs.forEach(function(b){b.v+=b.a*.8*dt*Math.min(1,tr/.45);b.y+=b.v*dt;if(b.y-b.r<hh*1.1)alive++;if(tr>1.1)b.o.mat.uniforms.uAlpha.value=Math.max(0,1-(tr-1.1)/.6)});
-   if(!alive||tr>2){T.cv.style.display='none';T.veil.style.display='none';bs.forEach(function(b){b.o.m.visible=false});return}}
-  draw();requestAnimationFrame(frame)}
- function draw(){bs.forEach(function(b){b.o.m.position.x=b.x+Math.sin(clock*1.6+b.ph)*b.r*.16;b.o.m.position.y=b.y;b.o.m.scale.setScalar(b.r*(b.sc||1))});try{T.r.render(T.sc,T.cam)}catch(e){}}
- requestAnimationFrame(frame);setTimeout(function(){if(!done)fin()},4000)}
-
+ function fin(){if(done)return;done=true;try{go()}catch(err){console.warn(err)}}
+ trbSound();var T=trbInit();
+ if(!T.wrap.animate){setTimeout(function(){fin();trBusy=false},300);return}
+ var W=innerWidth,H=innerHeight,vm=Math.min(W,H),N=TRBMOB?34:52,wrap=T.wrap,veil=T.veil,end=0,anims=[];
+ wrap.innerHTML='';wrap.style.display='block';veil.style.display='block';
+ for(var i=0;i<N;i++){var u=Math.random(),sz=vm*(.07+.3*Math.pow(u,2.1)),x=Math.random()*(W+sz*.6)-sz*.8,dl=Math.pow(Math.random(),1.3)*380,
+   du=1250-520*u+Math.random()*180,y0=H+sz*.15,y1=-sz-H*(.05+Math.random()*.2),s0=.55+.25*Math.random(),
+   el=document.createElement('i'),inn=document.createElement('b');
+  el.style.width=el.style.height=sz+'px';
+  if(T.spr.length)inn.style.backgroundImage='url('+T.spr[i%T.spr.length]+')';else inn.className='f';
+  el.appendChild(inn);wrap.appendChild(el);
+  anims.push(el.animate([{transform:'translate3d('+x+'px,'+y0+'px,0) scale('+s0+')',opacity:0},{opacity:1,offset:.1},{opacity:1,offset:.86},
+   {transform:'translate3d('+(x+(Math.random()-.5)*sz*.6)+'px,'+y1+'px,0) scale(1)',opacity:0}],{duration:du,delay:dl,easing:'cubic-bezier(.42,.06,.68,.98)',fill:'both'}));
+  inn.animate([{transform:'translateX('+(-sz*.07)+'px) scale(1,.97)'},{transform:'translateX('+(sz*.07)+'px) scale(.97,1)'}],
+   {duration:340+Math.random()*260,delay:-Math.random()*400,iterations:Infinity,direction:'alternate',easing:'ease-in-out'});
+  end=Math.max(end,dl+du)}
+ veil.animate([{opacity:0},{opacity:1}],{duration:300,delay:60,easing:'cubic-bezier(.3,0,.3,1)',fill:'forwards'});
+ /* the level is built while the screen is covered; bubbles keep rising on the compositor meanwhile */
+ setTimeout(function(){fin();requestAnimationFrame(function(){requestAnimationFrame(function(){
+   var t0=performance.now();veil.getAnimations().forEach(function(a){a.cancel()});veil.style.opacity='1';
+   var fa=veil.animate([{opacity:1},{opacity:0}],{duration:460,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+   function close(){veil.getAnimations().forEach(function(a){a.cancel()});veil.style.opacity='0';veil.style.display='none';wrap.innerHTML='';wrap.style.display='none';trBusy=false}
+   fa.finished.then(function(){setTimeout(close,Math.max(0,end-(performance.now()-tStart)))}).catch(close)})})},400);
+ var tStart=performance.now();setTimeout(function(){if(!done)fin()},3000)}
 $('menu').addEventListener('click',function(e){var g=e.target.closest('[data-g]'),t=e.target.closest('[data-t]');if(!g&&!t)return;if(trBusy)return;
  var o=g?{mode:'grade',grade:+g.dataset.g}:{mode:'table',table:+t.dataset.t,grade:me.grade||3};pickSfx();bubbleTrans(function(){startGame(o)})});
 $('mLb').onclick=openLeaderboard;$('mProf').onclick=function(){openProfile()};$('mHelp').onclick=openHelp;
