@@ -745,7 +745,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
 <!-- MENU -->
 <div id="menu" class="screen"><div class="wrap mhome">
   <h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1>
-  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 18.12 · 18:10</div>
+  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 18.12 · 18:25</div>
   <h3 class="sec" id="mGradeH">בחרו כיתה</h3>
   <div class="grades">
     <button class="grade g1" data-g="1" type="button"><i class="gl">א</i><div class="tx"><em>כיתה א'</em><span>כפולות 1, 2, 5, 10</span></div></button>
@@ -5319,7 +5319,9 @@ function auFirst(){if(AU.started)return;AU.started=true;try{auCtx()}catch(e){}mu
 ['pop1','pop2','shot','bubbles'].forEach(auLoad);
 /* v31: a short click sound on every button the player presses */
 auLoad('sfx/click');var clickLast=0;
-addEventListener('pointerdown',function(e){var t=e.target&&e.target.closest&&e.target.closest('button,a[href],.btn,.tab,.dk,.tbtn,.tbtn2,.grade,[role="button"],[data-lt],[data-g]');
+/* v33: only a real tap makes the sound. The browser fires 'click' only when the finger lifts on the same button without scrolling,
+   so a touch that starts a scroll, or a finger that slides off, stays silent */
+addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('button,a[href],.btn,.tab,.dk,.tbtn,.tbtn2,.grade,[role="button"],[data-lt],[data-g]');
   if(!t||t.disabled||t.getAttribute('aria-disabled')==='true'||e.button>0)return;var n=performance.now();if(n-clickLast<70)return;clickLast=n;
   if(AU.started)sfxPlay('sfx/click',.15);else setTimeout(function(){sfxPlay('sfx/click',.15)},0)},{capture:true,passive:true});
 $('hSound').onclick=function(){soundOn=!soundOn;$('hSound').innerHTML=soundOn?'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>':'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';if(!soundOn)ambStop();else if(G.on)ambStart()};
@@ -5979,30 +5981,48 @@ function useClown(){if(!G.on||G.paused||G.gate||G.locked||clownFx||!clownTpl||!e
 function clownTarget(){if(G.wall){var rs=G.wall.rows.filter(function(r){return !r.done&&!(r.sel&&r.sel.ok)}).sort(function(a,b){return a.ty-b.ty});if(!rs.length)return null;return rs[0].bubs.filter(function(b){return b.ok})[0]||null}
   return bubbles.filter(function(b){return b.ok&&!b.gate})[0]||null}
 function updateClown(dt){var c=clownFx;if(!c)return;dt=Math.min(dt,.05);var P=c.g.position;
-  if(!c.vel){c.vel=new THREE.Vector3();c.look=new THREE.Vector3(-c.side,0,.001);c.ph=Math.random()*9}
+  /* v33: a fish moves the way it points. It keeps a heading and a speed, turns in arcs (tighter when slow),
+     swims in short tail-beat bursts and glides between them, slows down on sharp turns and hovers with small bobs */
+  if(!c.h){c.h=new THREE.Vector3(-c.side,0,.001).normalize();c.s=0;c.burst=0;c.cool=0;c.ph=Math.random()*9;c.wig=0;c.bank=0;c.ts=1;c.vel=new THREE.Vector3()}
   if(!G.on)c.state='out';
-  var steer=function(wp,maxS,acc,slowR){var d=wp.clone().sub(P),L=d.length();if(L<1e-4)return L;var want=d.multiplyScalar(maxS*Math.min(1,L/slowR)/L);var f=want.sub(c.vel),fl=f.length(),mf=acc*dt;if(fl>mf)f.multiplyScalar(mf/fl);c.vel.add(f);return L};
-  var maxS=9;
-  if(c.state==='out'){var ex=new THREE.Vector3(c.side*(PF.xs[3]+PF.spacing*3.2),P.y+.6,PF.z+.3);if(steer(ex,9,22,.01)<.8){endClown();return}}
+  var goal=null,ds=0,slowR=1,hover=false,push=null,br=PF.r;
+  if(c.state==='out'){goal=new THREE.Vector3(c.side*(PF.xs[3]+PF.spacing*3.2),P.y+.6,PF.z+.3);ds=8;slowR=.01;if(P.distanceTo(goal)<.9){endClown();return}}
   else{
     if(!c.tgt||bubbles.indexOf(c.tgt)<0||(c.tgt.row&&(c.tgt.row.done||(G.wall&&c.tgt.row.sel&&c.tgt.row.sel.ok))))c.tgt=clownTarget();
-    if(c.tgt){var tp=c.tgt.grp.position,br=PF.r*(c.tgt.kb||1),dc=P.clone().sub(tp),L0=dc.length();
+    if(c.tgt){var tp=c.tgt.grp.position;br=PF.r*(c.tgt.kb||1);var dc=P.clone().sub(tp),L0=dc.length();
       if(c.wpFor!==c.tgt){c.wpFor=c.tgt;c.ang=Math.atan2(dc.y,dc.x);c.dir=dc.x>0?1:-1;c.tt=Math.random()*20}
-      /* a loose, unhurried loop round the bubble: the speed drifts, it slows almost to a stop now and then, the distance breathes in and out, and the fish chases a point a little ahead of itself, so every turn is a smooth curve */
-      c.tt+=dt;var t=c.tt,pace=.35+.65*Math.pow(.5+.5*Math.sin(t*.53+c.ph),1.6),w=(.85+.3*Math.sin(t*.31+c.ph*1.7))*pace;
-      var near=L0<br*3.2;if(near)c.ang+=c.dir*w*dt;
-      var rr=br*(2.1+.25*Math.sin(t*.71+c.ph)+.12*Math.sin(t*1.83+c.ph*.6)),aa=c.ang+c.dir*.45;
-      var goal=new THREE.Vector3(tp.x+Math.cos(aa)*rr,tp.y+Math.sin(aa)*rr*.72+.12*Math.sin(t*1.3),tp.z+.3+.25*Math.sin(t*.9+c.ph));
-      maxS=near?br*(.7+1.1*pace):(G.wall?7:8);
-      steer(goal,maxS,near?Math.max(br*2.6,c.vel.length()*1.6):16,near?br*.8:br*2);
-      /* never swim through the bubble: ease out of it instead of jumping */
-      if(L0<br*1.35&&L0>1e-4){c.vel.addScaledVector(dc.normalize(),(br*1.35-L0)*30*dt)}}
-    else{/* nothing to point at right now: hover calmly at the side until the next question */
-      var home=new THREE.Vector3(c.side*(PF.xs[3]+PF.spacing*1.4)+Math.sin(T*.7+c.ph)*.8,(PF.floorY+PF.spawnY)*.5+Math.sin(T*1.1+c.ph)*.5,PF.z+.3);
-      steer(home,2.2,6,2)}}
-  var sp=c.vel.length();if(sp>maxS*1.15)c.vel.multiplyScalar(maxS*1.15/sp);P.addScaledVector(c.vel,dt);
-  if(sp>.15){var hv=new THREE.Vector3(c.vel.x,c.vel.y*.5,c.vel.z*.4+.001).normalize();c.look.lerp(hv,1-Math.exp(-dt*2.2)).normalize()}
-  c.g.lookAt(P.clone().add(c.look));var yawR=c.look.x*c.vel.y-c.look.y*c.vel.x;c.bank=(c.bank||0)+(THREE.MathUtils.clamp(yawR*.35,-.45,.45)-(c.bank||0))*(1-Math.exp(-dt*3));c.g.rotateZ(c.bank);c.mx.timeScale=.8+Math.min(2.2,sp*.45);c.mx.update(dt)}
+      c.tt+=dt;var t=c.tt,pace=.3+.7*Math.pow(.5+.5*Math.sin(t*.47+c.ph),1.5);
+      var near=L0<br*3.4;if(near)c.ang+=c.dir*(.75+.3*Math.sin(t*.29+c.ph*1.7))*pace*dt;
+      var rr=br*(2.15+.25*Math.sin(t*.67+c.ph)+.1*Math.sin(t*1.7+c.ph*.6)),aa=c.ang+c.dir*.5;
+      goal=new THREE.Vector3(tp.x+Math.cos(aa)*rr,tp.y+Math.sin(aa)*rr*.72,tp.z+.3+.22*Math.sin(t*.8+c.ph));
+      ds=near?br*(.55+1.05*pace):(G.wall?6.5:7.5);slowR=near?br*.9:br*2.2;hover=near&&pace<.42;
+      if(L0<br*1.4&&L0>1e-4)push=dc.normalize().multiplyScalar((br*1.4-L0)*2.4*dt)}
+    else{goal=new THREE.Vector3(c.side*(PF.xs[3]+PF.spacing*1.4)+Math.sin(T*.6+c.ph)*.8,(PF.floorY+PF.spawnY)*.5+Math.sin(T*.9+c.ph)*.45,PF.z+.3);ds=1.6;slowR=2;hover=true}}
+  var d=goal.clone().sub(P),L=d.length();if(L>1e-4)d.divideScalar(L);else d.copy(c.h);
+  ds*=Math.min(1,L/slowR);
+  /* keep the body near level: fish rarely point straight up or down */
+  d.y=THREE.MathUtils.clamp(d.y,-.55,.55);d.normalize();
+  /* turn toward the goal at a limited rate; a slow fish can turn almost on the spot */
+  var cosA=THREE.MathUtils.clamp(c.h.dot(d),-1,1),ang=Math.acos(cosA),rate=(2.2+3.4/(1+c.s/Math.max(br,.3)))*dt,turned=0;
+  if(ang>1e-4){var k=Math.min(1,rate/ang);turned=ang*k;
+    var axis=new THREE.Vector3().crossVectors(c.h,d);if(axis.lengthSq()<1e-8)axis.set(0,0,1);axis.normalize();c.h.applyAxisAngle(axis,turned).normalize()}
+  var turnRate=turned/Math.max(dt,1e-4),side=c.h.x*d.y-c.h.y*d.x;
+  /* burst and glide */
+  c.cool-=dt;
+  if(c.burst>0){c.burst-=dt;var tgtS=Math.max(ds*1.3,br*.35);c.s+=(tgtS-c.s)*(1-Math.exp(-dt*7))}
+  else{c.s*=Math.exp(-dt*(hover?2.2:1.1));if(c.cool<=0&&(c.s<ds*.72||(hover&&Math.random()<dt*.9))){c.burst=hover?.16+Math.random()*.12:.26+Math.random()*.22;c.cool=c.burst+(hover?.35:.12)+Math.random()*.25}}
+  /* sharp turns cost speed */
+  c.s*=1-Math.min(.6,ang*.5)*dt*3;
+  if(c.state==='out')c.s=Math.max(c.s,4);
+  c.vel.copy(c.h).multiplyScalar(c.s);P.addScaledVector(c.vel,dt);if(push)P.add(push);
+  /* a slow fish hangs in the water with a gentle bob */
+  if(c.s<br*.4)P.y+=Math.sin(T*2.3+c.ph)*.12*dt;
+  /* body: tail beats push the head side to side while bursting, banking follows the turn */
+  var thrust=c.burst>0?1:0;c.ts+=((thrust?2.6:(hover?.75:.55))-c.ts)*(1-Math.exp(-dt*(thrust?10:3)));
+  c.wig+=dt*(4+8*thrust);var wa=(.05+.1*thrust)*Math.min(1,.3+c.s/Math.max(br,.3));
+  c.bank+=(THREE.MathUtils.clamp(-Math.sign(side)*turnRate*.12,-.5,.5)-c.bank)*(1-Math.exp(-dt*4));
+  var lk=c.h.clone();lk.z=lk.z*.5+.001;c.g.lookAt(P.clone().add(lk));c.g.rotateY(Math.sin(c.wig)*wa);c.g.rotateZ(c.bank);
+  c.mx.timeScale=c.ts;c.mx.update(dt)}
 function endClown(){if(!clownFx)return;scene.remove(clownFx.g);clownFx=null;toolsRefresh()}
 
 var IC={
