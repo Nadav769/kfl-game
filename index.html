@@ -745,7 +745,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
 <!-- MENU -->
 <div id="menu" class="screen"><div class="wrap mhome">
   <h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1>
-  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 18.12 · 17:25</div>
+  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 18.12 · 17:40</div>
   <h3 class="sec" id="mGradeH">בחרו כיתה</h3>
   <div class="grades">
     <button class="grade g1" data-g="1" type="button"><i class="gl">א</i><div class="tx"><em>כיתה א'</em><span>כפולות 1, 2, 5, 10</span></div></button>
@@ -5164,6 +5164,8 @@ function trbInit(){if(TRB!==null)return TRB;if(typeof THREE==='undefined')return
  for(var i=0;i<N;i++){var m=base.clone(),tc=tints[i%4];m.uniforms={t:tU,uShift:{value:Math.random()*6.28},uAlpha:{value:1},uTint:{value:new THREE.Color(tc[0],tc[1],tc[2])}};
   var me_=new THREE.Mesh(geo,m);me_.visible=false;sc.add(me_);list.push({m:me_,mat:m})}
  TRB={cv:cv,veil:veil,r:r,sc:sc,cam:cam,tU:tU,list:list};
+ /* compile the bubble shader now, so the first transition does not stutter while it compiles */
+ try{list[0].m.visible=true;r.setSize(2,2,false);r.compile(sc,cam);r.render(sc,cam);list[0].m.visible=false}catch(_){}
 }catch(e){TRB=false}return TRB}
 setTimeout(trbInit,1500);
 function trbSound(){if(!soundOn)return;try{var c=auCtx(),out=AU.sfx,t0=c.currentTime+.02;
@@ -5180,22 +5182,22 @@ function trbSound(){if(!soundOn)return;try{var c=auCtx(),out=AU.sfx,t0=c.current
 function bubbleTrans(go){if(trBusy)return;trBusy=true;var done=false;
  function fin(){if(done)return;done=true;try{go()}catch(err){console.warn(err)}trBusy=false}
  trbSound();var T=trbInit();if(!T){setTimeout(fin,350);return}
- var W=innerWidth,H=innerHeight,hh=10*Math.tan(25*Math.PI/180),hw;T.r.setPixelRatio(Math.min(window.devicePixelRatio||1,TRBMOB?1.5:2));T.r.setSize(W,H,false);T.cam.aspect=W/H;T.cam.updateProjectionMatrix();hw=hh*W/H;
- var TC=.55,bs=T.list.map(function(o,i){var u=Math.random(),r=hh*(.05+.2*Math.pow(u,2.3))*(W<H?1:.85),x=(Math.random()*2-1)*(hw+r*.5),ty=(Math.random()*2.1-1.05)*hh,y0=-hh-r-Math.random()*hh*.7,d=Math.random()*.22;
+ var W=innerWidth,H=innerHeight,hh=10*Math.tan(25*Math.PI/180),hw;T.r.setPixelRatio(Math.min(window.devicePixelRatio||1,TRBMOB?1.25:2));T.r.setSize(W,H,false);T.cam.aspect=W/H;T.cam.updateProjectionMatrix();hw=hh*W/H;
+ var TC=.8,bs=T.list.map(function(o,i){var u=Math.random(),r=hh*(.05+.2*Math.pow(u,2.3))*(W<H?1:.85),x=(Math.random()*2-1)*(hw+r*.5),ty=(Math.random()*2.1-1.05)*hh,y0=-hh-r-Math.random()*hh*.7,d=Math.random()*.26;
   o.m.visible=true;o.m.scale.setScalar(r);o.m.position.set(x,y0,r*.2);o.m.renderOrder=Math.round(r*100);o.mat.uniforms.uAlpha.value=1;
   return{o:o,r:r,x:x,y:y0,y0:y0,ty:ty,d:d,ph:Math.random()*6.28,v:0,a:hh*(2.2+Math.random()*3),dr:hh*(.05+Math.random()*.12)}});
- T.cv.style.display='block';T.veil.style.opacity='0';T.veil.style.display='block';
+ T.cv.style.display='block';T.veil.style.transition='none';T.veil.style.opacity='0';T.veil.style.display='block';
  var start=performance.now(),last=start,phase=0,rel=0,clock=0;
  function frame(now){var dt=Math.min(.05,(now-last)/1000);last=now;clock+=dt;var t=(now-start)/1000;T.tU.value=clock;
-  if(phase===0){var k=Math.min(1,t/TC);T.veil.style.opacity=String(.5*k);
-   bs.forEach(function(b){var u=Math.max(0,Math.min(1,(t-b.d)/(TC-b.d))),e=1-(1-u)*(1-u);b.y=b.y0+(b.ty-b.y0)*e});
+  if(phase===0){var k=Math.min(1,t/TC);T.veil.style.opacity=String(.8*k*k*(3-2*k));
+   bs.forEach(function(b){var u=Math.max(0,Math.min(1,(t-b.d)/(TC-b.d))),e=1-Math.pow(1-u,3);b.y=b.y0+(b.ty-b.y0)*e;b.sc=.7+.3*e});
    if(t>=TC){phase=1;draw();setTimeout(function(){fin();requestAnimationFrame(function(){requestAnimationFrame(function(){phase=2;rel=performance.now();last=rel;requestAnimationFrame(frame)})})},30);return}}
   else if(phase===1){bs.forEach(function(b){b.y+=b.dr*dt})}
-  else{var tr=(now-rel)/1000,alive=0;T.veil.style.opacity=String(Math.max(0,.5*(1-tr/.6)));
-   bs.forEach(function(b){b.v+=b.a*dt;b.y+=b.v*dt;if(b.y-b.r<hh*1.1)alive++;if(tr>1.3)b.o.mat.uniforms.uAlpha.value=Math.max(0,1-(tr-1.3)/.4)});
-   if(!alive||tr>1.8){T.cv.style.display='none';T.veil.style.display='none';bs.forEach(function(b){b.o.m.visible=false});return}}
+  else{var tr=(now-rel)/1000,alive=0,vk=Math.max(0,1-tr/.9);T.veil.style.opacity=String(.8*vk*vk*(3-2*vk));
+   bs.forEach(function(b){b.v+=b.a*.8*dt*Math.min(1,tr/.45);b.y+=b.v*dt;if(b.y-b.r<hh*1.1)alive++;if(tr>1.1)b.o.mat.uniforms.uAlpha.value=Math.max(0,1-(tr-1.1)/.6)});
+   if(!alive||tr>2){T.cv.style.display='none';T.veil.style.display='none';bs.forEach(function(b){b.o.m.visible=false});return}}
   draw();requestAnimationFrame(frame)}
- function draw(){bs.forEach(function(b){b.o.m.position.x=b.x+Math.sin(clock*2.2+b.ph)*b.r*.18;b.o.m.position.y=b.y});try{T.r.render(T.sc,T.cam)}catch(e){}}
+ function draw(){bs.forEach(function(b){b.o.m.position.x=b.x+Math.sin(clock*1.6+b.ph)*b.r*.16;b.o.m.position.y=b.y;b.o.m.scale.setScalar(b.r*(b.sc||1))});try{T.r.render(T.sc,T.cam)}catch(e){}}
  requestAnimationFrame(frame);setTimeout(function(){if(!done)fin()},4000)}
 
 $('menu').addEventListener('click',function(e){var g=e.target.closest('[data-g]'),t=e.target.closest('[data-t]');if(!g&&!t)return;if(trBusy)return;
@@ -5310,7 +5312,7 @@ function auFirst(){if(AU.started)return;AU.started=true;try{auCtx()}catch(e){}mu
 auLoad('sfx/click');var clickLast=0;
 addEventListener('pointerdown',function(e){var t=e.target&&e.target.closest&&e.target.closest('button,a[href],.btn,.tab,.dk,.tbtn,.tbtn2,.grade,[role="button"],[data-lt],[data-g]');
   if(!t||t.disabled||t.getAttribute('aria-disabled')==='true'||e.button>0)return;var n=performance.now();if(n-clickLast<70)return;clickLast=n;
-  if(AU.started)sfxPlay('sfx/click',.22);else setTimeout(function(){sfxPlay('sfx/click',.22)},0)},{capture:true,passive:true});
+  if(AU.started)sfxPlay('sfx/click',.15);else setTimeout(function(){sfxPlay('sfx/click',.15)},0)},{capture:true,passive:true});
 $('hSound').onclick=function(){soundOn=!soundOn;$('hSound').innerHTML=soundOn?'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>':'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';if(!soundOn)ambStop();else if(G.on)ambStart()};
 $('hMusic').onclick=function(){musicOn=!musicOn;$('hMusic').innerHTML=musicOn?'<svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12" /><circle cx="6.5" cy="18" r="2.6" fill="#fff"/><circle cx="16.5" cy="16" r="2.6" fill="#fff"/></svg>':'<svg viewBox="0 0 24 24" opacity=".6"><path d="M9 18V6l10-2v12" /><circle cx="6.5" cy="18" r="2.6" fill="#fff"/><circle cx="16.5" cy="16" r="2.6" fill="#fff"/><path d="M3 3l18 18"/></svg>';$('hMusic').style.opacity=musicOn?1:.7;musicSync()};
 
