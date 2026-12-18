@@ -713,7 +713,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
     <div class="err" id="authErr"></div>
   </div>
   <div class="hint" id="privacy"></div>
-  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 18.12 · 18:40</div>
+  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 18.12 · 18:55</div>
 </div></div>
 
 <!-- REGISTER -->
@@ -746,7 +746,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
 <!-- MENU -->
 <div id="menu" class="screen"><div class="wrap mhome">
   <h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1>
-  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 18.12 · 18:40</div>
+  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 18.12 · 18:55</div>
   <h3 class="sec" id="mGradeH">בחרו כיתה</h3>
   <div class="grades">
     <button class="grade g1" data-g="1" type="button"><i class="gl">א</i><div class="tx"><em>כיתה א'</em><span>כפולות 1, 2, 5, 10</span></div></button>
@@ -5992,58 +5992,59 @@ function useClown(){if(!G.on||G.paused||G.gate||G.locked||clownFx||!clownTpl||!e
 function clownTarget(){if(G.wall){var rs=G.wall.rows.filter(function(r){return !r.done&&!(r.sel&&r.sel.ok)}).sort(function(a,b){return a.ty-b.ty});if(!rs.length)return null;return rs[0].bubs.filter(function(b){return b.ok})[0]||null}
   return bubbles.filter(function(b){return b.ok&&!b.gate})[0]||null}
 function updateClown(dt){var c=clownFx;if(!c)return;dt=Math.min(dt,.05);var P=c.g.position;
-  /* v33: a fish moves the way it points. It keeps a heading and a speed, turns in arcs (tighter when slow),
-     swims in short tail-beat bursts and glides between them, slows down on sharp turns and hovers with small bobs */
-  if(!c.h){c.h=new THREE.Vector3(-c.side,0,.001).normalize();c.s=0;c.burst=0;c.cool=0;c.ph=Math.random()*9;c.wig=0;c.bank=0;c.ts=1;c.vel=new THREE.Vector3()}
+  /* v36 rules for a real-looking clownfish:
+     1. the body stays level: it turns only left/right (yaw), never points its nose up or down more than a slight tilt;
+        going up or down is done with the fins while the body stays horizontal
+     2. it only swims forward, the way its head points; it turns on the spot when slow and in wide arcs when fast
+     3. it moves in short tail-beat darts and glides to a stop
+     4. at the answer bubble it stays close beside it, in front of the wall, so it never sits on a neighbouring bubble:
+        it stops on one side, turns to face the bubble and hangs there, sometimes nudges it, then crosses in front of it
+        to the other side and turns back to face it */
+  if(c.yaw===undefined){c.yaw=c.side>0?Math.PI:0;c.s=0;c.vy=0;c.burst=0;c.cool=0;c.ph=Math.random()*9;c.wig=0;c.bank=0;c.ts=1;c.pitch=0;c.vel=new THREE.Vector3();c.mode='go'}
   if(!G.on)c.state='out';
-  var goal=null,ds=0,slowR=1,hover=false,push=null,br=PF.r;
-  if(c.state==='out'){goal=new THREE.Vector3(c.side*(PF.xs[3]+PF.spacing*3.2),P.y+.6,PF.z+.3);ds=8;slowR=.01;if(P.distanceTo(goal)<.9){endClown();return}}
+  var br=PF.r,goal,ds=0,face=null,vmax=br*1.4,hold=false,tp=null;
+  if(c.state==='out'){goal=new THREE.Vector3(c.side*(PF.xs[3]+PF.spacing*3.2),P.y+.6,PF.z+.3+br);ds=8;vmax=3;if(Math.abs(P.x-goal.x)<.9){endClown();return}}
   else{
     if(!c.tgt||bubbles.indexOf(c.tgt)<0||(c.tgt.row&&(c.tgt.row.done||(G.wall&&c.tgt.row.sel&&c.tgt.row.sel.ok))))c.tgt=clownTarget();
-    if(c.tgt){var tp=c.tgt.grp.position;br=PF.r*(c.tgt.kb||1);var dc=P.clone().sub(tp),L0=dc.length();
-      /* v35: no steady orbit. Like a clownfish at its anemone it darts to a spot near the bubble, stops there and turns to face it,
-         hangs for a moment with small bobs, sometimes nudges in to nibble it, then darts to another spot a little way round */
-      if(c.wpFor!==c.tgt){c.wpFor=c.tgt;c.ang=Math.atan2(dc.y,dc.x);c.dir=Math.random()<.5?1:-1;c.mode='go';c.wr=br*2.1;c.mt=0}
-      var near=L0<br*3.6;c.mt-=dt;
-      if(!near){c.mode='go';goal=new THREE.Vector3(tp.x+Math.cos(c.ang)*c.wr,tp.y+Math.sin(c.ang)*c.wr*.75,tp.z+.3);ds=G.wall?6.5:7.5;slowR=br*2.4}
-      else{
-        if(c.mode==='go'){var wp=new THREE.Vector3(tp.x+Math.cos(c.ang)*c.wr,tp.y+Math.sin(c.ang)*c.wr*.75,tp.z+.3+(c.wz||0));
-          goal=wp;ds=br*1.6;slowR=br*.9;
-          if(P.distanceTo(wp)<br*.32||c.mt<-2.2){c.mode='hold';c.mt=.5+Math.random()*1.1}}
-        else if(c.mode==='nib'){goal=tp.clone();goal.z+=.3;ds=br*.9;slowR=br*.5;if(L0<br*1.6||c.mt<0){c.mode='back';c.mt=.35}}
-        else if(c.mode==='back'){goal=P.clone().add(dc.clone().normalize().multiplyScalar(br));ds=br*.8;slowR=br*.4;hover=true;if(c.mt<0){c.mode='hold';c.mt=.4+Math.random()*.6}}
-        else{/* hold: face the bubble, nearly still */
-          goal=tp.clone();goal.z+=.3;ds=0;slowR=1;hover=true;c.still=true;
-          if(c.mt<0){var r=Math.random();
-            if(r<.22){c.mode='nib';c.mt=1.2}
-            else{if(Math.random()<.18)c.dir=-c.dir;c.ang=Math.atan2(dc.y,dc.x)+c.dir*(.7+Math.random()*1.3);c.wr=br*(1.75+Math.random()*.8);c.wz=(Math.random()-.5)*.5;c.mode='go';c.mt=0;c.burst=0;c.cool=0}}}}
-      if(L0<br*1.42&&L0>1e-4)push=dc.normalize().multiplyScalar((br*1.42-L0)*5*dt)}
-    else{goal=new THREE.Vector3(c.side*(PF.xs[3]+PF.spacing*1.4)+Math.sin(T*.6+c.ph)*.8,(PF.floorY+PF.spawnY)*.5+Math.sin(T*.9+c.ph)*.45,PF.z+.3);ds=1.6;slowR=2;hover=true}}
-  var d=goal.clone().sub(P),L=d.length();if(L>1e-4)d.divideScalar(L);else d.copy(c.h);
-  ds*=Math.min(1,L/slowR);
-  /* keep the body near level: fish rarely point straight up or down */
-  d.y=THREE.MathUtils.clamp(d.y,-.55,.55);d.normalize();
-  /* turn toward the goal at a limited rate; a slow fish can turn almost on the spot */
-  var cosA=THREE.MathUtils.clamp(c.h.dot(d),-1,1),ang=Math.acos(cosA),rate=(2.2+3.4/(1+c.s/Math.max(br,.3)))*dt,turned=0;
-  if(ang>1e-4){var k=Math.min(1,rate/ang);turned=ang*k;
-    var axis=new THREE.Vector3().crossVectors(c.h,d);if(axis.lengthSq()<1e-8)axis.set(0,0,1);axis.normalize();c.h.applyAxisAngle(axis,turned).normalize()}
-  var turnRate=turned/Math.max(dt,1e-4),side=c.h.x*d.y-c.h.y*d.x;
-  /* burst and glide */
-  var still=!!c.still;c.still=false;c.cool-=dt;
-  if(still){c.burst=0;c.s*=Math.exp(-dt*3.2)}
-  else if(c.burst>0){c.burst-=dt;var tgtS=Math.max(ds*1.3,br*.35);c.s+=(tgtS-c.s)*(1-Math.exp(-dt*7))}
-  else{c.s*=Math.exp(-dt*(hover?2.2:1.1));if(!still&&c.cool<=0&&(c.s<ds*.72||(hover&&Math.random()<dt*.9))){c.burst=hover?.16+Math.random()*.12:.26+Math.random()*.22;c.cool=c.burst+(hover?.35:.12)+Math.random()*.25}}
-  /* sharp turns cost speed */
-  c.s*=1-Math.min(.6,ang*.5)*dt*3;
+    if(c.tgt){tp=c.tgt.grp.position;br=PF.r*(c.tgt.kb||1);
+      var zf=tp.z+br*1.25;
+      if(c.wpFor!==c.tgt){c.wpFor=c.tgt;c.sd=P.x<tp.x?-1:1;c.mode='go';c.mt=0;c.oy=(Math.random()-.5)*.6}
+      var spot=function(sd){return new THREE.Vector3(tp.x+sd*br*1.3,tp.y+c.oy*br,zf)};
+      var far=Math.abs(P.x-tp.x)>br*4||Math.abs(P.y-tp.y)>br*3;c.mt-=dt;
+      if(far){c.mode='go';goal=spot(c.sd);ds=G.wall?6:7;vmax=4}
+      else if(c.mode==='go'){goal=spot(c.sd);ds=br*1.8;if(P.distanceTo(goal)<br*.3||c.mt<-3){c.mode='hold';c.mt=.7+Math.random()*1.2}}
+      else if(c.mode==='cross'){goal=new THREE.Vector3(tp.x,tp.y+c.oy*br*.5,zf+br*.25);ds=br*2;if(Math.abs(P.x-tp.x)<br*.25||c.mt<-2){c.mode='go';c.mt=0}}
+      else if(c.mode==='nib'){goal=new THREE.Vector3(tp.x+c.sd*br*1.05,P.y,zf);ds=br*.8;if(Math.abs(P.x-tp.x)<br*1.12||c.mt<0){c.mode='hold';c.mt=.4+Math.random()*.5}}
+      else{/* hold */goal=spot(c.sd);ds=0;hold=true;
+        if(c.mt<0){var r=Math.random();
+          if(r<.25){c.mode='nib';c.mt=.9}
+          else if(r<.75){c.sd=-c.sd;c.oy=(Math.random()-.5)*.6;c.mode='cross';c.mt=0}
+          else{c.oy=(Math.random()-.5)*.6;c.mode='go';c.mt=0}}}
+      if(hold||c.mode==='nib')face=tp}
+    else{goal=new THREE.Vector3(c.side*(PF.xs[3]+PF.spacing*1.4)+Math.sin(T*.5+c.ph)*.8,(PF.floorY+PF.spawnY)*.5+Math.sin(T*.8+c.ph)*.4,PF.z+.3+br);ds=1.4;vmax=1}}
+  /* yaw: the heading in the level plane */
+  var dx=goal.x-P.x,dz=goal.z-P.z,dy=goal.y-P.y,Lh=Math.hypot(dx,dz);
+  var want=c.yaw;if(face){want=Math.atan2(0,face.x-P.x)}else if(Lh>br*.08)want=Math.atan2(dz,dx);
+  var err=Math.atan2(Math.sin(want-c.yaw),Math.cos(want-c.yaw)),rate=(1.8+3.6/(1+c.s/Math.max(br,.3)))*dt,turn=THREE.MathUtils.clamp(err,-rate,rate);c.yaw+=turn;var yawRate=turn/Math.max(dt,1e-4);
+  /* forward speed: darts and glides; no swimming forward while facing away from where it wants to go */
+  var align=Math.max(0,Math.cos(err)),tgtS=face&&hold?0:ds*Math.min(1,Lh/(br*.9))*align*align;
+  var still=hold&&c.mode==='hold';c.cool-=dt;
+  if(still){c.burst=0;c.s*=Math.exp(-dt*3.5)}
+  else if(c.burst>0){c.burst-=dt;c.s+=(Math.max(tgtS*1.3,br*.3*align)-c.s)*(1-Math.exp(-dt*7))}
+  else{c.s*=Math.exp(-dt*1.3);if(c.cool<=0&&tgtS>br*.05&&c.s<tgtS*.75){c.burst=.22+Math.random()*.2;c.cool=c.burst+.12+Math.random()*.22}}
   if(c.state==='out')c.s=Math.max(c.s,4);
-  c.vel.copy(c.h).multiplyScalar(c.s);P.addScaledVector(c.vel,dt);if(push)P.add(push);
-  /* a slow fish hangs in the water with a gentle bob */
-  if(c.s<br*.4)P.y+=Math.sin(T*2.3+c.ph)*.12*dt;
-  /* body: tail beats push the head side to side while bursting, banking follows the turn */
-  var thrust=c.burst>0?1:0;c.ts+=((thrust?2.6:(hover?.75:.55))-c.ts)*(1-Math.exp(-dt*(thrust?10:3)));
-  c.wig+=dt*(4+8*thrust);var wa=(.05+.1*thrust)*Math.min(1,.3+c.s/Math.max(br,.3));
-  c.bank+=(THREE.MathUtils.clamp(-Math.sign(side)*turnRate*.12,-.5,.5)-c.bank)*(1-Math.exp(-dt*4));
-  var lk=c.h.clone();lk.z=lk.z*.5+.001;c.g.lookAt(P.clone().add(lk));c.g.rotateY(Math.sin(c.wig)*wa);c.g.rotateZ(c.bank);
+  /* up and down with the fins, body stays level */
+  var vyT=THREE.MathUtils.clamp(dy*2,-vmax,vmax);if(still)vyT+=Math.sin(T*2.1+c.ph)*br*.12;
+  c.vy+=(vyT-c.vy)*(1-Math.exp(-dt*2.6));
+  c.vel.set(Math.cos(c.yaw)*c.s,c.vy,Math.sin(c.yaw)*c.s);P.addScaledVector(c.vel,dt);
+  if(tp){var rel=P.clone().sub(tp),Ld=rel.length(),minD=br*1.12;if(Ld<minD&&Ld>1e-4)P.addScaledVector(rel.normalize(),(minD-Ld)*Math.min(1,dt*8));
+    P.z=THREE.MathUtils.clamp(P.z,tp.z+br*.6,tp.z+br*2.2)}
+  /* look: level body with a slight tilt, a small side-to-side head swing on each tail beat, a little lean into turns */
+  var thrust=c.burst>0?1:0;c.ts+=((thrust?2.5:(still?.7:.55))-c.ts)*(1-Math.exp(-dt*(thrust?10:3)));
+  c.pitch+=(THREE.MathUtils.clamp(Math.atan2(c.vy,Math.max(c.s,br*.8))*.6,-.22,.22)-c.pitch)*(1-Math.exp(-dt*4));
+  c.wig+=dt*(3+8*thrust);var wa=.035+.07*thrust;
+  c.bank+=(THREE.MathUtils.clamp(-yawRate*.06,-.18,.18)-c.bank)*(1-Math.exp(-dt*4));
+  var lk=new THREE.Vector3(Math.cos(c.yaw),Math.tan(c.pitch),Math.sin(c.yaw));c.g.lookAt(P.clone().add(lk));c.g.rotateY(Math.sin(c.wig)*wa);c.g.rotateZ(c.bank);
   c.mx.timeScale=c.ts;c.mx.update(dt)}
 function endClown(){if(!clownFx)return;scene.remove(clownFx.g);clownFx=null;toolsRefresh()}
 
