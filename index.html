@@ -728,6 +728,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
     </div>
     <div id="rTea" style="display:none">
       <input class="f" id="rtName" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="שם מורה (שם המשתמש שלכם)">
+      <input class="f" id="rtSchool" maxlength="40" autocomplete="organization" placeholder="שם בית הספר">
       <select class="f" id="rtGrade" aria-label="כיתה"><option value="1">כיתה א'</option><option value="2">כיתה ב'</option><option value="3">כיתה ג'</option><option value="4">כיתה ד'</option><option value="5">כיתה ה'</option><option value="6">כיתה ו'</option></select>
       <input class="f" id="rtMail" type="email" maxlength="80" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="אימייל (לקבלת הודעת האישור)" style="direction:ltr">
       <input class="f" id="rtPass" type="password" maxlength="32" autocomplete="new-password" placeholder="סיסמה (לפחות 4 תווים)">
@@ -785,7 +786,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
   <div class="card" id="tProf" style="text-align:right;margin-bottom:12px"></div>
   <div class="hint" id="tScope" style="text-align:right"></div>
   <div class="kpis" id="kpis"></div>
-  <input class="f" id="tSearch" placeholder="חיפוש תלמיד לפי כינוי" style="max-width:340px;text-align:right">
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select class="f" id="tCls" aria-label="כיתה" style="max-width:240px;margin:0"></select><input class="f" id="tSearch" placeholder="חיפוש תלמיד לפי כינוי" style="max-width:340px;text-align:right;margin:0"></div>
   <div class="tbox"><table><thead><tr id="tHead"></tr></thead><tbody id="tBody"></tbody></table></div>
   <div class="two"><div class="card" style="text-align:right"><h3 class="sec" style="margin-top:0">התרגילים הקשים ביותר בכיתה</h3><div id="weak"></div></div>
   <div class="card" style="text-align:right"><h3 class="sec" style="margin-top:0">משחקים אחרונים</h3><div id="recent"></div></div></div>
@@ -4939,8 +4940,8 @@ var CONFIG={
   SYNC_URL:'',
   /* כתובת Zapier "Catch Hook" שמפעילה שליחת אימייל למורה כשהמנהל מאשר אותו. ריק = ללא אימייל. */
   APPROVE_HOOK_URL:'https://hooks.zapier.com/hooks/catch/29664907/XMWyY7KLuu9CVcR7/',
-  /* קוד חד-פעמי ליצירת חשבון המנהל הראשון. זו הרתעה בלבד, לא אבטחה אמיתית. */
-  ADMIN_SETUP_CODE:'REEF-FCNUNN'
+  /* טביעת SHA-256 של קוד ההתקנה (הקוד עצמו לא נשמר בקובץ). השרת בגיליון בודק את אותה טביעה. */
+  ADMIN_SETUP_HASH:'340706b2680308ed12eea414e21fe4fc33d6e55778cda5b70e302097385cf910'
 };
 if(window.KFL_CONFIG){for(var ck in window.KFL_CONFIG)CONFIG[ck]=window.KFL_CONFIG[ck]}
 var $=function(i){return document.getElementById(i)};
@@ -4976,7 +4977,16 @@ function newSalt(){return Math.random().toString(36).slice(2)+Date.now().toStrin
 function staffKey(n){return String(n).trim().replace(/\s+/g,' ').toLowerCase()}
 function okStaffName(n){return n.length>=2&&n.length<=20&&/^[0-9A-Za-z֐-׿ _\-]+$/.test(n)}
 function mkStaff(name,role,pw,status,extra){var salt=newSalt(),alg=HAS_SUBTLE?'s':'d';return hashStr(alg,salt,pw).then(function(h){var o={name:name,role:role,salt:salt,hash:h,alg:alg,status:status,created:Date.now(),last:0,v:Date.now()};if(extra)for(var k in extra)o[k]=extra[k];return o})}
-function checkStaff(st,pw){return hashStr(st.alg||'s',st.salt,pw).then(function(h){return h===st.hash})}
+var sessAuth=null,setupCode='';
+function shaHex(t){if(!HAS_SUBTLE)return Promise.reject(new Error('nosubtle'));return crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return('0'+x.toString(16)).slice(-2)}).join('')})}
+function normSetup(c){return String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+function setupOk(c){var n=normSetup(c);if(!n||!CONFIG.ADMIN_SETUP_HASH)return Promise.resolve(false);return shaHex('kflsetup|'+n).then(function(h){return h===CONFIG.ADMIN_SETUP_HASH})}
+function adminNeedsLink(){return !!SYNC&&Object.keys(DB.staff).some(function(k){return DB.staff[k].role==='admin'&&sent['s|'+k]===undefined})}
+function checkStaff(st,pw){var k=staffKey(st.name);
+  var p=st.hash?hashStr(st.alg||'s',st.salt,pw).then(function(h){return h===st.hash}):
+    (!SYNC?Promise.resolve(false):fetch(SYNC,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'login',n:k,p:pw})}).then(function(r){return r.json()}).then(function(j){
+      if(!j||!j.ok)return false;return hashStr(st.alg||'s',st.salt,pw).then(function(h){st.hash=h;sent['s|'+k]=sig(st);persistSync();saveSoon();return true})}));
+  return p.then(function(ok){if(ok)sessAuth={n:k,p:String(pw)};return ok})}
 function genCode(){var c,i=0;do{c='';for(var j=0;j<5;j++)c+=CODE_AL.charAt(Math.floor(Math.random()*CODE_AL.length));i++}while(DB.classes[c]&&i<300);return c}
 function normCode(s){return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
 function addClass(tk,g,label){var c=genCode();DB.classes[c]={code:c,t:tk,g:g,n:label||'',created:Date.now(),v:Date.now()};return c}
@@ -4989,9 +4999,9 @@ function busy(btn,on){btn.disabled=!!on;btn.style.opacity=on?.6:''}
 function ltab(m){lt=m;clearInterval(pendTimer);setErr('');$('uPass').value='';
   Array.prototype.forEach.call(document.querySelectorAll('#lTabs .tab'),function(b){b.classList.toggle('on',b.dataset.lt===m)});
   $('uName').placeholder=m==='s'?'כינוי (למשל: דולפין7)':m==='t'?'שם המורה (שם המשתמש)':'שם משתמש של המנהל';
-  var setup=m==='m'&&!adminExists();$('aSetupRow').style.display=setup?'block':'none';
+  var setup=m==='m'&&!adminExists(),link=m==='m'&&!setup&&adminNeedsLink();$('aSetupRow').style.display=setup||link?'block':'none';$('aPass2').style.display=link?'none':'';
   $('bLogin').textContent=setup?'יצירת חשבון מנהל וכניסה':'כניסה';$('bReg').style.display=m==='m'?'none':'';
-  $('lHint').textContent=m==='s'?'בחרו כינוי ולא שם מלא. אל תשתמשו בסיסמה שיש לכם במקום אחר.':m==='t'?'מורה חדש? לחצו "הרשמה חדשה" ובחרו "מורה". אפשר להיכנס רק אחרי שהמנהל אישר.':(setup?'פעם ראשונה: יצירת חשבון המנהל דורשת את קוד ההתקנה של המערכת.':'כניסה למנהל המערכת.')}
+  $('lHint').textContent=m==='s'?'בחרו כינוי ולא שם מלא. אל תשתמשו בסיסמה שיש לכם במקום אחר.':m==='t'?'מורה חדש? לחצו "הרשמה חדשה" ובחרו "מורה". אפשר להיכנס רק אחרי שהמנהל אישר.':(setup?'פעם ראשונה: יצירת חשבון המנהל דורשת את קוד ההתקנה של המערכת.':link?'חיבור חשבון המנהל לענן: הזינו פעם אחת את קוד ההתקנה.':'כניסה למנהל המערכת.')}
 $('lTabs').addEventListener('click',function(e){var b=e.target.closest('[data-lt]');if(b)ltab(b.dataset.lt)});
 $('uShow').onchange=function(){var t=$('uShow').checked?'text':'password';$('uPass').type=t;$('aPass2').type=t};
 function readCreds(){var n=$('uName').value.trim().replace(/\s+/g,' '),p=$('uPass').value,max=lt==='s'?16:20;
@@ -5014,16 +5024,18 @@ function loginTeacher(c){var k=staffKey(c.n),st=DB.staff[k];
 function loginAdmin(c){var k=staffKey(c.n),setup=!adminExists();
   if(c.p.length<6){setErr('סיסמת מנהל: לפחות 6 תווים');return}
   if(setup){if(c.p!==$('aPass2').value){setErr('האימות לא תואם לסיסמה');return}
-    if(!CONFIG.ADMIN_SETUP_CODE||$('aCode').value.trim()!==CONFIG.ADMIN_SETUP_CODE){setErr('קוד ההתקנה שגוי');return}
-    mkStaff(c.n,'admin',c.p,'approved').then(function(st){if(adminExists()){setErr('כבר נוצר מנהל. נסו להיכנס');ltab('m');return}DB.staff[k]=st;saveNow();enterAsAdmin(st,k)},function(){setErr('הדפדפן לא תומך בהצפנה במצב הזה')});return}
+    var code=$('aCode').value;setupOk(code).then(function(ok){if(!ok){setErr('קוד ההתקנה שגוי');return}
+    return mkStaff(c.n,'admin',c.p,'approved').then(function(st){if(adminExists()){setErr('כבר נוצר מנהל. נסו להיכנס');ltab('m');return}setupCode=normSetup(code);sessAuth={n:k,p:c.p};DB.staff[k]=st;saveNow();$('aCode').value='';enterAsAdmin(st,k)})}).catch(function(){setErr('הדפדפן לא תומך בהצפנה במצב הזה')});return}
   var st=DB.staff[k];if(!st||st.role!=='admin'){setErr('שם משתמש או סיסמה שגויים');return}
-  checkStaff(st,c.p).then(function(ok){if(!ok){setErr('שם משתמש או סיסמה שגויים');return}st.last=Date.now();enterAsAdmin(st,k)},function(){setErr('הדפדפן לא תומך בהצפנה במצב הזה')})}
+  checkStaff(st,c.p).then(function(ok){if(!ok){setErr('שם משתמש או סיסמה שגויים');return}
+    if(!adminNeedsLink()){st.last=Date.now();enterAsAdmin(st,k);return}
+    var code=$('aCode').value;return setupOk(code).then(function(ok2){if(!ok2){sessAuth=null;setErr('כדי לחבר את חשבון המנהל לענן צריך את קוד ההתקנה');return}setupCode=normSetup(code);$('aCode').value='';st.last=Date.now();enterAsAdmin(st,k);syncSoon()})}).catch(function(){setErr('הדפדפן לא תומך בהצפנה במצב הזה')})}
 function enterAsAdmin(st,k){var uk='@'+k,u=DB.users[uk];if(!u){u=newUser(st.name,'',false);u.admin=true;DB.users[uk]=u}u.admin=true;u.staffKey=k;u.last=Date.now();me=u;saveNow();enterMenu()}
 ['uName','uPass','aPass2','aCode'].forEach(function(id){$(id).addEventListener('keydown',function(e){if(e.key==='Enter')$('bLogin').click()})});
 $('bGuest').onclick=function(){setErr('');var k,n,i=0;do{n='אורח '+rnd(1000,9999);k=n.toLowerCase();i++}while(DB.users[k]&&i<50);
   var u=newUser(n,'',true);DB.users[k]=u;me=u;pruneGuests();saveNow();enterMenu()};
 function pruneGuests(){var g=Object.keys(DB.users).filter(function(k){return DB.users[k].guest}).sort(function(a,b){return DB.users[a].last-DB.users[b].last});while(g.length>60){delete DB.users[g.shift()]}}
-function logout(){flushSession(true);me=null;curTeacher=null;curTK='';G.on=false;G.paused=false;$('hud').classList.remove('on');$('tcard').classList.remove('on');$('uPass').value='';clearBubbles();ltab('s');show('auth');syncTrophy()}
+function logout(){flushSession(true);sessAuth=null;setupCode='';me=null;curTeacher=null;curTK='';G.on=false;G.paused=false;$('hud').classList.remove('on');$('tcard').classList.remove('on');$('uPass').value='';clearBubbles();ltab('s');show('auth');syncTrophy()}
 
 /* ----- הרשמה ----- */
 function rtab(m){rgm=m;setRErr('');Array.prototype.forEach.call(document.querySelectorAll('#rTabs .tab'),function(b){b.classList.toggle('on',b.dataset.rt===m)});
@@ -5045,15 +5057,16 @@ function regStudent(){var n=$('rsName').value.trim().replace(/\s+/g,' '),p=$('rs
     var cls=null;if(code){cls=DB.classes[code];if(!cls){setRErr('קוד הכיתה לא נמצא. בדקו מול המורה');return}
       var st=DB.staff[cls.t];if(!st||st.status!=='approved'){setRErr('המורה של הכיתה הזו עדיין לא אושר על ידי המנהל');return}}
     hashPw(n,p).then(function(h){var u=newUser(n,h,false);if(cls){u.grade=cls.g;u.teacher=cls.t;u.code=cls.code}u.v=Date.now();DB.users[k]=u;me=u;saveNow();enterMenu()},function(){setRErr('הדפדפן לא תומך בהצפנה במצב הזה')})})}
-function regTeacher(){var n=$('rtName').value.trim().replace(/\s+/g,' '),k=staffKey(n),p=$('rtPass').value,g=+$('rtGrade').value,mail=$('rtMail').value.trim();
+function regTeacher(){var n=$('rtName').value.trim().replace(/\s+/g,' '),k=staffKey(n),p=$('rtPass').value,g=+$('rtGrade').value,mail=$('rtMail').value.trim(),school=$('rtSchool').value.trim().replace(/\s+/g,' ');
   if(!okStaffName(n)){setRErr('שם המורה: 2 עד 20 תווים (אותיות, ספרות, רווח, מקף או קו תחתון)');return}
+  if(school.length<2){setRErr('נא לכתוב את שם בית הספר');return}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)){setRErr('נא להזין כתובת אימייל תקינה');return}
   if(p.length<4){setRErr('הסיסמה צריכה להיות לפחות 4 תווים');return}
   if(p!==$('rtPass2').value){setRErr('האימות לא תואם לסיסמה. אפשר לסמן "הצג סיסמה" ולבדוק');return}
   busy($('bRegGo'),true);
   ensureFresh(function(){busy($('bRegGo'),false);
     if(DB.staff[k]){setRErr('שם המורה כבר קיים. בחרו שם אחר או היכנסו');return}
-    mkStaff(n,'teacher',p,'pending',{email:mail,notified:false}).then(function(st){DB.staff[k]=st;addClass(k,g,'');saveNow();
+    mkStaff(n,'teacher',p,'pending',{email:mail,school:school,notified:false}).then(function(st){DB.staff[k]=st;addClass(k,g,'');saveNow();
       $('rTea').style.display='none';$('bRegGo').style.display='none';$('rHint').textContent='';
       setRErr('הבקשה נשלחה למנהל. כשתאושר תקבלו הודעה באפליקציה ובאימייל, ובפרופיל המורה יופיע קוד הכיתה.',true);
       $('rBack').textContent='← לכניסה כמורה';$('rBack').onclick=function(){$('rBack').textContent='← חזרה לכניסה';$('rBack').onclick=function(){show('auth')};$('bRegGo').style.display='';ltab('t');$('uName').value=n;show('auth')}},function(){setRErr('הדפדפן לא תומך בהצפנה במצב הזה')})})}
@@ -5085,8 +5098,8 @@ function collectDirty(){var recs=[],pend={},now=Date.now();
   return{recs:recs,pend:pend}}
 function pushNow(){var d=collectDirty();if(!d.recs.length)return Promise.resolve();var i=0;
   function next(){if(i>=d.recs.length)return Promise.resolve();var chunk=d.recs.slice(i,i+120);i+=120;
-    return fetch(SYNC,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'push',recs:chunk})}).then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)throw new Error('push');
-      chunk.forEach(function(r){var key=r.t+'|'+r.k;if(d.pend[key]!==undefined)sent[key]=d.pend[key]});persistSync();return next()})}
+    return fetch(SYNC,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'push',recs:chunk,auth:sessAuth||undefined,setup:setupCode||undefined})}).then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)throw new Error('push');var rej={};(j.rej||[]).forEach(function(x){rej[x]=1});
+      chunk.forEach(function(r){var key=r.t+'|'+r.k;if(d.pend[key]!==undefined&&!rej[key])sent[key]=d.pend[key]});persistSync();return next()})}
   return next()}
 function mergeRec(r){if(!r||!r.t||!r.k||!r.j||typeof r.j!=='object')return false;var key=r.t+'|'+r.k,rv=+r.v||0,loc;r.j.v=rv;
   if(r.t==='g'){if(!mergeRec.gs){mergeRec.gs={};DB.games.forEach(function(g){mergeRec.gs[gKey(g)]=1})}if(mergeRec.gs[r.k]){sent[key]=1;return false}
@@ -5095,11 +5108,11 @@ function mergeRec(r){if(!r||!r.t||!r.k||!r.j||typeof r.j!=='object')return false
   if(loc&&(+loc.v||0)>=rv){if(sent[key]===undefined&&(+loc.v||0)===rv)sent[key]=sig(loc);return false}
   if(r.t==='u'&&loc&&loc.admin)return false;
   if(r.t==='u'&&(!Array.isArray(r.j.parts)||!r.j.facts||typeof r.j.facts!=='object'||!Array.isArray(r.j.hist)||typeof r.j.name!=='string'))return false;
-  if(r.t==='s'&&(typeof r.j.name!=='string'||!r.j.hash))return false;
+  if(r.t==='s'){if(typeof r.j.name!=='string'||!r.j.salt)return false;if(loc&&loc.salt===r.j.salt){if(!r.j.hash&&loc.hash)r.j.hash=loc.hash;if(r.j.email===undefined&&loc.email)r.j.email=loc.email}}
   if(r.t==='c'&&(!r.j.t||!r.j.g))return false;
   map[r.k]=r.j;sent[key]=sig(r.j);if(r.t==='u'&&me===loc)me=r.j;if(r.t==='s'&&curTeacher===loc)curTeacher=r.j;return true}
 function pullNow(){var any=false;
-  function page(){return fetch(SYNC+(SYNC.indexOf('?')<0?'?':'&')+'a=pull&since='+seq+'&_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!Array.isArray(j.recs))throw new Error('pull');
+  function page(){return fetch(SYNC,{method:'POST',cache:'no-store',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'pull',since:seq,auth:sessAuth||undefined})}).then(function(r){return r.json()}).then(function(j){if(!j||!Array.isArray(j.recs))throw new Error('pull');
     mergeRec.gs=null;var ch=false;j.recs.forEach(function(r){if(mergeRec(r))ch=true});if(ch){any=true;DB.games.sort(function(a,b){return a.t-b.t});if(DB.games.length>1000)DB.games=DB.games.slice(-1000);try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
     if(j.seq>seq)seq=j.seq;persistSync();if(j.more&&j.recs.length)return page();return any})}
   return page()}
@@ -5207,16 +5220,37 @@ function profileHtml(u){var w=weakFacts(u.facts,2).slice(0,6),cl=u.code&&DB.clas
 function adminHtml(){var us=Object.keys(DB.users).map(function(k){return DB.users[k]}).filter(function(u){return !u.admin}),reg=us.filter(function(u){return !u.guest}),gu=us.length-reg.length,tot=0,cor=0,sec=0,fx={};
   us.forEach(function(u){tot+=u.total;cor+=u.correct;sec+=u.sec;Object.keys(u.facts).forEach(function(k){var f=u.facts[k],a=fx[k]||(fx[k]=[0,0]);a[0]+=f[0];a[1]+=f[1]})});
   var staff=Object.keys(DB.staff).map(function(k){return{k:k,s:DB.staff[k]}}).filter(function(x){return x.s.role==='teacher'}),pend=staff.filter(function(x){return x.s.status==='pending'}),oth=staff.filter(function(x){return x.s.status!=='pending'});
+  var NOS='ללא בית ספר',schoolOf=function(x){return (x.s.school||'').trim()||NOS};
+  var stuOf=function(code){return us.filter(function(u){return u.code===code})};
+  var accOf=function(list){var c=0,t=0;list.forEach(function(u){c+=u.correct;t+=u.total});return t?acc(c,t)+'%':'-'};
+  var classRow=function(c,k){var st=stuOf(c.code);return '<div class="crow"><span class="cname">'+esc(className(c))+'</span><span class="ccode">'+esc(c.code)+'</span><button class="mini" data-act="copy" data-c="'+esc(c.code)+'" type="button">העתקת קוד</button><span class="cmeta">'+st.length+' תלמידים · דיוק '+accOf(st)+'</span><button class="mini" data-act="cls" data-k="'+esc(k)+'" data-c="'+esc(c.code)+'" type="button">דוח הכיתה</button></div>'};
+  var teacherFold=function(x){var cs=classesOf(x.k),n=0;cs.forEach(function(c){n+=stuOf(c.code).length});var ok=x.s.status==='approved';
+    return '<details class="fold t"><summary><b>'+esc(x.s.name)+'</b> <span class="badge '+(ok?'b-r':'b-g')+'">'+(ok?'מאושר':'מושעה')+'</span> <span class="cmeta">'+cs.length+' כיתות · '+n+' תלמידים</span></summary><div class="fin">'
+     +(x.s.email?'<div class="cmeta">אימייל: <span style="direction:ltr;display:inline-block">'+esc(x.s.email)+'</span></div>':'')
+     +(cs.length?cs.map(function(c){return classRow(c,x.k)}).join(''):'<div class="cmeta">אין כיתות</div>')
+     +'<div class="acts"><input class="f" maxlength="40" value="'+esc(x.s.school||'')+'" placeholder="שם בית הספר" style="max-width:200px;margin:0"><button class="mini" data-act="sch" data-k="'+esc(x.k)+'" type="button">שמירת בית ספר</button></div>'
+     +'<div class="acts"><button class="mini" data-act="tdash" data-k="'+esc(x.k)+'" type="button">הדוח של המורה</button>'+(ok?'<button class="mini" data-act="no" data-k="'+esc(x.k)+'" type="button">השעיה</button>':'<button class="mini" data-act="ok" data-k="'+esc(x.k)+'" type="button">אישור מחדש</button>')+'<button class="mini" data-act="del" data-k="'+esc(x.k)+'" type="button">מחיקה</button>'+(x.s.last?'<span class="cmeta">כניסה אחרונה '+fmtDate(x.s.last)+'</span>':'')+'</div></div></details>'};
+  var h='<div class="card" style="text-align:right"><h3 class="sec" style="margin-top:0">בקשות של מורים שמחכות לאישור ('+pend.length+')</h3>';
+  h+=pend.length?pend.map(function(x){return '<div class="arow"><b>'+esc(x.s.name)+'</b> · '+esc(schoolOf(x))+' · <span style="direction:ltr;display:inline-block">'+esc(x.s.email||'')+'</span> · '+classesOf(x.k).map(function(c){return esc(className(c))}).join(', ')+' · נשלח '+fmtDate(x.s.created)+' <button class="mini" data-act="ok" data-k="'+esc(x.k)+'" type="button">אישור</button> <button class="mini" data-act="no" data-k="'+esc(x.k)+'" type="button">דחייה</button></div>'}).join(''):'<div>אין בקשות ממתינות</div>';
+  h+='</div><div class="card" style="text-align:right;margin-top:10px"><h3 class="sec" style="margin-top:0">בתי ספר, מורים וכיתות</h3><div class="cmeta" style="margin-bottom:6px">לחיצה על בית ספר פותחת את המורים שלו, ולחיצה על מורה פותחת את הכיתות וקודי ההצטרפות.</div>';
+  var sch={};oth.forEach(function(x){var n=schoolOf(x);(sch[n]=sch[n]||[]).push(x)});var names=Object.keys(sch).sort(function(a,b){return a===NOS?1:b===NOS?-1:a.localeCompare(b,'he')});
+  h+=names.length?names.map(function(nm){var ts=sch[nm],cc=0,sn=[];ts.forEach(function(x){classesOf(x.k).forEach(function(c){cc++;sn=sn.concat(stuOf(c.code))})});
+    return '<details class="fold s"><summary>🏫 <b>'+esc(nm)+'</b> <span class="cmeta">'+ts.length+' מורים · '+cc+' כיתות · '+sn.length+' תלמידים · דיוק '+accOf(sn)+'</span></summary><div class="fin">'+ts.sort(function(a,b){return a.s.name.localeCompare(b.s.name,'he')}).map(teacherFold).join('')+'</div></details>'}).join(''):'<div>עדיין אין מורים מאושרים</div>';
+  var free=us.filter(function(u){return !u.guest&&!u.code}).length;
+  h+='<div class="cmeta" style="margin-top:6px">תלמידים רשומים בלי כיתה: <b>'+free+'</b> · אורחים: <b>'+gu+'</b></div></div>';
   var day={},now=Date.now();DB.games.forEach(function(g){var d=Math.floor((now-g.t)/864e5);if(d<7)day[d]=(day[d]||0)+1});var days='';for(var i=6;i>=0;i--)days+='<div style="margin:3px 0">'+(i===0?'היום':'לפני '+i+' ימים')+': <b>'+(day[i]||0)+'</b> משחקים</div>';
   var mob=us.filter(function(u){return /נייד/.test(u.device||'')}).length;
   var hard=Object.keys(fx).map(function(k){var f=fx[k],n=f[0]+f[1];return{k:k,n:n,r:f[1]/n}}).filter(function(x){return x.n>=4&&x.r>0}).sort(function(a,b){return b.r-a.r}).slice(0,5);
-  var h='<div class="card" style="text-align:right"><h3 class="sec" style="margin-top:0">בקשות כניסה והרשמה של מורים ('+pend.length+')</h3>';
-  h+=pend.length?pend.map(function(x){return '<div class="arow"><b>'+esc(x.s.name)+'</b> · '+esc(x.s.email||'')+' · '+classesOf(x.k).map(function(c){return esc(className(c))}).join(', ')+' · נשלח '+fmtDate(x.s.created)+' <button class="mini" data-act="ok" data-k="'+esc(x.k)+'" type="button">אישור</button> <button class="mini" data-act="no" data-k="'+esc(x.k)+'" type="button">דחייה</button></div>'}).join(''):'<div>אין בקשות ממתינות</div>';
-  h+='</div><div class="card" style="text-align:right;margin-top:10px"><h3 class="sec" style="margin-top:0">מורים</h3>';
-  h+=oth.length?oth.map(function(x){return '<div class="arow"><b>'+esc(x.s.name)+'</b> · '+(x.s.status==='approved'?'מאושר':'נדחה/מושעה')+' · '+classesOf(x.k).map(function(c){return esc(className(c))+' <b style="direction:ltr;display:inline-block">'+c.code+'</b>'}).join(', ')+(x.s.last?' · כניסה אחרונה '+fmtDate(x.s.last):'')+' '+(x.s.status==='approved'?'<button class="mini" data-act="no" data-k="'+esc(x.k)+'" type="button">השעיה</button>':'<button class="mini" data-act="ok" data-k="'+esc(x.k)+'" type="button">אישור מחדש</button>')+' <button class="mini" data-act="del" data-k="'+esc(x.k)+'" type="button">מחיקה</button></div>'}).join(''):'<div>עדיין אין מורים</div>';
-  h+='</div><div class="card" style="text-align:right;margin-top:10px"><h3 class="sec" style="margin-top:0">סטטיסטיקות מערכת (גלויות לאדמין בלבד)</h3><div class="chips"><span class="chip">תלמידים רשומים: <b>'+reg.length+'</b></span><span class="chip">אורחים: <b>'+gu+'</b></span><span class="chip">מורים מאושרים: <b>'+staff.filter(function(x){return x.s.status==='approved'}).length+'</b></span><span class="chip">משחקים: <b>'+DB.games.length+'</b></span><span class="chip">דיוק כללי: <b>'+acc(cor,tot)+'%</b></span><span class="chip">זמן משחק כולל: <b>'+fmtDur(sec)+'</b></span><span class="chip">בנייד: <b>'+mob+'</b> · במחשב: <b>'+(us.length-mob)+'</b></span></div>';
-  h+='<h3 class="sec">משחקים ב-7 הימים האחרונים</h3>'+days+'<h3 class="sec">התרגילים הקשים ביותר במערכת</h3>'+(hard.length?hard.map(function(x){return '<div>'+esc(x.k)+' · '+Math.round(x.r*100)+'% טעויות ('+x.n+' ניסיונות)</div>'}).join(''):'<div>אין מספיק נתונים</div>');
-  h+='<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="pill gold" data-act="dash" type="button">פתיחת ממשק המורה המלא</button><button class="pill" data-act="bak" type="button">גיבוי נתונים (JSON)</button><button class="pill red" data-act="wipe" type="button">מחיקת כל נתוני התלמידים</button></div></div>';return h}
+  h+='<details class="fold" style="margin-top:10px"><summary><b>סטטיסטיקות של כל המערכת</b></summary><div class="fin"><div class="chips"><span class="chip">תלמידים רשומים: <b>'+reg.length+'</b></span><span class="chip">אורחים: <b>'+gu+'</b></span><span class="chip">מורים מאושרים: <b>'+staff.filter(function(x){return x.s.status==='approved'}).length+'</b></span><span class="chip">משחקים: <b>'+DB.games.length+'</b></span><span class="chip">דיוק ממוצע: <b>'+acc(cor,tot)+'%</b></span><span class="chip">זמן משחק כולל: <b>'+fmtDur(sec)+'</b></span><span class="chip">בנייד: <b>'+mob+'</b> · במחשב: <b>'+(us.length-mob)+'</b></span></div>';
+  h+='<h3 class="sec">משחקים ב-7 הימים האחרונים</h3>'+days+'<h3 class="sec">התרגילים הקשים ביותר במערכת</h3>'+(hard.length?hard.map(function(x){return '<div>'+esc(x.k)+' · '+Math.round(x.r*100)+'% טעויות ('+x.n+' ניסיונות)</div>'}).join(''):'<div>אין מספיק נתונים</div>')+'</div></details>';
+  h+='<details class="fold" style="margin-top:10px"><summary><b>כלים וגיבוי</b></summary><div class="fin tools">'
+   +'<div><button class="pill gold" data-act="dash" type="button">טבלת כל התלמידים</button> כל התלמידים במקום אחד, עם סינון לפי כיתה.</div>'
+   +'<div><button class="pill" data-act="xs" type="button">ייצוא תלמידים לאקסל</button> קובץ CSV עם שורה לכל תלמיד.</div>'
+   +'<div><button class="pill" data-act="xg" type="button">ייצוא משחקים לאקסל</button> קובץ CSV עם שורה לכל משחק.</div>'
+   +'<div><button class="pill" data-act="bak" type="button">גיבוי (JSON)</button> שומר את כל הנתונים לקובץ, למקרה שמשהו יימחק.</div>'
+   +'<div><button class="pill" data-act="imp" type="button">שחזור או איחוד מגיבוי</button> טוען קובץ גיבוי ומוסיף אותו לנתונים שכאן.</div>'
+   +'<div><button class="pill red" data-act="wipe" type="button">מחיקת כל נתוני התלמידים</button> מוחק תלמידים ומשחקים. מורים וכיתות נשארים.</div>'
+   +'</div></details>';return h}
 function openProfile(tab){var u=me,adm=isAdminMe();tab=adm&&tab==='admin'?'admin':'me';
   var tabs=adm?'<div class="chips" style="margin:0 0 8px"><button class="pill'+(tab==='me'?' gold':'')+'" data-tab="me" type="button">הפרופיל שלי</button><button class="pill'+(tab==='admin'?' gold':'')+'" data-tab="admin" type="button">אדמין</button></div>':'';
   modal('<h2>'+(tab==='admin'?'אדמין · ניהול':'הפרופיל של '+esc(u.name))+'</h2>'+tabs+(tab==='admin'?adminHtml():profileHtml(u)))}
@@ -5228,7 +5262,14 @@ $('gmBody').addEventListener('click',function(e){var t=e.target.closest('[data-t
   if(a==='ok'&&st){setStaffStatus(k,'approved');openProfile('admin')}
   else if(a==='no'&&st){setStaffStatus(k,'rejected');openProfile('admin')}
   else if(a==='del'&&st){delete DB.staff[k];Object.keys(DB.classes).forEach(function(c){if(DB.classes[c].t===k)delete DB.classes[c]});saveNow();openProfile('admin')}
-  else if(a==='dash'){openTeacher(null,'')}
+  else if(a==='dash'){curCls='';openTeacher(null,'')}
+  else if(a==='cls'){curCls=t.dataset.c||'';openTeacher(st||null,st?k:'')}
+  else if(a==='tdash'&&st){curCls='';openTeacher(st,k)}
+  else if(a==='copy'){var cd=t.dataset.c||'';try{navigator.clipboard.writeText(cd).then(function(){t.textContent='הועתק'},function(){t.textContent=cd})}catch(_){t.textContent=cd}}
+  else if(a==='sch'&&st){var inp=t.parentNode.querySelector('input');var v=inp?inp.value.trim().replace(/\s+/g,' ').slice(0,40):'';st.school=v;st.v=Date.now();saveNow();openProfile('admin')}
+  else if(a==='imp'){$('iJson').click()}
+  else if(a==='xs'){$('xStu').click()}
+  else if(a==='xg'){$('xGames').click()}
   else if(a==='bak'){$('xJson').click()}
   else if(a==='wipe'){if(!wipeA){wipeA=true;t.textContent='לחצו שוב לאישור: כל התלמידים והמשחקים יימחקו';setTimeout(function(){wipeA=false;if(t.isConnected)t.textContent='מחיקת כל נתוני התלמידים'},5000);return}
     Object.keys(DB.users).forEach(function(x){if(!DB.users[x].admin)delete DB.users[x]});DB.games=[];saveNow();wipeA=false;openProfile('admin')}});
@@ -5264,6 +5305,11 @@ function musKick(e){try{if(e&&e.target&&e.target.closest&&e.target.closest('#hMu
 function auFirst(){if(AU.started)return;AU.started=true;try{auCtx()}catch(e){}musicSync()}
 ['pointerdown','keydown','touchstart'].forEach(function(ev){addEventListener(ev,auFirst,{once:false,passive:true})});
 ['pop1','pop2','shot','bubbles'].forEach(auLoad);
+/* v31: a short click sound on every button the player presses */
+auLoad('sfx/click');var clickLast=0;
+addEventListener('pointerdown',function(e){var t=e.target&&e.target.closest&&e.target.closest('button,.btn,.tab,.dk,.tbtn,.tbtn2,.grade,.chip,[role="button"],[data-lt],[data-g]');
+  if(!t||t.disabled||t.getAttribute('aria-disabled')==='true'||e.button>0)return;var n=performance.now();if(n-clickLast<70)return;clickLast=n;
+  if(AU.started)sfxPlay('sfx/click',.55);else setTimeout(function(){sfxPlay('sfx/click',.55)},0)},{capture:true,passive:true});
 $('hSound').onclick=function(){soundOn=!soundOn;$('hSound').innerHTML=soundOn?'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>':'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';if(!soundOn)ambStop();else if(G.on)ambStart()};
 $('hMusic').onclick=function(){musicOn=!musicOn;$('hMusic').innerHTML=musicOn?'<svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12" /><circle cx="6.5" cy="18" r="2.6" fill="#fff"/><circle cx="16.5" cy="16" r="2.6" fill="#fff"/></svg>':'<svg viewBox="0 0 24 24" opacity=".6"><path d="M9 18V6l10-2v12" /><circle cx="6.5" cy="18" r="2.6" fill="#fff"/><circle cx="16.5" cy="16" r="2.6" fill="#fff"/><path d="M3 3l18 18"/></svg>';$('hMusic').style.opacity=musicOn?1:.7;musicSync()};
 
@@ -5752,7 +5798,7 @@ function textSprite(str,w,h,fs,col,ws){var sp=new THREE.Sprite(new THREE.SpriteM
 function dropLabel(o){if(o&&o.parent){o.parent.remove(o);o.material.map.dispose();o.material.dispose()}}
 function dropBubble(b){scene.remove(b.grp);b.mat.dispose();b.sp.material.dispose()}
 function clearBubbles(){bubbles.forEach(dropBubble);bubbles=[];dying.forEach(dropBubble);dying=[];shots.forEach(function(s){scene.remove(s.grp)});shots=[]}
-function clearRound(){gunG.scale.setScalar(1);clearBubbles();if(G.wall){G.wall.rows.forEach(function(r){dropLabel(r.lbl)});G.wall=null}if(G.gateLbl){G.gateLbl.forEach(dropLabel);G.gateLbl=null}G.gate=false;endClown(true)}
+function clearRound(){gunG.scale.setScalar(1);clearBubbles();if(G.wall){G.wall.rows.forEach(function(r){dropLabel(r.lbl)});G.wall=null}if(G.gateLbl){G.gateLbl.forEach(dropLabel);G.gateLbl=null}G.gate=false}
 function spawnRound(){if(!G.on)return;if(G.gun==='gold')spawnWall();else spawnQuestion()}
 function nextRound(){if(!G.on)return;if(G.needGate){G.needGate=false;startGate()}else spawnRound()}
 function spawnQuestion(){clearRound();G.locked=false;
@@ -5814,7 +5860,7 @@ function startGate(){clearRound();G.gate=true;G.locked=false;var Q=hardQ(),a=Q[0
   var wr=makeSet(ans,a,b,2).filter(function(v){return v!==ans})[0]||ans+1,dc=Math.random()<.5?-1:1,y=(PF.spawnY+PF.floorY)/2+PF.r*.3,x0=PF.xs[0],x1=PF.xs[3];
   [[-1,x0],[1,x1]].forEach(function(d,i){var v=d[0]===dc?ans:wr,bb=makeBubble(v,d[1],y,i*2,1.18);bb.ok=d[0]===dc;bb.gate=true;bb.dir=d[0];bb.stat=true;bubbles.push(bb)});
   G.gateLbl=[textSprite('◀ שמאלה',320,96,64,'#bff7ff',PF.r*2.5),textSprite('ימינה ▶',320,96,64,'#bff7ff',PF.r*2.5)];G.gateLbl[0].position.set(x0,y-PF.r*1.65,PF.z);G.gateLbl[1].position.set(x1,y-PF.r*1.65,PF.z);
-  toast('סוף שלב '+G.level+'! בחרו כיוון',true);setHud();clownBtn()}
+  toast('סוף שלב '+G.level+'! בחרו כיוון',true);setHud();if(clownFx)clownFx.state='out';clownBtn()}
 var swim=null,sharkFx=null;
 function onGate(b){G.locked=true;var dir=b.dir,ok=b.ok;bubbles.slice().forEach(function(o){popBubble(o,o===b?ok:true,o===b)});
   if(G.gateLbl){G.gateLbl.forEach(dropLabel);G.gateLbl=null}
@@ -5840,7 +5886,7 @@ function setHud(){var h='';for(var i=0;i<5;i++)h+='<img src="assets/ui/'+(i<G.li
 function animEl(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
 function gameLabel(){return G.mode==='table'?'לוח ה-'+G.table:'כיתה '+['','א','ב','ג','ד','ה','ו'][G.grade]+"'"}
 
-function startGame(cfg){if(!me)return;ambStart();ensureEco(me);G={on:true,paused:false,mode:cfg.mode,grade:cfg.grade||3,table:cfg.table||0,score:0,lives:5,streak:0,bestStreak:0,level:1,done:0,total:levelTotal(1),run:0,locked:false,c:0,n:0,sec:0,qKey:'',ans:0,counted:false,earned:0,gun:ownedGun(me.gun)?me.gun:'basic',gate:false,wall:null,needGate:false};G.used={};if(G.gun!=='basic')G.used[G.gun]=1;
+function startGame(cfg){if(!me)return;endClown();ambStart();ensureEco(me);G={on:true,paused:false,mode:cfg.mode,grade:cfg.grade||3,table:cfg.table||0,score:0,lives:5,streak:0,bestStreak:0,level:1,done:0,total:levelTotal(1),run:0,locked:false,c:0,n:0,sec:0,qKey:'',ans:0,counted:false,earned:0,gun:ownedGun(me.gun)?me.gun:'basic',gate:false,wall:null,needGate:false};G.used={};if(G.gun!=='basic')G.used[G.gun]=1;
   if(sharkFx){if(sharkFx.g.parent)sharkFx.g.parent.remove(sharkFx.g);sharkFx=null}pearlInFlight=0;hideAll();$('hud').classList.add('on');$('tools').classList.add('on');swim=null;turnG.rotation.y=0;travel=null;world.position.x=0;applyGun();setStage(0,false);layoutWorld();setHud();spawnRound();
   try{if(!localStorage.getItem('kfl_help2')){localStorage.setItem('kfl_help2','1');toast('לוחצים על הבועה עם התשובה הנכונה!',true)}}catch(e){}}
 function recFact(ok){var u=me,f=u.facts[G.qKey]||(u.facts[G.qKey]=[0,0]);f[ok?0:1]++;u.total++;if(ok)u.correct++;G.n++;if(ok)G.c++;saveSoon()}
@@ -5916,18 +5962,36 @@ function clownBtn(){toolsRefresh()}
 function useClown(){if(!G.on||G.paused||G.gate||G.locked||clownFx||!clownTpl||!ecoOK())return;if(!me.admin){if((me.fish||0)<1)return;me.fish--;saveSoon()}
   var o=THREE.SkeletonUtils.clone(clownTpl.scene);o.traverse(function(m){if(m.isMesh)m.frustumCulled=false});var inner=new THREE.Group();inner.add(o);inner.scale.setScalar(1.9/43);var g=new THREE.Group();g.add(inner);setLayer(g,1);
   var side=Math.random()<.5?-1:1;g.position.set(side*(PF.xs[3]+PF.spacing*2.6),PF.floorY+(PF.spawnY-PF.floorY)*.5,PF.z+.3);scene.add(g);
-  var mx=new THREE.AnimationMixer(o);if(clownTpl.animations[0]){var a=mx.clipAction(clownTpl.animations[0]);a.play();a.timeScale=2.2}
+  var mx=new THREE.AnimationMixer(o);if(clownTpl.animations[0]){var a=mx.clipAction(clownTpl.animations[0]);a.play();a.timeScale=1.2}
   clownFx={g:g,mx:mx,side:side,state:'in',tgt:null};toolsRefresh();toast('דג מלמד יוצא לדרך!',true);setHud()}
-function clownTarget(){if(G.wall){var rs=G.wall.rows.filter(function(r){return !r.done}).sort(function(a,b){return a.ty-b.ty});if(!rs.length)return null;return rs[0].bubs.filter(function(b){return b.ok})[0]||null}
+function clownTarget(){if(G.wall){var rs=G.wall.rows.filter(function(r){return !r.done&&!(r.sel&&r.sel.ok)}).sort(function(a,b){return a.ty-b.ty});if(!rs.length)return null;return rs[0].bubs.filter(function(b){return b.ok})[0]||null}
   return bubbles.filter(function(b){return b.ok&&!b.gate})[0]||null}
-function updateClown(dt){var c=clownFx;if(!c)return;c.mx.update(dt);
-  if(c.state!=='out'&&(!c.tgt||bubbles.indexOf(c.tgt)<0))c.tgt=clownTarget();
-  if(c.state==='out'||!c.tgt){c.state='out';var ex=c.side*(PF.xs[3]+PF.spacing*3),d0=new THREE.Vector3(ex,c.g.position.y+1,PF.z).sub(c.g.position);if(d0.length()<.7||!G.on){endClown();return}d0.normalize();c.g.position.addScaledVector(d0,9*dt);c.g.lookAt(c.g.position.clone().add(d0));return}
-  if(c.tgtOrb!==c.tgt){c.tgtOrb=c.tgt;c.orb=false}
-  var tp=c.tgt.grp.position,R=PF.r*(c.tgt.kb||1)*1.5,d=tp.clone().sub(c.g.position),L=d.length();
-  if(!c.orb&&L<R*1.25){c.orb=true;c.ang=Math.atan2(-d.y/.8,-d.x);c.dir=c.dir||(Math.random()<.5?-1:1)}
-  if(c.orb){c.ang+=c.dir*dt*2.4;var P=new THREE.Vector3(tp.x+Math.cos(c.ang)*R,tp.y+Math.sin(c.ang)*R*.8+Math.sin(T*3)*.12,tp.z+.4);var hd=new THREE.Vector3(-Math.sin(c.ang)*c.dir,Math.cos(c.ang)*.8*c.dir,.001);c.g.position.lerp(P,1-Math.exp(-dt*9));c.g.lookAt(c.g.position.clone().add(hd))}
-  else{d.normalize();c.g.position.addScaledVector(d,Math.min(L,(G.wall?10:12)*dt));c.g.lookAt(c.g.position.clone().add(new THREE.Vector3(d.x,d.y*.6,.001)))}}
+function updateClown(dt){var c=clownFx;if(!c)return;dt=Math.min(dt,.05);var P=c.g.position;
+  if(!c.vel){c.vel=new THREE.Vector3();c.look=new THREE.Vector3(-c.side,0,.001);c.ph=Math.random()*9}
+  if(!G.on)c.state='out';
+  var steer=function(wp,maxS,acc,slowR){var d=wp.clone().sub(P),L=d.length();if(L<1e-4)return L;var want=d.multiplyScalar(maxS*Math.min(1,L/slowR)/L);var f=want.sub(c.vel),fl=f.length(),mf=acc*dt;if(fl>mf)f.multiplyScalar(mf/fl);c.vel.add(f);return L};
+  var maxS=9;
+  if(c.state==='out'){var ex=new THREE.Vector3(c.side*(PF.xs[3]+PF.spacing*3.2),P.y+.6,PF.z+.3);if(steer(ex,9,22,.01)<.8){endClown();return}}
+  else{
+    if(!c.tgt||bubbles.indexOf(c.tgt)<0||(c.tgt.row&&(c.tgt.row.done||(G.wall&&c.tgt.row.sel&&c.tgt.row.sel.ok))))c.tgt=clownTarget();
+    if(c.tgt){var tp=c.tgt.grp.position,br=PF.r*(c.tgt.kb||1),R=br*1.45,dc=P.clone().sub(tp),L0=dc.length();
+      if(c.wpFor!==c.tgt){c.wpFor=c.tgt;c.wp=null;c.ang=Math.atan2(dc.y,dc.x);c.dir=Math.random()<.5?-1:1}
+      c.wpT-=dt;
+      if(!c.wp||c.wpT<=0||c.wp.distanceTo(P)<br*.45){
+        /* the next place to look at: a little further round the bubble, at an uneven distance, sometimes turning back */
+        if(Math.random()<.18)c.dir=-c.dir;c.ang+=c.dir*(.55+Math.random()*.9);var rr=R*(.85+Math.random()*.4);
+        c.wp=new THREE.Vector3(tp.x+Math.cos(c.ang)*rr,tp.y+Math.sin(c.ang)*rr*.8,tp.z+.25+(Math.random()-.5)*.5);c.wpT=.9+Math.random()*1.1;c.wpX=tp.x;c.wpY=tp.y}
+      c.wp.x+=(tp.x-(c.wpX||tp.x));c.wp.y+=(tp.y-(c.wpY||tp.y));c.wpX=tp.x;c.wpY=tp.y;
+      var near=L0<R*2.2;maxS=near?2.6+1.1*Math.sin(T*1.9+c.ph)+.6*Math.sin(T*4.3+c.ph*2):(G.wall?10:12);
+      steer(c.wp,maxS,near?7:24,near?br*.9:br*1.5);
+      /* never swim through the bubble */
+      if(L0<br*1.12&&L0>1e-4){var push=dc.multiplyScalar((br*1.12-L0)/L0);P.add(push);c.vel.addScaledVector(push,4)}}
+    else{/* nothing to point at right now: hover calmly at the side until the next question */
+      var home=new THREE.Vector3(c.side*(PF.xs[3]+PF.spacing*1.4)+Math.sin(T*.7+c.ph)*.8,(PF.floorY+PF.spawnY)*.5+Math.sin(T*1.1+c.ph)*.5,PF.z+.3);
+      steer(home,2.2,6,2)}}
+  var sp=c.vel.length();if(sp>maxS*1.15)c.vel.multiplyScalar(maxS*1.15/sp);P.addScaledVector(c.vel,dt);
+  if(sp>.35){var hv=new THREE.Vector3(c.vel.x,c.vel.y*.6,c.vel.z*.3+.001).normalize();c.look.lerp(hv,1-Math.exp(-dt*3.2)).normalize()}
+  c.g.lookAt(P.clone().add(c.look));c.mx.timeScale=1.1+Math.min(2.6,sp*.32);c.mx.update(dt)}
 function endClown(){if(!clownFx)return;scene.remove(clownFx.g);clownFx=null;toolsRefresh()}
 
 var IC={
@@ -5999,23 +6063,28 @@ function openTeacher(st,k){curTeacher=st||null;curTK=k||'';show('teacher');$('tS
 function renderTProf(){var el=$('tProf');if(!curTeacher){el.innerHTML='<b>מצב מנהל</b> · מוצגים כל התלמידים בכל הכיתות. העמודה "כיתה" מציגה את שיוך התלמיד.';return}
   var cs=classesOf(curTK),note='';if(curTeacher.status==='approved'&&curTeacher.notified===false){note='<div class="arow" style="background:rgba(95,245,160,.18)">🎉 הבקשה שלכם אושרה על ידי המנהל. ברוכים הבאים! קודי הכיתה מופיעים כאן למטה, מסרו אותם לתלמידים בהרשמה.</div>';curTeacher.notified=true;curTeacher.v=Date.now();saveNow()}
   var opts='';for(var g=1;g<=6;g++)opts+='<option value="'+g+'">כיתה '+GR[g]+"'</option>";
-  el.innerHTML=note+'<h3 class="sec" style="margin-top:0">הפרופיל של '+esc(curTeacher.name)+'</h3><div style="margin-bottom:6px">הכיתות שלי וקודי ההצטרפות:</div>'+(cs.length?cs.map(function(c){var n=Object.keys(DB.users).filter(function(u){return DB.users[u].code===c.code}).length;return '<span class="cls">'+esc(className(c))+' <b>'+c.code+'</b> <span style="font-size:12px">'+n+' תלמידים</span></span>'}).join(''):'<div>אין כיתות עדיין</div>')
+  el.innerHTML=note+'<h3 class="sec" style="margin-top:0">הפרופיל של '+esc(curTeacher.name)+(curTeacher.school?' · '+esc(curTeacher.school):'')+'</h3><div style="margin-bottom:6px">הכיתות שלי וקודי ההצטרפות:</div>'+(cs.length?cs.map(function(c){var n=Object.keys(DB.users).filter(function(u){return DB.users[u].code===c.code}).length;return '<span class="cls">'+esc(className(c))+' <b>'+c.code+'</b> <span style="font-size:12px">'+n+' תלמידים</span></span>'}).join(''):'<div>אין כיתות עדיין</div>')
    +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center"><select class="f" id="tcG" style="max-width:150px;margin:0">'+opts+'</select><input class="f" id="tcN" maxlength="14" placeholder="שם לכיתה (לא חובה)" style="max-width:200px;margin:0"><button class="pill gold" id="tcAdd" type="button">הוספת כיתה</button></div>'}
 $('tProf').addEventListener('click',function(e){if(e.target.id==='tcAdd'&&curTeacher){addClass(curTK,+$('tcG').value,$('tcN').value.trim());saveNow();renderTProf()}});
-function scopeUsers(){return Object.keys(DB.users).filter(function(k){var u=DB.users[k];return !u.admin&&(!curTeacher||u.teacher===curTK)})}
+var curCls='';
+function scopeClasses(){return Object.keys(DB.classes).map(function(c){return DB.classes[c]}).filter(function(c){return !curTeacher||c.t===curTK}).sort(function(a,b){return a.g-b.g||String(a.n||'').localeCompare(String(b.n||''),'he')})}
+function scopeUsers(){return Object.keys(DB.users).filter(function(k){var u=DB.users[k];return !u.admin&&(!curTeacher||u.teacher===curTK)&&(!curCls||u.code===curCls)})}
 function scopeGames(){var set={};scopeUsers().forEach(function(k){set[k]=1});return DB.games.filter(function(g){return set[String(g.u).toLowerCase()]})}
 var sortK='best',sortD=-1,COLS=[['name','כינוי'],['cls','כיתה'],['type','סוג'],['device','מכשיר'],['games','משחקים'],['best','שיא'],['acc','דיוק'],['done','שלב'],['sec','זמן'],['last','ביקור אחרון']];
 function rows(){return scopeUsers().map(function(k){var u=DB.users[k];return{u:u,cls:u.code&&DB.classes[u.code]?className(DB.classes[u.code]):'',name:u.name,type:u.guest?0:1,device:u.device,games:u.games,best:u.best,acc:acc(u.correct,u.total),done:userDone(u),sec:u.sec,last:u.last}})}
-function renderTeacher(){var all=rows(),q=$('tSearch').value.trim().toLowerCase(),list=all.filter(function(r){return !q||r.name.toLowerCase().indexOf(q)>=0});
+function clsOptions(){var sel=$('tCls');if(!sel)return;var cs=scopeClasses();if(curCls&&!cs.some(function(c){return c.code===curCls}))curCls='';
+  var h='<option value="">'+(curTeacher?'כל הכיתות שלי':'כל הכיתות בכל בתי הספר')+'</option>'+cs.map(function(c){var st=DB.staff[c.t];return '<option value="'+esc(c.code)+'">'+esc(className(c))+' · '+esc(c.code)+(!curTeacher&&st?' · '+esc(st.name):'')+'</option>'}).join('');
+  if(sel.__h!==h){sel.__h=h;sel.innerHTML=h}sel.value=curCls}
+function renderTeacher(){clsOptions();var all=rows(),q=$('tSearch').value.trim().toLowerCase(),list=all.filter(function(r){return !q||r.name.toLowerCase().indexOf(q)>=0});
   var users=all.map(function(r){return r.u}),games=users.reduce(function(a,u){return a+u.games},0),tc=users.reduce(function(a,u){return a+u.correct},0),tt=users.reduce(function(a,u){return a+u.total},0),ts=users.reduce(function(a,u){return a+u.sec},0);
-  $('kpis').innerHTML='<div class="kpi"><b>'+users.length+'</b><span>תלמידים</span></div><div class="kpi"><b>'+games+'</b><span>משחקים ששוחקו</span></div><div class="kpi"><b>'+acc(tc,tt)+'%</b><span>דיוק כיתתי</span></div><div class="kpi"><b>'+fmtDur(ts)+'</b><span>זמן תרגול מצטבר</span></div>';
+  $('kpis').innerHTML='<div class="kpi"><b>'+users.length+'</b><span>תלמידים</span></div><div class="kpi"><b>'+games+'</b><span>משחקים ששוחקו</span></div><div class="kpi"><b>'+acc(tc,tt)+'%</b><span>'+(curCls?'דיוק בכיתה':curTeacher?'דיוק בכיתות שלי':'דיוק ממוצע בכל הכיתות')+'</span></div><div class="kpi"><b>'+fmtDur(ts)+'</b><span>זמן תרגול מצטבר</span></div>';
   $('tHead').innerHTML=COLS.map(function(c){return '<th class="s" data-s="'+c[0]+'">'+c[1]+(sortK===c[0]?(sortD<0?' ▼':' ▲'):'')+'</th>'}).join('');
   list.sort(function(a,b){var x=a[sortK],y=b[sortK];return (typeof x==='string'?x.localeCompare(y,'he'):x-y)*sortD});
   $('tBody').innerHTML=list.length?list.map(function(r){var u=r.u;return '<tr class="click" data-k="'+esc(u.name.toLowerCase())+'"><td><b>'+esc(u.name)+'</b></td><td>'+esc(r.cls||'-')+'</td><td><span class="badge '+(u.guest?'b-g':'b-r')+'">'+(u.guest?'אורח':'רשום')+'</span></td><td>'+esc(u.device)+'</td><td><b>'+u.games+'</b></td><td style="color:#ffe27a;font-weight:900">'+u.best+'</td><td><div class="bar" title="'+r.acc+'%"><i style="width:'+r.acc+'%"></i></div>'+r.acc+'%</td><td>'+r.done+'</td><td>'+fmtDur(u.sec)+'</td><td>'+fmtDate(u.last)+'</td></tr>'}).join(''):'<tr><td colspan="10">אין נתונים להצגה</td></tr>';
   var agg={};users.forEach(function(u){Object.keys(u.facts).forEach(function(k){var f=u.facts[k],a=agg[k]||(agg[k]=[0,0]);a[0]+=f[0];a[1]+=f[1]})});
   var w=weakFacts(agg,3).slice(0,8);$('weak').innerHTML=w.length?w.map(function(f){return '<div style="display:flex;gap:10px;align-items:center;margin:5px 0"><b style="min-width:62px;direction:ltr">'+esc(f.k)+'</b><div class="bar" style="flex:1"><i style="width:'+Math.round((1-f.r)*100)+'%"></i></div><span style="font-size:12px">'+Math.round(f.r*100)+'% שגיאות</span></div>'}).join(''):'אין עדיין מספיק נתונים';
   var sg=scopeGames();$('recent').innerHTML=sg.length?sg.slice(-8).reverse().map(function(g){return '<div style="margin:4px 0;font-size:13.5px">'+fmtDate(g.t)+' · <b>'+esc(g.u)+'</b> · '+esc(g.l)+' · '+g.s+' נק\' · '+acc(g.c,g.n)+'%</div>'}).join(''):'אין משחקים עדיין'}
-$('tSearch').oninput=renderTeacher;
+$('tSearch').oninput=renderTeacher;$('tCls').onchange=function(){curCls=this.value;renderTeacher()};
 $('tHead').addEventListener('click',function(e){var t=e.target.closest('[data-s]');if(!t)return;var k=t.dataset.s;if(sortK===k)sortD*=-1;else{sortK=k;sortD=k==='name'?1:-1}renderTeacher()});
 $('tBody').addEventListener('click',function(e){var tr=e.target.closest('tr[data-k]');if(!tr)return;var u=DB.users[tr.dataset.k];if(u)teacherDetail(tr.dataset.k,u)});
 function teacherDetail(k,u){var w=weakFacts(u.facts,2).slice(0,8),h='<h2>'+esc(u.name)+(u.guest?' (אורח)':'')+'</h2><div class="chips"><span class="chip">משחקים: <b>'+u.games+'</b></span><span class="chip">שיא: <b>'+u.best+'</b></span><span class="chip">דיוק: <b>'+acc(u.correct,u.total)+'%</b></span><span class="chip">תשובות: <b>'+u.correct+'/'+u.total+'</b></span><span class="chip">רצף שיא: <b>'+u.bestStreak+'</b></span><span class="chip">זמן: <b>'+fmtDur(u.sec)+'</b></span><span class="chip">יצירה: <b>'+fmtDate(u.created)+'</b></span></div>';
@@ -6023,7 +6092,7 @@ function teacherDetail(k,u){var w=weakFacts(u.facts,2).slice(0,8),h='<h2>'+esc(u
   h+='<div style="margin-top:10px"><button class="btn alt" id="dDel" type="button" style="max-width:260px;color:#fda4af">מחיקת התלמיד</button></div>';
   $('gmBody').innerHTML=h+'<div style="margin-top:6px"><button class="btn" id="gmClose" type="button" style="max-width:260px">חזרה לדוח</button></div>';show('gm');
   $('gmClose').onclick=function(){show('teacher');renderTeacher()};var armed=false;$('dDel').onclick=function(){if(!armed){armed=true;$('dDel').textContent='לחצו שוב לאישור מחיקה';return}delete DB.users[k];saveNow();show('teacher');renderTeacher()}}
-$('tOut').onclick=function(){if(curTeacher===null&&me&&me.admin){openProfile('admin')}else{curTeacher=null;curTK='';ltab('t');show('auth')}};
+$('tOut').onclick=function(){if(me&&me.admin){curTeacher=null;curTK='';curCls='';openProfile('admin')}else{curCls='';curTeacher=null;curTK='';ltab('t');show('auth')}};
 function csvCell(v){v=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}
 function csv(head,data){return '﻿'+[head].concat(data).map(function(r){return r.map(csvCell).join(',')}).join('\r\n')}
 function exportBox(name,text,mime){var url='';try{url=URL.createObjectURL(new Blob([text],{type:mime}))}catch(e){}
@@ -6176,7 +6245,7 @@ window.__kfl={gm:function(){return gunModels},au:function(){return {keys:Object.
    r.setSize(w,h,false);st.cam.aspect=w/h;var fit=Math.max(1,(1/st.cam.aspect)*1.0);st.cam.position.setLength((st.fish?3.3:3.4)*fit);st.cam.updateProjectionMatrix();
    r.render(st.scn,st.cam);var x=cv.getContext('2d');x.clearRect(0,0,w,h);x.drawImage(r.domElement,0,0,w,h)}}
  requestAnimationFrame(frame);
- window.__m3d='<span class="m3dw"><img src="assets/ui/fish_only.png" alt=""><canvas class="m3d" data-m3d="clown"></canvas></span>';
+ window.__m3d='<span class="m3dw"><canvas class="m3d" data-m3d="clown"></canvas></span>';
 })();</script>
 <script>/* v17 shop: title letters on a gentle arch, thin corner shine on the window, cards, tiles, chip and buttons */
 (function(){
@@ -6194,5 +6263,31 @@ window.__kfl={gm:function(){return gunModels},au:function(){return {keys:Object.
  new MutationObserver(function(){deco()}).observe(body,{childList:true});deco();
 })();
 </script>
+<style>/* v31: tool tiles sized for phones - stacked in the left column, clear of the gun in the middle */
+@media (max-width:620px){
+ #tools{left:calc(10px + var(--sal));bottom:calc(14px + var(--sab));flex-direction:column;align-items:flex-start;gap:12px}
+ #tools .tbtn2,#tools #fishBtn{width:64px;height:60px;min-width:64px;min-height:60px;border-radius:20px;border-width:2px}
+ #tools .tbtn2:before{left:5px;right:5px;top:3px;border-radius:15px 15px 40% 40%/15px 15px 10px 10px}
+ #tools .gi{width:50px;height:34px}
+ #tools .sw,#tools .cnt{top:-10px;left:auto;right:-12px;width:30px;height:30px;min-width:30px;border-width:1.5px}
+ #tools .sw svg{width:18px;height:18px}
+ #tools .cnt{font-size:13px}
+}
+</style>
+<style>/* v31: admin folders */
+#gmBody details.fold{border:1px solid rgba(200,240,255,.22);border-radius:14px;margin:8px 0;background:rgba(255,255,255,.05);text-align:right}
+#gmBody details.fold>summary{cursor:pointer;padding:10px 12px;list-style:none;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#gmBody details.fold>summary::-webkit-details-marker{display:none}
+#gmBody details.fold>summary:before{content:"◂";display:inline-block;transition:transform .2s;opacity:.8}
+#gmBody details.fold[open]>summary:before{transform:rotate(-90deg)}
+#gmBody details.fold .fin{padding:0 12px 10px}
+#gmBody details.fold.t{background:rgba(0,30,60,.25)}
+#gmBody .crow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:7px 8px;margin:5px 0;border-radius:10px;background:rgba(255,255,255,.06)}
+#gmBody .cname{font-weight:800}
+#gmBody .ccode{direction:ltr;font-family:ui-monospace,Menlo,monospace;font-weight:900;font-size:17px;letter-spacing:3px;color:#ffe27a;background:rgba(0,0,0,.25);padding:2px 8px;border-radius:8px}
+#gmBody .cmeta{font-size:12.5px;opacity:.85}
+#gmBody .acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+#gmBody .fin.tools>div{margin:6px 0;font-size:13px;line-height:1.5}
+</style>
 </body>
 </html>
