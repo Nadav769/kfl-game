@@ -745,7 +745,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
 <!-- MENU -->
 <div id="menu" class="screen"><div class="wrap mhome">
   <h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1>
-  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 21:10</div>
+  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 18.12 · 17:25</div>
   <h3 class="sec" id="mGradeH">בחרו כיתה</h3>
   <div class="grades">
     <button class="grade g1" data-g="1" type="button"><i class="gl">א</i><div class="tx"><em>כיתה א'</em><span>כפולות 1, 2, 5, 10</span></div></button>
@@ -5308,9 +5308,9 @@ function auFirst(){if(AU.started)return;AU.started=true;try{auCtx()}catch(e){}mu
 ['pop1','pop2','shot','bubbles'].forEach(auLoad);
 /* v31: a short click sound on every button the player presses */
 auLoad('sfx/click');var clickLast=0;
-addEventListener('pointerdown',function(e){var t=e.target&&e.target.closest&&e.target.closest('button,.btn,.tab,.dk,.tbtn,.tbtn2,.grade,.chip,[role="button"],[data-lt],[data-g]');
+addEventListener('pointerdown',function(e){var t=e.target&&e.target.closest&&e.target.closest('button,a[href],.btn,.tab,.dk,.tbtn,.tbtn2,.grade,[role="button"],[data-lt],[data-g]');
   if(!t||t.disabled||t.getAttribute('aria-disabled')==='true'||e.button>0)return;var n=performance.now();if(n-clickLast<70)return;clickLast=n;
-  if(AU.started)sfxPlay('sfx/click',.55);else setTimeout(function(){sfxPlay('sfx/click',.55)},0)},{capture:true,passive:true});
+  if(AU.started)sfxPlay('sfx/click',.22);else setTimeout(function(){sfxPlay('sfx/click',.22)},0)},{capture:true,passive:true});
 $('hSound').onclick=function(){soundOn=!soundOn;$('hSound').innerHTML=soundOn?'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>':'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';if(!soundOn)ambStop();else if(G.on)ambStart()};
 $('hMusic').onclick=function(){musicOn=!musicOn;$('hMusic').innerHTML=musicOn?'<svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12" /><circle cx="6.5" cy="18" r="2.6" fill="#fff"/><circle cx="16.5" cy="16" r="2.6" fill="#fff"/></svg>':'<svg viewBox="0 0 24 24" opacity=".6"><path d="M9 18V6l10-2v12" /><circle cx="6.5" cy="18" r="2.6" fill="#fff"/><circle cx="16.5" cy="16" r="2.6" fill="#fff"/><path d="M3 3l18 18"/></svg>';$('hMusic').style.opacity=musicOn?1:.7;musicSync()};
 
@@ -5678,7 +5678,7 @@ function coralInst(par,a,x,z,tw,ry,sinkF){var k=tw/a.w,g=new THREE.Group(),m=a.s
 function placeFG(){var tw0=clamp(PF.spacing*.95,1.9,4.4);fgCorals.forEach(function(f){var x=worldAt(f.ndc,0,f.z).x,tw=tw0*f.s,lz=f.z-f.stage*STAGE_D;f.g.scale.setScalar(tw/f.a.w);f.g.position.set(x,dune(x,lz),lz);if(f.g.userData.sh){f.g.userData.sh.position.set(x,dune(x,lz)+.05,lz);f.g.userData.sh.scale.setScalar(tw*.62)}})}
 
 /* ===== אזורי שונית: ככל שמתקדמים, ה-POV נע קדימה בשונית ורואים עוד ויותר מגוון ===== */
-var POOL=[['rainbow',0],['aurora',0],['pocillopora',0],['pavona',0],['coral_piece',1],['fan',1],['red',2],['curacao',3]];
+var POOL=[['rainbow',0],['aurora',0],['pocillopora',0],['pavona',0],['coral_piece',1],['fan',1],['red',2]];
 var SZ={rainbow:[2.4,5.6],aurora:[2.4,5.6],pocillopora:[2.6,5.2],pavona:[2.4,4.8],coral_piece:[2.2,4],fan:[1.8,3.6],red:[2,4],curacao:[3.5,8]};
 var SINK={rainbow:.22,aurora:.22,pocillopora:.18,pavona:.22,coral_piece:.08,fan:.1,red:.2,curacao:.15};
 var stageG={},curStage=-1,wantStage=0,travel=null,assetsReady=false,farHidden=false,fishRoot=new THREE.Group(),seaTpl=null,kelpTpl=null,rockTpls=[],variantCache={},seaMats={};
@@ -5975,24 +5975,23 @@ function updateClown(dt){var c=clownFx;if(!c)return;dt=Math.min(dt,.05);var P=c.
   if(c.state==='out'){var ex=new THREE.Vector3(c.side*(PF.xs[3]+PF.spacing*3.2),P.y+.6,PF.z+.3);if(steer(ex,9,22,.01)<.8){endClown();return}}
   else{
     if(!c.tgt||bubbles.indexOf(c.tgt)<0||(c.tgt.row&&(c.tgt.row.done||(G.wall&&c.tgt.row.sel&&c.tgt.row.sel.ok))))c.tgt=clownTarget();
-    if(c.tgt){var tp=c.tgt.grp.position,br=PF.r*(c.tgt.kb||1),R=br*1.45,dc=P.clone().sub(tp),L0=dc.length();
-      if(c.wpFor!==c.tgt){c.wpFor=c.tgt;c.wp=null;c.ang=Math.atan2(dc.y,dc.x);c.dir=Math.random()<.5?-1:1}
-      c.wpT-=dt;
-      if(!c.wp||c.wpT<=0||c.wp.distanceTo(P)<br*.45){
-        /* the next place to look at: a little further round the bubble, at an uneven distance, sometimes turning back */
-        if(Math.random()<.18)c.dir=-c.dir;c.ang+=c.dir*(.55+Math.random()*.9);var rr=R*(.85+Math.random()*.4);
-        c.wp=new THREE.Vector3(tp.x+Math.cos(c.ang)*rr,tp.y+Math.sin(c.ang)*rr*.8,tp.z+.25+(Math.random()-.5)*.5);c.wpT=.9+Math.random()*1.1;c.wpX=tp.x;c.wpY=tp.y}
-      c.wp.x+=(tp.x-(c.wpX||tp.x));c.wp.y+=(tp.y-(c.wpY||tp.y));c.wpX=tp.x;c.wpY=tp.y;
-      var near=L0<R*2.2;maxS=near?2.6+1.1*Math.sin(T*1.9+c.ph)+.6*Math.sin(T*4.3+c.ph*2):(G.wall?10:12);
-      steer(c.wp,maxS,near?7:24,near?br*.9:br*1.5);
-      /* never swim through the bubble */
-      if(L0<br*1.12&&L0>1e-4){var push=dc.multiplyScalar((br*1.12-L0)/L0);P.add(push);c.vel.addScaledVector(push,4)}}
+    if(c.tgt){var tp=c.tgt.grp.position,br=PF.r*(c.tgt.kb||1),dc=P.clone().sub(tp),L0=dc.length();
+      if(c.wpFor!==c.tgt){c.wpFor=c.tgt;c.ang=Math.atan2(dc.y,dc.x);c.dir=dc.x>0?1:-1;c.tt=Math.random()*20}
+      /* a loose, unhurried loop round the bubble: the speed drifts, it slows almost to a stop now and then, the distance breathes in and out, and the fish chases a point a little ahead of itself, so every turn is a smooth curve */
+      c.tt+=dt;var t=c.tt,pace=.35+.65*Math.pow(.5+.5*Math.sin(t*.53+c.ph),1.6),w=(.85+.3*Math.sin(t*.31+c.ph*1.7))*pace;
+      var near=L0<br*3.2;if(near)c.ang+=c.dir*w*dt;
+      var rr=br*(2.1+.25*Math.sin(t*.71+c.ph)+.12*Math.sin(t*1.83+c.ph*.6)),aa=c.ang+c.dir*.45;
+      var goal=new THREE.Vector3(tp.x+Math.cos(aa)*rr,tp.y+Math.sin(aa)*rr*.72+.12*Math.sin(t*1.3),tp.z+.3+.25*Math.sin(t*.9+c.ph));
+      maxS=near?br*(.7+1.1*pace):(G.wall?7:8);
+      steer(goal,maxS,near?Math.max(br*2.6,c.vel.length()*1.6):16,near?br*.8:br*2);
+      /* never swim through the bubble: ease out of it instead of jumping */
+      if(L0<br*1.35&&L0>1e-4){c.vel.addScaledVector(dc.normalize(),(br*1.35-L0)*30*dt)}}
     else{/* nothing to point at right now: hover calmly at the side until the next question */
       var home=new THREE.Vector3(c.side*(PF.xs[3]+PF.spacing*1.4)+Math.sin(T*.7+c.ph)*.8,(PF.floorY+PF.spawnY)*.5+Math.sin(T*1.1+c.ph)*.5,PF.z+.3);
       steer(home,2.2,6,2)}}
   var sp=c.vel.length();if(sp>maxS*1.15)c.vel.multiplyScalar(maxS*1.15/sp);P.addScaledVector(c.vel,dt);
-  if(sp>.35){var hv=new THREE.Vector3(c.vel.x,c.vel.y*.6,c.vel.z*.3+.001).normalize();c.look.lerp(hv,1-Math.exp(-dt*3.2)).normalize()}
-  c.g.lookAt(P.clone().add(c.look));c.mx.timeScale=1.1+Math.min(2.6,sp*.32);c.mx.update(dt)}
+  if(sp>.15){var hv=new THREE.Vector3(c.vel.x,c.vel.y*.5,c.vel.z*.4+.001).normalize();c.look.lerp(hv,1-Math.exp(-dt*2.2)).normalize()}
+  c.g.lookAt(P.clone().add(c.look));var yawR=c.look.x*c.vel.y-c.look.y*c.vel.x;c.bank=(c.bank||0)+(THREE.MathUtils.clamp(yawR*.35,-.45,.45)-(c.bank||0))*(1-Math.exp(-dt*3));c.g.rotateZ(c.bank);c.mx.timeScale=.8+Math.min(2.2,sp*.45);c.mx.update(dt)}
 function endClown(){if(!clownFx)return;scene.remove(clownFx.g);clownFx=null;toolsRefresh()}
 
 var IC={
@@ -6011,11 +6010,11 @@ IC.basic='<img src="assets/ui/gi_basic.png" alt="">';IC.teach='<img src="assets/
 (function(){Array.prototype.forEach.call(document.querySelectorAll('[data-ic]'),function(e){e.innerHTML=IC[e.getAttribute('data-ic')]||''})})();
 var SHOP=[{k:'teach',n:'רובה מים מלמד',p:50,ic:IC.teach,d:'למשחק אחד בלבד. לחיצה ממושכת מציגה זוהר עגול: ירוק על התשובה הנכונה, אדום על שגויה. שחרור מתיז מים על הבועה הנכונה. שחרור על בועה אדומה מתיז עליה ומוריד לב.'},
  {k:'gold',n:'רובה מים זהב',p:100,ic:IC.gold,d:'למשחק אחד בלבד. חומה של שורות בועות. בוחרים תשובה בכל שורה, ורק כשכולן נכונות רובה המים מתיז על כולן ברצף.'},
- {k:'fish',n:'דג מלמד (דג ליצן)',p:200,ic:IC.clown,d:'שוחה ומסתובב סביב הבועה הנכונה כדי לרמוז לכם עליה. כשהבועה מתפוצצת הוא עובר לבאה אחריה, ובחומה משורה לשורה. חד-פעמי בכל הפעלה.'}];
+ {k:'fish',n:'דג מלמד (דג ליצן)',p:200,ic:IC.clown,d:'שוחה ומסתובב סביב הבועה הנכונה כדי לרמוז לכם עליה. כשהבועה מתפוצצת הוא עובר לבאה אחריה, ובחומה משורה לשורה. נשאר איתכם עד סוף השלב.'}];
 function openShop(){if(!ecoOK()){toast('הרשמו או התחברו כדי לקנות בחנות',false);return}ensureEco(me);var adm=!!me.admin;
   var h='<h2>חנות הפנינים</h2><div class="chips"><span class="chip"><i class="pd"></i> הפנינים שלי: <b class="pg">'+(adm?'∞':me.pearls)+'</b></span></div>'+(adm?'<p class="hint">מצב מנהל: הכל פתוח וללא עלות.</p>':'<p class="hint">מקבלים 2 פנינים על כל תשובה נכונה, ו-4 על שלוש ברצף.'+(me.guest?' כאורחים, הפנינים והקניות נשמרים רק עד סגירת הדף.':'')+'</p>')+'<div class="shopg">';
-  SHOP.forEach(function(it){var btn;if(it.k==='fish'){btn=adm?'<div class="chip">פתוח ללא הגבלה</div>':'<button class="btn" data-buy="fish" type="button"'+(me.pearls<it.p?' disabled':'')+'>קנייה</button><div class="hint">ברשותך: '+(me.fish||0)+'</div>'}
-    else if(ownedGun(it.k))btn=me.gun===it.k?'<div class="chip">נבחר</div>':'<button class="btn alt" data-equip="'+it.k+'" type="button">בחירה</button>';
+  SHOP.forEach(function(it){var btn;if(it.k==='fish'){btn=adm?'<div class="chip own">✓ ללא הגבלה</div>':'<button class="btn" data-buy="fish" type="button"'+(me.pearls<it.p?' disabled':'')+'>קנייה</button><div class="hint">ברשותך: '+(me.fish||0)+'</div>'}
+    else if(ownedGun(it.k))btn=me.gun===it.k?'<div class="chip own">✓ נבחר</div>':'<button class="btn alt" data-equip="'+it.k+'" type="button">בחירה</button>';
     else btn='<button class="btn" data-buy="'+it.k+'" type="button"'+(me.pearls<it.p?' disabled':'')+'>קנייה</button>';
     h+='<div class="shopi"><div class="shic s_'+it.k+'"><span class="m3dw">'+it.ic+'<canvas class="m3d" data-m3d="'+(it.k==='fish'?'clown':it.k)+'"></canvas></span></div><div class="shtx"><b>'+it.n+'</b><div class="hint">'+it.d+'</div></div><div class="shbt">'+(adm?'':'<div class="price"><i class="pd"></i> <b class="pg">'+it.p+'</b></div>')+btn+'</div></div>'});
   modal(h+'</div>','חזרה לתפריט')}
@@ -6289,6 +6288,10 @@ window.__kfl={gm:function(){return gunModels},au:function(){return {keys:Object.
 #gmBody .cmeta{font-size:12.5px;opacity:.85}
 #gmBody .acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
 #gmBody .fin.tools>div{margin:6px 0;font-size:13px;line-height:1.5}
+#gm .shbt .chip.own,.shbt .chip.own{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;max-width:none!important;min-height:44px!important;margin:0!important;padding:6px 10px!important;box-sizing:border-box!important;white-space:nowrap!important;text-align:center!important;font-size:17px!important;font-weight:900!important;color:#fff!important;text-shadow:0 1px 2px rgba(0,70,30,.6)!important;background:linear-gradient(180deg,#5fe39a,#1fae62)!important;border:2px solid rgba(220,255,235,.85)!important;border-radius:16px!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 3px 8px rgba(0,40,20,.35)!important;opacity:1!important}
+.hero .hbox:nth-child(2) .ico{display:block!important;position:absolute!important;z-index:5!important;right:12%!important;left:auto!important;top:8%!important;width:15%!important;height:auto!important;aspect-ratio:1;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,30,60,.45))!important}
+.hero .hbox:nth-child(2) b{padding-right:24%!important;box-sizing:border-box;font-size:clamp(20px,6.4vw,30px)!important}
+.minis span+span .ico{display:block!important;position:absolute!important;z-index:5!important;left:9.5%!important;right:auto!important;top:21%!important;height:58%!important;width:auto!important;aspect-ratio:1;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,30,60,.4))!important}
 </style>
 </body>
 </html>
