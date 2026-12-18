@@ -713,6 +713,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
     <div class="err" id="authErr"></div>
   </div>
   <div class="hint" id="privacy"></div>
+  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 18.12 · 18:30</div>
 </div></div>
 
 <!-- REGISTER -->
@@ -745,7 +746,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
 <!-- MENU -->
 <div id="menu" class="screen"><div class="wrap mhome">
   <h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1>
-  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 18.12 · 18:25</div>
+  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 18.12 · 18:30</div>
   <h3 class="sec" id="mGradeH">בחרו כיתה</h3>
   <div class="grades">
     <button class="grade g1" data-g="1" type="button"><i class="gl">א</i><div class="tx"><em>כיתה א'</em><span>כפולות 1, 2, 5, 10</span></div></button>
@@ -5321,8 +5322,18 @@ function auFirst(){if(AU.started)return;AU.started=true;try{auCtx()}catch(e){}mu
 auLoad('sfx/click');var clickLast=0;
 /* v33: only a real tap makes the sound. The browser fires 'click' only when the finger lifts on the same button without scrolling,
    so a touch that starts a scroll, or a finger that slides off, stays silent */
+/* v34: and only a deliberate press: the finger must stay within a few pixels the whole time and stay down a normal tap length,
+   so stroking or sliding across a button never makes the sound */
+var tapP={};
+addEventListener('pointerdown',function(e){tapP[e.pointerId]={x:e.clientX,y:e.clientY,t:performance.now(),m:0,ty:e.pointerType}},{capture:true,passive:true});
+addEventListener('pointermove',function(e){var p=tapP[e.pointerId];if(p){var d=Math.hypot(e.clientX-p.x,e.clientY-p.y);if(d>p.m)p.m=d}},{capture:true,passive:true});
+var tapLast=null;
+addEventListener('pointerup',function(e){var p=tapP[e.pointerId];delete tapP[e.pointerId];if(!p)return;var dur=performance.now()-p.t,
+  lim=p.ty==='mouse'?6:9;tapLast={ok:p.m<=lim&&Math.hypot(e.clientX-p.x,e.clientY-p.y)<=lim&&dur>=(p.ty==='mouse'?0:45)&&dur<=700,at:performance.now()}},{capture:true,passive:true});
+addEventListener('pointercancel',function(e){delete tapP[e.pointerId];tapLast={ok:false,at:performance.now()}},{capture:true,passive:true});
 addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('button,a[href],.btn,.tab,.dk,.tbtn,.tbtn2,.grade,[role="button"],[data-lt],[data-g]');
-  if(!t||t.disabled||t.getAttribute('aria-disabled')==='true'||e.button>0)return;var n=performance.now();if(n-clickLast<70)return;clickLast=n;
+  if(!t||t.disabled||t.getAttribute('aria-disabled')==='true'||e.button>0)return;
+  if(e.detail!==0&&tapLast&&performance.now()-tapLast.at<900&&!tapLast.ok)return;var n=performance.now();if(n-clickLast<70)return;clickLast=n;
   if(AU.started)sfxPlay('sfx/click',.15);else setTimeout(function(){sfxPlay('sfx/click',.15)},0)},{capture:true,passive:true});
 $('hSound').onclick=function(){soundOn=!soundOn;$('hSound').innerHTML=soundOn?'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>':'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';if(!soundOn)ambStop();else if(G.on)ambStart()};
 $('hMusic').onclick=function(){musicOn=!musicOn;$('hMusic').innerHTML=musicOn?'<svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12" /><circle cx="6.5" cy="18" r="2.6" fill="#fff"/><circle cx="16.5" cy="16" r="2.6" fill="#fff"/></svg>':'<svg viewBox="0 0 24 24" opacity=".6"><path d="M9 18V6l10-2v12" /><circle cx="6.5" cy="18" r="2.6" fill="#fff"/><circle cx="16.5" cy="16" r="2.6" fill="#fff"/><path d="M3 3l18 18"/></svg>';$('hMusic').style.opacity=musicOn?1:.7;musicSync()};
