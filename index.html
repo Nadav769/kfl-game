@@ -716,7 +716,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
   </div>
   <div class="hint" id="privacy"></div>
   <div dir="ltr" style="font:400 9px Rubik,sans-serif;color:#cfefff;opacity:.55;text-align:center;margin-top:6px">Dolphin model: &quot;Model 61A - Bottlenose Dolphin&quot; by DigitalLife3D, CC BY-NC 4.0 · &quot;School Of Fish&quot; by Titanas YT, CC BY 4.0 · &quot;Fan Coral Med&quot; by Valery.Li, CC BY 4.0 · &quot;Animated Crab rigged FREE&quot; by TwilightFox</div>
-  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 19.12 · 07:00</div>
+  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 19.12 · 07:40</div>
 </div></div>
 
 <!-- REGISTER -->
@@ -749,7 +749,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
 <!-- MENU -->
 <div id="menu" class="screen"><div class="wrap mhome">
   <h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1>
-  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 19.12 · 07:00</div>
+  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 19.12 · 07:40</div>
   <h3 class="sec" id="mGradeH">בחרו כיתה</h3>
   <div class="grades">
     <button class="grade g1" data-g="1" type="button"><i class="gl">א</i><div class="tx"><em>כיתה א'</em><span>כפולות 1, 2, 5, 10</span></div></button>
@@ -5308,15 +5308,31 @@ function ambStep(){clearTimeout(ambT);if(!ambOn)return;var b=AU.buf.bubbles;if(!
 function ambStart(){if(ambOn)return;ambOn=true;try{if(AU.ambG){AU.ambG.gain.cancelScheduledValues(actx.currentTime);AU.ambG.gain.value=1}}catch(e){}ambStep()}
 function ambStop(){ambOn=false;clearTimeout(ambT);try{if(AU.ambG){var t=actx.currentTime;AU.ambG.gain.cancelScheduledValues(t);AU.ambG.gain.setValueAtTime(AU.ambG.gain.value,t);AU.ambG.gain.linearRampToValueAtTime(0,t+1.2);setTimeout(function(){if(!ambOn&&AU.ambG)AU.ambG.gain.value=1},1500)}}catch(e){}}
 /* מוזיקת רקע: ברצף, בלי הפסקה, מתחילה אחרי המגע הראשון */
-/* v21: background music is the user's ocean_music file, streamed by an <audio> element (no decoding of the whole song into memory, no YouTube) */
-var MUS=null,musV=0,musT=null,MUSVOL=.3,musDuckUntil=0;
-function musFade(to,ms,done){clearInterval(musT);var a=MUS;if(!a)return;var from=a.volume,t0=performance.now();musT=setInterval(function(){var k=Math.min(1,(performance.now()-t0)/Math.max(1,ms));try{a.volume=Math.max(0,Math.min(1,from+(to-from)*k))}catch(_){}if(k>=1){clearInterval(musT);if(done)done()}},40)}
-function musicSync(){try{if(!AU.started)return;if(!MUS){MUS=new Audio('assets/music.mp3');MUS.loop=true;MUS.preload='auto';MUS.volume=0}
-  var a=MUS;if(musicOn&&!document.hidden){var p=a.play();if(p&&p.catch)p.catch(function(){});musFade(Date.now()<musDuckUntil?MUSVOL*.35:MUSVOL,2500)}else musFade(0,400,function(){try{a.pause()}catch(_){}})}catch(e){}}
-function musDuck(ms){if(!MUS||!musicOn)return;musDuckUntil=Date.now()+ms;musFade(MUSVOL*.35,150);setTimeout(function(){if(Date.now()>=musDuckUntil-20&&musicOn&&!document.hidden)musFade(MUSVOL,1200)},ms)}
+/* v42: the music plays through Web Audio in 30-second pieces (assets/music/m0..m9.mp3, each overlapping the next by 0.2 s and
+   cross-faded). An <audio> element made the phone show the game as a media player in its notifications; Web Audio does not.
+   Only the playing piece and the next one are kept decoded, so memory stays small */
+var MUSVOL=.3,musDuckUntil=0,MUSN=10,MUSLEN=300.04,MSEG=30,MOV=.2,musBuf={},musPend={},musSrcs=[],musOn=false,musStart=0,musNext=0,musPos=0,musTimer=0,musStopT=0;
+function musSt(i){return i?MSEG*i-MOV:0}
+function musLoad(i,cb){if(musBuf[i]){if(cb)cb(musBuf[i]);return}if(musPend[i])return;musPend[i]=1;
+  fetch('assets/music/m'+i+'.mp3').then(function(r){return r.arrayBuffer()}).then(function(ab){return new Promise(function(res,rej){actx.decodeAudioData(ab,res,rej)})}).then(function(bf){musBuf[i]=bf;delete musPend[i];if(cb)cb(bf)}).catch(function(){delete musPend[i]})}
+function musPlace(i,when,off){var bf=musBuf[i];if(!bf||!musOn)return;var src=actx.createBufferSource(),g=actx.createGain();src.buffer=bf;src.connect(g);g.connect(AU.musG);
+  var dur=bf.duration-off,end=when+dur;g.gain.setValueAtTime(1,Math.max(when,actx.currentTime));
+  if(i>0&&off<2*MOV){g.gain.setValueAtTime(off/(2*MOV),when);g.gain.linearRampToValueAtTime(1,when+2*MOV-off)}
+  if(i<MUSN-1){g.gain.setValueAtTime(1,Math.max(when,end-2*MOV));g.gain.linearRampToValueAtTime(0,end)}
+  src.start(when,off);src.stop(end+.05);musSrcs.push({s:src,end:end});src.onended=function(){musSrcs=musSrcs.filter(function(m){return m.s!==src})}}
+function musTick(){if(!musOn)return;var now=actx.currentTime;
+  while(true){var i=musNext%MUSN,loop=Math.floor(musNext/MUSN),when=musStart+loop*MUSLEN+musSt(i);if(when-now>14)break;
+    if(!musBuf[i]){musLoad(i);break}musPlace(i,Math.max(when,now+.02),Math.max(0,now+.02-when));musNext++}
+  var cur=Math.floor(((now-musStart)%MUSLEN+MUSLEN)%MUSLEN/MSEG);Object.keys(musBuf).forEach(function(k){k=+k;var keep=k===cur||k===(cur+1)%MUSN||k===musNext%MUSN;if(!keep)delete musBuf[k]})}
+function musPlayFrom(pos){if(musOn)return;musOn=true;var now=actx.currentTime+.08;musStart=now-pos;var i=Math.min(MUSN-1,Math.floor(pos/MSEG));if(musSt(i)>pos&&i>0)i--;musNext=i;
+  musLoad(i,function(){if(!musOn)return;musTick()});clearInterval(musTimer);musTimer=setInterval(musTick,1000)}
+function musHalt(){if(!musOn)return;musPos=((actx.currentTime-musStart)%MUSLEN+MUSLEN)%MUSLEN;musOn=false;clearInterval(musTimer);musSrcs.forEach(function(m){try{m.s.stop()}catch(_){}});musSrcs=[]}
+function musFade(to,ms,done){if(!actx||!AU.musG)return;var g=AU.musG.gain,t=actx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(to,t+Math.max(.02,ms/1000));clearTimeout(musStopT);if(done)musStopT=setTimeout(done,ms+30)}
+function musicSync(){try{if(!AU.started)return;auCtx();if(musicOn&&!document.hidden){clearTimeout(musStopT);musPlayFrom(musPos);musFade(Date.now()<musDuckUntil?MUSVOL*.35:MUSVOL,2500)}else musFade(0,400,musHalt)}catch(e){}}
+function musDuck(ms){if(!musOn||!musicOn)return;musDuckUntil=Date.now()+ms;musFade(MUSVOL*.35,150);setTimeout(function(){if(Date.now()>=musDuckUntil-20&&musicOn&&!document.hidden)musFade(MUSVOL,1200)},ms)}
 document.addEventListener('visibilitychange',function(){if(AU.started)musicSync()});
 /* a touch starts on pointerdown, but phones only allow sound to start when the finger lifts (pointerup/touchend/click), so play() is tried again on those until the music is really playing */
-function musKick(e){try{if(e&&e.target&&e.target.closest&&e.target.closest('#hMusic'))return;if(!AU.started)auFirst();if(musicOn&&!document.hidden&&(!MUS||MUS.paused))musicSync()}catch(_){}}
+function musKick(e){try{if(e&&e.target&&e.target.closest&&e.target.closest('#hMusic'))return;if(!AU.started)auFirst();if(musicOn&&!document.hidden&&(!musOn||(actx&&actx.state!=='running')))musicSync()}catch(_){}}
 ['pointerup','touchend','click','keydown'].forEach(function(ev){addEventListener(ev,musKick,{passive:true,capture:true})});
 function auFirst(){if(AU.started)return;AU.started=true;try{auCtx()}catch(e){}musicSync()}
 ['pointerdown','keydown','touchstart'].forEach(function(ev){addEventListener(ev,auFirst,{once:false,passive:true})});
