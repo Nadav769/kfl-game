@@ -849,7 +849,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
   </div>
   <div class="hint" id="privacy"></div>
   <div dir="ltr" style="font:400 9px Rubik,sans-serif;color:#cfefff;opacity:.55;text-align:center;margin-top:6px">Dolphin model: &quot;Model 61A - Bottlenose Dolphin&quot; by DigitalLife3D, CC BY-NC 4.0 · &quot;School Of Fish&quot; by Titanas YT, CC BY 4.0 · &quot;Fan Coral Med&quot; by Valery.Li, CC BY 4.0 · &quot;Animated Crab rigged FREE&quot; by TwilightFox · &quot;Ice Gun&quot; by Andrey Gulev, CC BY 4.0 · &quot;Note book&quot; by Skreater, CC BY 4.0</div>
-  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 19.12 · 14:30</div>
+  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 19.12 · 14:50</div>
 </div></div>
 
 <!-- REGISTER -->
@@ -882,7 +882,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
 <!-- MENU -->
 <div id="menu" class="screen"><div class="wrap mhome">
   <h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1>
-  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 19.12 · 14:30</div>
+  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 19.12 · 14:50</div>
   <h3 class="sec" id="mGradeH">בחרו כיתה</h3>
   <div class="grades">
     <button class="grade g1" data-g="1" type="button"><i class="gl">א</i><div class="tx"><em>כיתה א'</em><span>כפולות 1, 2, 5, 10</span></div></button>
@@ -5793,6 +5793,15 @@ function eig3(C){function mv(v){return[C[0][0]*v[0]+C[0][1]*v[1]+C[0][2]*v[2],C[
   function pw(v0,ex){var v=v0;for(var it=0;it<120;it++){var w=mv(v);if(ex){var d=w[0]*ex[0]+w[1]*ex[1]+w[2]*ex[2];w=[w[0]-d*ex[0],w[1]-d*ex[1],w[2]-d*ex[2]]}var l=Math.hypot(w[0],w[1],w[2])||1;v=[w[0]/l,w[1]/l,w[2]/l]}return v}
   var a=pw([1,.37,.21]),b=pw([.3,1,.4],a),c=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];return[a,b,c]}
 var GUN_ROLL=45;
+/* glowing outline around a gun the player owns: the mesh drawn again, pushed out along its normals, back faces only */
+function olAdd(root,hex){var mats=[];root.updateWorldMatrix(true,true);var box=new THREE.Box3().setFromObject(root),size=box.getSize(new THREE.Vector3()).length()||1,meshes=[],ws=new THREE.Vector3();
+  root.traverse(function(m){if(m.isMesh&&!m.userData.ol&&m.geometry&&m.geometry.attributes.normal)meshes.push(m)});
+  [[.011,.95,THREE.NormalBlending],[.03,.42,THREE.AdditiveBlending]].forEach(function(L){meshes.forEach(function(m){m.getWorldScale(ws);var sc=(Math.abs(ws.x)+Math.abs(ws.y)+Math.abs(ws.z))/3||1;
+    var mt=new THREE.ShaderMaterial({uniforms:{col:{value:new THREE.Color(hex)},op:{value:L[1]},base:{value:L[1]},th:{value:size*L[0]/sc}},side:THREE.BackSide,transparent:true,depthWrite:false,blending:L[2],toneMapped:false,fog:false,skinning:!!m.isSkinnedMesh,
+      vertexShader:'uniform float th;\n#include <skinning_pars_vertex>\nvoid main(){\n#include <skinbase_vertex>\n#include <beginnormal_vertex>\n#include <skinnormal_vertex>\n#include <begin_vertex>\n#include <skinning_vertex>\ntransformed+=normalize(objectNormal)*th;gl_Position=projectionMatrix*modelViewMatrix*vec4(transformed,1.);}',
+      fragmentShader:'uniform vec3 col;uniform float op;void main(){gl_FragColor=vec4(col,op);}'});
+    var o=m.isSkinnedMesh?new THREE.SkinnedMesh(m.geometry,mt):new THREE.Mesh(m.geometry,mt);if(m.isSkinnedMesh)o.bind(m.skeleton,m.bindMatrix);o.userData.ol=true;o.frustumCulled=false;o.renderOrder=-1;o.layers.mask=m.layers.mask;m.add(o);mats.push(mt)})});return mats}
+function olColor(mats,hex){(mats||[]).forEach(function(mt){mt.uniforms.col.value.setHex(hex)})}
 function mountGun(key,g,Lw){var o=g.scene;o.updateMatrixWorld(true);var pts=[],v=new THREE.Vector3();
   o.traverse(function(m){if(m.isMesh&&m.geometry.attributes.position){m.frustumCulled=false;var p=m.geometry.attributes.position,st=Math.max(1,Math.floor(p.count/3000));for(var i=0;i<p.count;i+=st){v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);pts.push(v.x,v.y,v.z)}
     var mats=Array.isArray(m.material)?m.material:[m.material];mats.forEach(function(mt){mt.envMapIntensity=1.1;if(mt.roughness!=null)mt.roughness=Math.min(mt.roughness,.55);/* teacher gun: its file marks every part as see-through, so parts vanished behind each other; solid parts are drawn solid again and only the water tank stays clear glass */if(key==='teach'&&mt.transparent){if(mt.opacity>=.99&&!(mt.transmission>0)){mt.transparent=false;mt.depthWrite=true;mt.opacity=1;mt.alphaTest=0}else{if(mt.transmission!=null)mt.transmission=0;mt.transparent=true;mt.depthWrite=false;mt.opacity=Math.max(.38,Math.min(mt.opacity,.55));mt.metalness=0;mt.roughness=.08;mt.envMapIntensity=1.6;m.renderOrder=3}}mt.needsUpdate=true})}});
@@ -5813,10 +5822,10 @@ function mountGun(key,g,Lw){var o=g.scene;o.updateMatrixWorld(true);var pts=[],v
   var piv=new THREE.Vector3(c[0]+f[0]*pivT,c[1]+f[1]*pivT,c[2]+f[2]*pivT);
   var grp=new THREE.Group();o.quaternion.setFromRotationMatrix(R);o.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),(window.__gunRoll==null?(key==='gold'?GOLD_ROLL:key==='teach'?TEACH_ROLL:key==='ice'?0:GUN_ROLL):window.__gunRoll)*Math.PI/180));o.scale.setScalar(sc);o.position.copy(piv).applyQuaternion(o.quaternion).multiplyScalar(-sc);grp.add(o);
   var tp=new THREE.Object3D();tp.position.set(0,0,(hi-pivT)*sc);grp.add(tp);setLayer(grp,1);grp.visible=(key===curGun);gunG.add(grp);
-  gunModels[key]={grp:grp,tip:tp};if(key==='gold'){if(!glowTex){var gc=document.createElement('canvas');gc.width=gc.height=128;var gx=gc.getContext('2d'),gr=gx.createRadialGradient(64,64,10,64,64,64);gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(.35,'rgba(255,255,255,.45)');gr.addColorStop(1,'rgba(255,255,255,0)');gx.fillStyle=gr;gx.fillRect(0,0,128,128);glowTex=new THREE.CanvasTexture(gc)}var au=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffc94a,blending:THREE.AdditiveBlending,transparent:true,opacity:.4,depthWrite:false,fog:false,toneMapped:false}));au.scale.setScalar(Lw*1.9);au.position.set(0,.15,-1.2);au.renderOrder=2;setLayer(au,1);gunG.add(au);au.visible=(key===curGun);gunModels[key].aura=au}if(key===curGun)useGun(key);
+  gunModels[key]={grp:grp,tip:tp};if(key==='gold'){gunModels[key].ol=olAdd(grp,0xffb02e)}if(key===curGun)useGun(key);
   barrel.position.y=.9;barrelIn.visible=false;cannon.children.forEach(function(c2){if(c2!==barrel&&c2!==cannon.userData.glow)c2.visible=false});
   try{window.__gunDbg=window.__gunDbg||{};window.__gunDbg[key]={f:f,up:up,len:len,piv:pivT}}catch(e){}}
-function useGun(key){if(!gunModels[key])return false;try{applySkins()}catch(e){}curGun=key;Object.keys(gunModels).forEach(function(k){gunModels[k].grp.visible=(k===key);if(gunModels[k].aura)gunModels[k].aura.visible=(k===key)});barrel.userData.tip=gunModels[key].tip;return true}
+function useGun(key){if(!gunModels[key])return false;try{applySkins()}catch(e){}curGun=key;Object.keys(gunModels).forEach(function(k){gunModels[k].grp.visible=(k===key);0});barrel.userData.tip=gunModels[key].tip;return true}
 /* ----- פריסה לפי גודל מסך ----- */
 var PF={xs:[-3,-1,1,3],spawnY:5,floorY:-.4,r:.9,spacing:2.4,z:-1},BASEPOS=new THREE.Vector3(0,3.2,15);
 function worldAt(nx,ny,z){var v=new THREE.Vector3(nx,ny,.5).unproject(camera),d=v.sub(camera.position).normalize();return camera.position.clone().add(d.multiplyScalar((z-camera.position.z)/d.z))}
@@ -6340,7 +6349,7 @@ function knows(id){return !!me&&(me.admin||bookOf(me).indexOf(id)>=0)}
 var SKINS={basic:[{k:'base',n:'המקורי',c:['#7a5cff','#ff3fb0','#22c3e6'],p:0},{k:'fire',n:'כתום-אדום-צהוב',c:['#ff8a1e','#e8202a','#ffd21f'],p:40,h:[28,356,50]},{k:'sea',n:'כחול-תכלת-טורקיז',c:['#1f5fe6','#22c3e6','#19d3b4'],p:40,h:[222,192,170]},{k:'night',n:'סגול-שחור-צהוב',c:['#7a2fe0','#1a1a22','#ffd21f'],p:40,h:[275,-1,50]},{k:'rose',n:'ורוד-סגול-אדום',c:['#ff4fb6','#8a3be6','#e8202a'],p:40,h:[325,275,356]}],
  gold:[{k:'base',n:'זהב',c:['#ffd24a'],p:0},{k:'plat',n:'פלטינה',c:['#dfe5ee'],p:150},{k:'dia',n:'יהלום',c:['#bff3ff'],p:250}]};
 SKINS.teach=SKINS.basic;
-window.__skinOf=function(g){return skinOf(g)};
+window.__skinOf=function(g){return skinOf(g)};window.__olAdd=olAdd;
 function skinOf(g){if(skinTry&&skinTry.g===g)return skinTry.k;return (me&&me.skin&&me.skin[g])||'base'}
 function ownsSkin(g,k){if(k==='base')return true;if(!me)return false;if(me.admin)return true;return !!(me.skins&&me.skins[g]&&me.skins[g][k])}
 function rgb2hsl(r,g,b){var mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,h=0,s=0,d=mx-mn;if(d>1e-6){s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return[h,s,l]}
@@ -6353,10 +6362,10 @@ function remapImg(img,slotOf,H){var w=Math.min(1024,img.width),h=Math.min(1024,i
     p[i]=out[0]*255;p[i+1]=out[1]*255;p[i+2]=out[2]*255}x.putImageData(d,0,0);return c}
 var skinCache={};
 function applySkins(){['basic','teach','gold'].forEach(function(g){var gm=gunModels[g];if(!gm)return;var sk=skinOf(g),def=(SKINS[g]||[]).filter(function(s){return s.k===sk})[0]||{k:'base'};
-  gm.grp.traverse(function(m){if(!m.isMesh)return;(Array.isArray(m.material)?m.material:[m.material]).forEach(function(mt){var u=mt.userData;
+  gm.grp.traverse(function(m){if(!m.isMesh||m.userData.ol)return;(Array.isArray(m.material)?m.material:[m.material]).forEach(function(mt){var u=mt.userData;
     if(!u.orig)u.orig={map:mt.map,color:mt.color?mt.color.clone():null,met:mt.metalness,rough:mt.roughness,emi:mt.emissive?mt.emissive.clone():null,env:mt.envMapIntensity};
-    if(g==='gold'){var C={base:[.74,.69,.30,1,.3],plat:[.93,.94,.97,1,.12],dia:[.62,.92,1,.25,.02]}[def.k]||[.74,.69,.30,1,.3];if(def.k==='base'){mt.color.copy(u.orig.color);mt.metalness=u.orig.met;mt.roughness=u.orig.rough}else{mt.color.setRGB(C[0],C[1],C[2]);mt.metalness=C[3];mt.roughness=C[4]}
-      if(mt.emissive){if(def.k==='dia')mt.emissive.setRGB(.06,.2,.28);else if(def.k==='plat')mt.emissive.setRGB(.03,.03,.04);else if(u.orig.emi)mt.emissive.copy(u.orig.emi)}mt.envMapIntensity=def.k==='dia'?2.8:def.k==='plat'?1.9:u.orig.env;mt.needsUpdate=true;return}
+    if(g==='gold'){var C={base:[.74,.69,.30,1,.3],plat:[.82,.84,.88,1,.24],dia:[.55,.85,.98,.35,.08]}[def.k]||[.74,.69,.30,1,.3];if(def.k==='base'){mt.color.copy(u.orig.color);mt.metalness=u.orig.met;mt.roughness=u.orig.rough}else{mt.color.setRGB(C[0],C[1],C[2]);mt.metalness=C[3];mt.roughness=C[4]}
+      if(mt.emissive){if(def.k==='dia')mt.emissive.setRGB(.01,.04,.06);else if(def.k==='plat')mt.emissive.setRGB(0,0,0);else if(u.orig.emi)mt.emissive.copy(u.orig.emi)}mt.envMapIntensity=def.k==='dia'?1.4:def.k==='plat'?1.15:u.orig.env;mt.needsUpdate=true;return}
     if(def.k==='base'){if(u.orig.map)mt.map=u.orig.map;if(u.orig.color)mt.color.copy(u.orig.color);mt.needsUpdate=true;return}
     var H=def.h,slotOf=null,nm=mt.name||'';
     if(g==='basic'){if(!u.orig.map)return;slotOf=function(h){var ds=[hueDist(h,255),hueDist(h,325),hueDist(h,192)],b=ds.indexOf(Math.min.apply(null,ds));return ds[b]<50?b:-1}}
@@ -6364,7 +6373,7 @@ function applySkins(){['basic','teach','gold'].forEach(function(g){var gm=gunMod
       if(!u.orig.map)return;var sl=/FlatParts/i.test(nm)?1:/Base1/i.test(nm)?0:-1;if(sl<0)return;slotOf=function(){return sl}}
     if(!slotOf||!u.orig.map||!u.orig.map.image)return;var key=g+'|'+def.k+'|'+nm;
     if(!skinCache[key]){var cv=remapImg(u.orig.map.image,slotOf,H),t=u.orig.map.clone();t.image=cv;t.needsUpdate=true;skinCache[key]=t}mt.map=skinCache[key];mt.needsUpdate=true})});
-  if(g==='gold'&&gm.aura)gm.aura.material.color.setHex(def.k==='plat'?0xe6eeff:def.k==='dia'?0x9fe8ff:0xffc94a)})}
+  if(g==='gold')olColor(gm.ol,def.k==='plat'?0xffffff:def.k==='dia'?0x6fdcff:0xffb02e)})}
 
 /* ---------- ice gun: first shot freezes every bubble for 6 s, a second shot pops the chosen one ---------- */
 var FREEZE_S=6,beams=[];auLoad('sfx/freeze');auLoad('sfx/shark');
@@ -6598,7 +6607,7 @@ function frame(now){requestAnimationFrame(frame);if(BK){last=now;return}var raw=
   frames++;if(T>5&&!document.hidden){accT+=raw;accN++;if(accN>=45){var av=accT/accN;accT=0;accN=0;var th=qlvl<2?.034:qlvl<3?.045:(mobile?.06:.1);if(av>th&&qlvl<4){qlvl++;applyQ()}}}
   stage.rotation.y=T*1.2;stageGlow.material.opacity=.25+.1*Math.sin(T*2);
   cannon.position.y+=0;cannon.userData.glow.material.opacity=.28+.1*Math.sin(T*2.4);
-  if(G.wall){G.wall.rows.forEach(function(r){if(r.sel&&r.sel.glow)r.sel.glow.material.opacity=.7+.25*Math.sin(T*6)})}var gg=gunModels.gold;if(gg&&gg.aura)gg.aura.material.opacity=.38+.14*Math.sin(T*2.6);updateBeam();updateBeams(dt);updateShowcase(dt);if(G.on&&!G.paused)updateFreeze(dt);else if(!G.on)frostShow(false);updatePearls(dt);updateShark(dt);updateClown(dt);updateTurn(dt);kick=Math.max(0,kick-dt*7);barrelIn.position.z=-kick*.3;barrel.quaternion.slerp(qT,1-Math.exp(-dt*16));gunG.position.set(0,Math.sin(T*1.3)*.02,-kick*.3);gunG.rotation.z=Math.sin(T*1.7)*.02;
+  if(G.wall){G.wall.rows.forEach(function(r){if(r.sel&&r.sel.glow)r.sel.glow.material.opacity=.7+.25*Math.sin(T*6)})}var gg=gunModels.gold;if(gg&&gg.ol){var pl=.82+.18*Math.sin(T*2.6);gg.ol.forEach(function(mt){mt.uniforms.op.value=mt.uniforms.base.value*pl})}updateBeam();updateBeams(dt);updateShowcase(dt);if(G.on&&!G.paused)updateFreeze(dt);else if(!G.on)frostShow(false);updatePearls(dt);updateShark(dt);updateClown(dt);updateTurn(dt);kick=Math.max(0,kick-dt*7);barrelIn.position.z=-kick*.3;barrel.quaternion.slerp(qT,1-Math.exp(-dt*16));gunG.position.set(0,Math.sin(T*1.3)*.02,-kick*.3);gunG.rotation.z=Math.sin(T*1.7)*.02;
   rays.forEach(function(r){var u=r.userData;u.m.uniforms.op.value=u.b*(.75+.25*Math.sin(T*u.sp+u.ph))});
   updateFish(T);updateGlbFish(T,dt);stepTravel(dt);
   var inGame=G.on&&!G.paused;
@@ -6828,8 +6837,9 @@ window.__kfl={gm:function(){return gunModels},au:function(){return {keys:Object.
   var s=source(kind);if(!s)return null;
   var scn=new THREE.Scene();scn.add(new THREE.HemisphereLight(0xeaf8ff,0x1f4a68,1.15));var d=new THREE.DirectionalLight(0xffffff,1.25);d.position.set(2.5,3.5,4);scn.add(d);var d2=new THREE.DirectionalLight(0x9fe8ff,.5);d2.position.set(-3,1,-2);scn.add(d2);
   if(ENV)scn.environment=ENV;
-  s.o.traverse(function(m){if(m.isMesh){m.frustumCulled=false;m.layers.enableAll();if((kind==='gold'&&ENVW)||kind==='teach'){m.material=(Array.isArray(m.material)?m.material.map(function(x){return x.clone()}):m.material.clone());(Array.isArray(m.material)?m.material:[m.material]).forEach(function(x){if(kind==='gold'){var gsk=window.__skinOf?window.__skinOf('gold'):'base';if(gsk==='base'){x.envMap=ENVW;x.envMapIntensity=1.6;x.metalness=1;if(x.roughness!==undefined)x.roughness=Math.min(x.roughness,.2)}else{x.envMap=ENV;x.envMapIntensity=gsk==='dia'?3:2}}else{if(x.roughness!==undefined)x.roughness=Math.min(x.roughness,.3);x.envMapIntensity=1.3}x.needsUpdate=true})}}});
+  s.o.traverse(function(m){if(m.isMesh){m.frustumCulled=false;m.layers.enableAll();if((kind==='gold'&&ENVW)||kind==='teach'){m.material=(Array.isArray(m.material)?m.material.map(function(x){return x.clone()}):m.material.clone());(Array.isArray(m.material)?m.material:[m.material]).forEach(function(x){if(kind==='gold'){var gsk=window.__skinOf?window.__skinOf('gold'):'base';if(gsk==='base'){x.envMap=ENVW;x.envMapIntensity=1.6;x.metalness=1;if(x.roughness!==undefined)x.roughness=Math.min(x.roughness,.2)}else{x.envMap=ENV;x.envMapIntensity=gsk==='dia'?1.6:1.3}}else{if(x.roughness!==undefined)x.roughness=Math.min(x.roughness,.3);x.envMapIntensity=1.3}x.needsUpdate=true})}}});
   var piv=new THREE.Group(),inner=new THREE.Group();inner.add(s.o);piv.add(inner);scn.add(piv);
+  if(kind==='gold'&&window.__olAdd){var gk=window.__skinOf?window.__skinOf('gold'):'base';inner.updateWorldMatrix(true,true);window.__olAdd(s.o,gk==='plat'?0xffffff:gk==='dia'?0x6fdcff:0xffb02e)}
   var mx=null;if(s.anim){mx=new THREE.AnimationMixer(s.o);var a=mx.clipAction(s.anim);a.play();a.timeScale=1.4;mx.update(.01)}
   var F=null;if(s.follow){try{inner.updateMatrixWorld(true);F={f:s.follow,o:s.o,inner:inner,q0:s.o.quaternion.clone(),off0:new THREE.Vector3()};F.rel0=s.o.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(s.follow.getWorldQuaternion(new THREE.Quaternion()));folApply(F);F.ex=sideOn(s.o);folApply(F)}catch(e){F=null}}
   var b=skinBox(s.o),sz=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3()),md=Math.max(sz.x,sz.y,sz.z)||1;
