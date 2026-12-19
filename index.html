@@ -802,8 +802,24 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
 .skp .sks{flex-wrap:nowrap;gap:6px}
 .skp .sk{flex:1 1 0;min-width:0;max-width:76px;padding:7px 2px}
 .skp .sk>i{width:34px;height:34px}
-</style>
 
+/* v47: glass creature card */
+#bkCard{background:rgba(0,25,55,.32)!important;backdrop-filter:blur(2px)}
+.bkc{width:min(340px,90vw)!important;max-height:min(78vh,600px)!important;max-height:min(78dvh,600px)!important;padding:11px 12px 13px!important;border-radius:26px!important;color:#fff!important;
+ background:linear-gradient(165deg,rgba(255,255,255,.24) 0%,rgba(50,135,195,.34) 34%,rgba(8,50,98,.62) 100%)!important;backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);
+ border:1.5px solid rgba(255,255,255,.6)!important;box-shadow:0 18px 44px rgba(0,20,50,.5),inset 0 1px 0 rgba(255,255,255,.7),inset 0 -16px 30px rgba(0,40,90,.25)!important}
+.bkview{height:min(24vh,180px)!important;height:min(24dvh,180px)!important;border-radius:18px!important;background:#0b5c92 url(assets/ui/sea_bg.jpg) center 42%/cover!important;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5),0 4px 12px rgba(0,30,60,.35)}
+.bkview.sand{background-position:center 96%!important}
+@media (min-width:900px){.bkc{width:min(380px,36vw)!important}.bkview{height:min(28dvh,210px)!important}}
+.bkc h3{color:#fff!important;font-size:20px!important;text-shadow:0 2px 6px rgba(0,40,80,.6)}
+.bkc .bksci{color:#cdeeff!important;opacity:1}
+.bkc ul{font-size:14px!important;color:#f3fbff!important;text-shadow:0 1px 3px rgba(0,30,60,.55);line-height:1.45!important}
+.bkc li::marker{color:#ffd76a}
+.bkc .bksrc{color:rgba(225,245,255,.75)!important}
+@keyframes czm{from{background-position:0 0,0 0,0 0}to{background-position:0 0,180px 90px,0 0}}
+.bkc .btn,#bookUI .bkbar .btn{background-image:linear-gradient(180deg,rgba(42,143,198,0) 30%,rgba(42,143,198,.92) 82%),url(assets/fx/caustics.png),linear-gradient(180deg,#8fe0ff 0%,#3fa9dd 55%,#2a8fc6 100%)!important;background-size:100% 100%,150px 150px,100% 100%!important;animation:czm 9s linear infinite}
+.bkc .btn{padding-top:10px;padding-bottom:10px;font-size:17px}
+</style>
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -833,7 +849,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
   </div>
   <div class="hint" id="privacy"></div>
   <div dir="ltr" style="font:400 9px Rubik,sans-serif;color:#cfefff;opacity:.55;text-align:center;margin-top:6px">Dolphin model: &quot;Model 61A - Bottlenose Dolphin&quot; by DigitalLife3D, CC BY-NC 4.0 · &quot;School Of Fish&quot; by Titanas YT, CC BY 4.0 · &quot;Fan Coral Med&quot; by Valery.Li, CC BY 4.0 · &quot;Animated Crab rigged FREE&quot; by TwilightFox · &quot;Ice Gun&quot; by Andrey Gulev, CC BY 4.0 · &quot;Note book&quot; by Skreater, CC BY 4.0</div>
-  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 19.12 · 12:20</div>
+  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 19.12 · 14:30</div>
 </div></div>
 
 <!-- REGISTER -->
@@ -866,7 +882,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
 <!-- MENU -->
 <div id="menu" class="screen"><div class="wrap mhome">
   <h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1>
-  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 19.12 · 12:20</div>
+  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 19.12 · 14:30</div>
   <h3 class="sec" id="mGradeH">בחרו כיתה</h3>
   <div class="grades">
     <button class="grade g1" data-g="1" type="button"><i class="gl">א</i><div class="tx"><em>כיתה א'</em><span>כפולות 1, 2, 5, 10</span></div></button>
@@ -6121,7 +6137,8 @@ var SH_C=[34,135,-397],SH_L=5099,SH_A=1.6,SH_LEAD=1.45;
 function sharkChase(dir){if(!sharkTpl||sharkFx)return false;var o=THREE.SkeletonUtils.clone(sharkTpl.scene);o.traverse(function(m){if(m.isMesh){m.frustumCulled=false;var mats=Array.isArray(m.material)?m.material:[m.material];mats.forEach(function(mt){mt.envMapIntensity=.9;mt.needsUpdate=true})}});
   var k=8.5/SH_L,inner=new THREE.Group();o.position.set(-SH_C[0],-SH_C[1],-SH_C[2]);inner.add(o);inner.scale.setScalar(k);var g=new THREE.Group();g.add(inner);setLayer(g,1);turnG.add(g);
   var mx=new THREE.AnimationMixer(o),clip=sharkTpl.animations.filter(function(c){return /Faster/.test(c.name)})[0]||sharkTpl.animations[0];if(clip){var a=mx.clipAction(clip);a.play();a.timeScale=1.4}
-  g.position.set(0,2.4,-55);sharkFx={g:g,mx:mx,t:0,dir:dir,x:0,z:-55};return true}
+  g.position.set(0,2.4,-55);sharkFx={g:g,mx:mx,t:0,dir:dir,x:0,z:-55};sharkSnd();return true}
+function sharkSnd(){var b=AU.buf['sfx/shark'];if(!soundOn||!b)return;try{var c=auCtx(),src=c.createBufferSource(),g=c.createGain(),t=c.currentTime,D=b.duration;src.buffer=b;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.42,t+.12);g.gain.setValueAtTime(.42,t+D*.6);g.gain.exponentialRampToValueAtTime(.001,t+D);src.connect(g);g.connect(AU.sfx);src.start(t);src.stop(t+D+.05)}catch(e){}}
 function updateShark(dt){if(!sharkFx)return;var f=sharkFx;f.mx.update(dt);f.t+=dt;var t=f.t,A=SH_A,sx=-f.dir,y;/* the shark lives in the reef's own space: it swims on its own path and only its timing is matched to the camera turn */if(t<=A){var u=t/A;f.z=-55+41*(.45*u+1.65*u*u-1.1*u*u*u);f.x=f.dir*.5*Math.sin(u*5)*(1-u);y=2.4+.35*u;f.g.position.set(f.x,y+Math.sin(t*7)*.08,f.z);f.g.rotation.set(-.05,Math.sin(t*3)*.06,0)}else{var w=t-A,k=Math.min(1,w/.55),ke=k*k*(3-2*k),ry=sx*Math.PI/2*ke,sp=8+10*Math.min(1,w/1.2);f.x+=Math.sin(ry)*sp*dt;f.z+=Math.cos(ry)*sp*dt;f.g.position.set(f.x,2.75+Math.sin(t*7)*.08,f.z);f.g.rotation.set(-.05*(1-ke),ry,-sx*.25*Math.sin(k*Math.PI))}if(t>4.5){if(f.g.parent)f.g.parent.remove(f.g);sharkFx=null}}
 
 function setHud(){var h='';for(var i=0;i<5;i++)h+='<img src="assets/ui/'+(i<G.lives?'heart':'heart0')+'.png" alt="">';$('hearts').innerHTML=h;$('score').textContent='ניקוד: '+G.score;
@@ -6350,7 +6367,7 @@ function applySkins(){['basic','teach','gold'].forEach(function(g){var gm=gunMod
   if(g==='gold'&&gm.aura)gm.aura.material.color.setHex(def.k==='plat'?0xe6eeff:def.k==='dia'?0x9fe8ff:0xffc94a)})}
 
 /* ---------- ice gun: first shot freezes every bubble for 6 s, a second shot pops the chosen one ---------- */
-var FREEZE_S=6,beams=[];auLoad('sfx/freeze');
+var FREEZE_S=6,beams=[];auLoad('sfx/freeze');auLoad('sfx/shark');
 var frostEl=document.createElement('div');frostEl.id='frostFr';frostEl.setAttribute('aria-hidden','true');document.body.appendChild(frostEl);
 function frostShow(on){frostEl.classList.toggle('on',!!on)}
 function hudBottom(){var h=$('hud');return h&&h.classList.contains('on')?h.getBoundingClientRect().bottom:0}
@@ -6491,25 +6508,36 @@ function snap(kind){var f=window.__m3dSnap;if(!f)return null;snap.c=snap.c||{};i
 function rrect(x,X,Y,W,H,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath()}
 var PG={W:440,H:780,TOP:86,BOT:72};
 function tileBox(i){var th=(PG.H-PG.TOP-PG.BOT)/PER_PAGE,y=PG.TOP+i*th+5,h=th-12;return {x:20,y:y,w:PG.W-40,h:h,ix:30,iy:y+7,iw:PG.W-60,ih:h-58,ny:y+h-26}}
-function pageCanvas(list,pageNo,cv){var W=PG.W,H=PG.H,S=2,c=cv||document.createElement('canvas'),onRight=pageNo%2===1;c.width=W*S;c.height=H*S;var x=c.getContext('2d');x.setTransform(S,0,0,S,0,0);
-  var g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#fffaf0');g.addColorStop(1,'#f3e5c6');x.fillStyle=g;x.fillRect(0,0,W,H);
-  var vg=x.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*.75);vg.addColorStop(0,'rgba(120,80,20,0)');vg.addColorStop(1,'rgba(120,80,20,.16)');x.fillStyle=vg;x.fillRect(0,0,W,H);
+function pageCanvas(list,pageNo,cv){var W=PG.W,H=PG.H,S=2,c=cv||document.createElement('canvas'),onRight=pageNo%2===1;c.width=W*S;c.height=H*S;var x=c.getContext('2d');x.setTransform(S,0,0,S,0,0);x.clearRect(0,0,W,H);
+  /* parchment */
+  var g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#fbf3e1');g.addColorStop(1,'#efdfbd');x.fillStyle=g;x.fillRect(0,0,W,H);
+  var vg=x.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*.78);vg.addColorStop(0,'rgba(120,80,20,0)');vg.addColorStop(1,'rgba(120,80,20,.18)');x.fillStyle=vg;x.fillRect(0,0,W,H);
   for(var ni=0;ni<900;ni++){x.fillStyle='rgba(140,100,40,'+(Math.random()*.05)+')';x.fillRect(Math.random()*W,Math.random()*H,1+Math.random()*2,1+Math.random()*2)}
-  var sx0=onRight?0:W,sg=x.createLinearGradient(sx0,0,onRight?60:W-60,0);sg.addColorStop(0,'rgba(90,60,20,.32)');sg.addColorStop(1,'rgba(90,60,20,0)');x.fillStyle=sg;x.fillRect(onRight?0:W-60,0,60,H);
-  x.strokeStyle='rgba(196,150,60,.75)';x.lineWidth=2;rrect(x,9,9,W-18,H-18,16);x.stroke();x.strokeStyle='rgba(196,150,60,.35)';x.lineWidth=1;rrect(x,14,14,W-28,H-28,12);x.stroke();
+  /* faint water ripples printed on the paper, as in the illustration */
+  x.lineWidth=1.2;for(var wi=0;wi<9;wi++){var wy=60+wi*82+Math.random()*20;x.strokeStyle='rgba(90,140,150,'+(.05+Math.random()*.04)+')';x.beginPath();for(var wx=0;wx<=W;wx+=8){var yy=wy+Math.sin(wx/38+wi*1.7)*6+Math.sin(wx/13+wi)*1.5;wx?x.lineTo(wx,yy):x.moveTo(wx,yy)}x.stroke()}
+  /* page stack: thin page edges along the outer side and the bottom */
+  var outer=onRight?W:0;for(var pe=0;pe<4;pe++){x.strokeStyle='rgba(150,115,60,'+(.28-pe*.05)+')';x.lineWidth=1;x.beginPath();var ox=onRight?outer-2-pe*2.2:outer+2+pe*2.2;x.moveTo(ox,8+pe);x.lineTo(ox,H-3-pe*2.2);x.stroke();x.beginPath();x.moveTo(onRight?6:W-6,H-2-pe*2.2);x.lineTo(ox,H-2-pe*2.2);x.stroke()}
+  /* shadow toward the spine */
+  var sg=x.createLinearGradient(onRight?0:W,0,onRight?64:W-64,0);sg.addColorStop(0,'rgba(90,60,20,.34)');sg.addColorStop(1,'rgba(90,60,20,0)');x.fillStyle=sg;x.fillRect(onRight?0:W-64,0,64,H);
+  /* thin inner frame with rounded corners and small corner dots */
+  x.strokeStyle='rgba(176,132,62,.85)';x.lineWidth=1.6;rrect(x,16,22,W-32,H-46,14);x.stroke();x.strokeStyle='rgba(176,132,62,.35)';x.lineWidth=1;rrect(x,21,27,W-42,H-56,10);x.stroke();
+  [[16,22],[W-16,22],[16,H-24],[W-16,H-24]].forEach(function(p){x.beginPath();x.arc(p[0],p[1],3,0,6.283);x.fillStyle='#c9a24e';x.fill()});
   x.direction='rtl';x.textAlign='center';x.textBaseline='middle';
-  var rw=200,rx=(W-rw)/2,ry=18,rh=42;x.fillStyle='#17607e';
-  [-1,1].forEach(function(dir){var sx=dir<0?rx+6:rx+rw-6;x.beginPath();x.moveTo(sx,ry+10);x.lineTo(sx+dir*34,ry+10);x.lineTo(sx+dir*24,ry+10+rh/2);x.lineTo(sx+dir*34,ry+10+rh);x.lineTo(sx,ry+10+rh);x.closePath();x.fill()});
-  rrect(x,rx,ry,rw,rh,12);var rg=x.createLinearGradient(0,ry,0,ry+rh);rg.addColorStop(0,'#46c8e4');rg.addColorStop(1,'#1a7fa6');x.fillStyle=rg;x.fill();x.lineWidth=3;x.strokeStyle='#e8b84a';x.stroke();
-  x.font='700 23px Rubik, Arial';x.fillStyle='#fff';x.shadowColor='rgba(0,40,70,.6)';x.shadowBlur=3;x.fillText('ספר הדגים',W/2,ry+rh/2+1);x.shadowBlur=0;
+  /* ribbon sitting on the frame line, with notched tails */
+  var rw=176,rh=32,rx=(W-rw)/2,ry=22-rh/2;
+  [-1,1].forEach(function(sd){var tx=sd<0?rx+6:rx+rw-6,ex=tx+sd*26;x.beginPath();x.moveTo(tx,ry+5);x.lineTo(ex,ry+5);x.lineTo(ex-sd*8,ry+rh/2+3);x.lineTo(ex,ry+rh+1);x.lineTo(tx,ry+rh+1);x.closePath();x.fillStyle='#145a76';x.fill();x.lineWidth=1.5;x.strokeStyle='#c99a3e';x.stroke()});
+  x.beginPath();x.moveTo(rx,ry);x.lineTo(rx+rw,ry);x.lineTo(rx+rw-8,ry+rh/2);x.lineTo(rx+rw,ry+rh);x.lineTo(rx,ry+rh);x.lineTo(rx+8,ry+rh/2);x.closePath();
+  var rg=x.createLinearGradient(0,ry,0,ry+rh);rg.addColorStop(0,'#3fb2c9');rg.addColorStop(1,'#1b7393');x.fillStyle=rg;x.fill();x.lineWidth=2;x.strokeStyle='#e2b955';x.stroke();
+  x.font='700 18px Rubik, Arial';x.fillStyle='#fff';x.shadowColor='rgba(0,40,70,.6)';x.shadowBlur=3;x.fillText('ספר הדגים',W/2,ry+rh/2+1);x.shadowBlur=0;
+  /* creature tiles: light glass with a tan border, the name printed under the creature */
   for(var i=0;i<PER_PAGE;i++){var c2=list[i];if(!c2)continue;var known=knows(c2.id),b=tileBox(i);
-    x.save();x.shadowColor='rgba(60,40,10,.35)';x.shadowBlur=8;x.shadowOffsetY=3;rrect(x,b.x,b.y,b.w,b.h,22);x.fillStyle='#fff';x.fill();x.restore();
-    rrect(x,b.x,b.y,b.w,b.h,22);x.lineWidth=2;x.strokeStyle=known?'#d9b25a':'#b9ad8e';x.stroke();
-    rrect(x,b.x+5,b.y+5,b.w-10,b.h-10,18);var gg=x.createLinearGradient(0,b.y,0,b.y+b.h);gg.addColorStop(0,known?'#dff6ff':'#e4ded0');gg.addColorStop(1,known?'#7cc8ea':'#b9b19c');x.fillStyle=gg;x.fill();x.lineWidth=2;x.strokeStyle=known?'#3d9cc8':'#9c937c';x.stroke();
-    x.save();rrect(x,b.x+4,b.y+4,b.w-8,b.h*.42,18);x.clip();var hg=x.createLinearGradient(0,b.y,0,b.y+b.h*.42);hg.addColorStop(0,'rgba(255,255,255,.6)');hg.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=hg;x.fillRect(b.x,b.y,b.w,b.h*.5);x.restore();
-    rrect(x,b.x+30,b.ny-18,b.w-60,36,18);x.fillStyle=known?'rgba(255,255,255,.92)':'rgba(255,255,255,.45)';x.fill();x.lineWidth=1.5;x.strokeStyle=known?'rgba(217,178,90,.9)':'rgba(150,140,110,.6)';x.stroke();
-    x.fillStyle=known?'#0d4566':'#6d6556';x.font='700 '+(known?22:20)+'px Rubik, Arial';x.fillText(known?c2.n:'עוד לא התגלה',W/2,b.ny+1)}
-  x.beginPath();x.arc(W/2,H-36,19,0,6.283);x.fillStyle='#2a7fa6';x.fill();x.lineWidth=3;x.strokeStyle='#e8b84a';x.stroke();x.fillStyle='#fff';x.font='700 19px Rubik, Arial';x.fillText(String(pageNo),W/2,H-35);return c}
+    x.save();x.shadowColor='rgba(70,50,15,.32)';x.shadowBlur=9;x.shadowOffsetY=3;rrect(x,b.x,b.y,b.w,b.h,18);x.fillStyle=known?'#d6b06a':'#bcae8f';x.fill();x.restore();
+    rrect(x,b.x+3,b.y+3,b.w-6,b.h-6,15);var gg=x.createLinearGradient(0,b.y,0,b.y+b.h);gg.addColorStop(0,known?'#f2fbff':'#efebe1');gg.addColorStop(.55,known?'#cfeaf6':'#dcd5c4');gg.addColorStop(1,known?'#a9d6ea':'#c6bda8');x.fillStyle=gg;x.fill();
+    x.lineWidth=1.5;x.strokeStyle='rgba(255,255,255,.95)';rrect(x,b.x+5,b.y+5,b.w-10,b.h-10,13);x.stroke();
+    x.save();rrect(x,b.x+5,b.y+5,b.w-10,b.h*.4,13);x.clip();var hg=x.createLinearGradient(0,b.y,0,b.y+b.h*.4);hg.addColorStop(0,'rgba(255,255,255,.55)');hg.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=hg;x.fillRect(b.x,b.y,b.w,b.h*.5);x.restore();
+    x.fillStyle=known?'#0f3f5f':'#7a7060';x.font='700 '+(known?21:19)+'px Rubik, Arial';x.shadowColor='rgba(255,255,255,.9)';x.shadowBlur=4;x.fillText(known?c2.n:'עוד לא התגלה',W/2,b.ny+2);x.shadowBlur=0}
+  /* page number in a small cream circle with a gold ring */
+  x.beginPath();x.arc(W/2,H-24,15,0,6.283);var ng=x.createLinearGradient(0,H-39,0,H-9);ng.addColorStop(0,'#fff8e6');ng.addColorStop(1,'#efdcb0');x.fillStyle=ng;x.fill();x.lineWidth=2.5;x.strokeStyle='#c99a3e';x.stroke();x.fillStyle='#6b4a1c';x.font='700 16px Rubik, Arial';x.fillText(String(pageNo),W/2,H-23);return c}
 function bookPages(){var l=CREA.slice(),pages=[];for(var i=0;i<l.length;i+=PER_PAGE)pages.push(l.slice(i,i+PER_PAGE));if(pages.length%2)pages.push([]);return pages}
 function openBook(){if(!bookTpl){toast('הספר עוד נטען, נסו שוב בעוד רגע',false);return}hideAll();
   var ui=document.createElement('div');ui.id='bookUI';ui.innerHTML='<canvas id="bookCv"></canvas><div class="bkbar"><button class="btn alt" id="bkPrev" type="button">הקודם ◀</button><span id="bkNum"></span><button class="btn alt" id="bkNext" type="button">▶ הבא</button></div><button class="bkx" id="bkClose" type="button" aria-label="סגירה">✕</button><div class="bkhint" id="bkHint">לחצו על הספר כדי לפתוח אותו</div><div id="bkCard"></div>';document.body.appendChild(ui);
@@ -6557,7 +6585,7 @@ function openBook(){if(!bookTpl){toast('הספר עוד נטען, נסו שוב 
   $('bkClose').onclick=function(){if(!BK)return;if($('bkCard').classList.contains('on')){$('bkCard').classList.remove('on');$('bkCard').innerHTML='';return}if(BK.state==='open'){BK.state='closing';tone(300,'triangle',.18,.04)}else closeBook(true)};
   $('bkNum').textContent='';$('bkPrev').disabled=true;$('bkNext').disabled=true}
 function pageSnd(){tone(2400,'triangle',.05,.02);setTimeout(function(){tone(1800,'triangle',.06,.02)},60)}
-function showCard(c){var e=$('bkCard');e.innerHTML='<div class="bkc"><div class="bkview"><span class="m3dw"><canvas class="m3d" data-m3d="'+c.k+'"></canvas></span></div><h3>'+c.n+'</h3><div class="bksci" dir="ltr">'+c.sci+'</div><ul>'+c.f.map(function(t){return '<li>'+t+'</li>'}).join('')+'</ul><div class="bksrc">מקור המידע: ויקיפדיה</div><button class="btn alt" id="bkCardX" type="button">חזרה לספר</button></div>';e.classList.add('on');chime();
+function showCard(c){var e=$('bkCard');e.innerHTML='<div class="bkc"><div class="bkview'+(c.k==='crab'?' sand':'')+'"><span class="m3dw"><canvas class="m3d" data-m3d="'+c.k+'"></canvas></span></div><h3>'+c.n+'</h3><div class="bksci" dir="ltr">'+c.sci+'</div><ul>'+c.f.map(function(t){return '<li>'+t+'</li>'}).join('')+'</ul><div class="bksrc">מקור המידע: ויקיפדיה</div><button class="btn alt" id="bkCardX" type="button">חזרה לספר</button></div>';e.classList.add('on');chime();
   $('bkCardX').onclick=function(){e.classList.remove('on');e.innerHTML=''}}
 function closeBook(){if(!BK)return;cancelAnimationFrame(BK.raf);removeEventListener('resize',BK.fit);try{BK.R.dispose();BK.R.forceContextLoss()}catch(e){}BK.ui.remove();BK=null;openAch()}
 
@@ -6789,6 +6817,13 @@ window.__kfl={gm:function(){return gunModels},au:function(){return {keys:Object.
   var tk=window.__tplK&&window.__tplK[kind];if(kind!=='clown'&&tk&&THREE.SkeletonUtils){var o2=THREE.SkeletonUtils.clone(tk.scene);var fo=null;try{fo=prep(kind,o2)}catch(e){}return {o:o2,anim:tk.animations&&tk.animations[0],fish:true,follow:fo}}
   if(kind==='clown'){var t=window.__clownTpl;if(!t||!THREE.SkeletonUtils)return null;var o=THREE.SkeletonUtils.clone(t.scene);return {o:o,anim:t.animations&&t.animations[0],fish:true}}
   var gm=window.__kfl&&window.__kfl.gm&&window.__kfl.gm(),g=gm&&gm[kind];if(!g)return null;var c=g.grp.clone(true);c.visible=true;c.traverse(function(x){x.visible=true;x.layers.enableAll()});return {o:c}}
+ var CZ=new Image();CZ.src='assets/fx/caustics.png';
+ /* moving light from the water surface, drawn only over the creature's own pixels */
+ function czOver(x,w,h,t){if(!CZ.complete||!CZ.naturalWidth)return;var p=x.createPattern(CZ,'repeat');if(!p||!p.setTransform||typeof DOMMatrix==='undefined')return;x.save();x.globalCompositeOperation='source-atop';
+  var k=Math.max(w,h)/300;p.setTransform(new DOMMatrix().translate(t*14*k%(256*k),t*6*k%(256*k)).scale(k*.9));x.globalAlpha=.34;x.fillStyle=p;x.fillRect(0,0,w,h);
+  var p2=x.createPattern(CZ,'repeat');p2.setTransform(new DOMMatrix().translate(-t*10*k%(256*k*1.3),t*9*k%(256*k*1.3)).rotate(23).scale(k*1.25));x.globalAlpha=.22;x.fillStyle=p2;x.fillRect(0,0,w,h);x.restore()}
+ /* the crab walks a few steps sideways, stops, then walks back */
+ function crabWalk(st,t){var C=3.4,W=1.7,n=Math.floor(t/C),ph=t-n*C,walk=ph<W,p=Math.min(1,ph/W),e=p*p*(3-2*p);st.piv.position.x=(n%2?.22-.44*e:-.22+.44*e);return walk}
  function build(cv,kind){
   var s=source(kind);if(!s)return null;
   var scn=new THREE.Scene();scn.add(new THREE.HemisphereLight(0xeaf8ff,0x1f4a68,1.15));var d=new THREE.DirectionalLight(0xffffff,1.25);d.position.set(2.5,3.5,4);scn.add(d);var d2=new THREE.DirectionalLight(0x9fe8ff,.5);d2.position.set(-3,1,-2);scn.add(d2);
@@ -6814,22 +6849,24 @@ window.__kfl={gm:function(){return gunModels},au:function(){return {keys:Object.
    var t=now/1000-st.t0;
    if(!st.drag){st.off+=st.vel;st.vel*=.85;st.off*=.93}
    var sway=Math.sin(t*(st.fish?.9:.7))*(st.fish?.3:.16);
-   st.piv.rotation.set(st.fish?st.tilt:.14,st.base+st.off+sway,st.fish?Math.sin(t*1.3)*.06:0);
-   st.piv.position.y=st.fish?Math.sin(t*1.7)*.08:Math.sin(t*1.2)*.04;
-   if(st.mx)st.mx.update(dt);if(st.F)folApply(st.F);
+   if(st.card==null)st.card=!!(cv.closest&&cv.closest('.bkview'));
+   var adv=dt;if(st.kind==='crab'&&st.card){adv=crabWalk(st,t)?dt:0;sway*=.25}
+   st.piv.rotation.set(st.fish?st.tilt:.14,st.base+st.off+sway,st.fish&&st.kind!=='crab'?Math.sin(t*1.3)*.06:0);
+   st.piv.position.y=st.kind==='crab'&&st.card?-.42:st.fish?Math.sin(t*1.7)*.08:Math.sin(t*1.2)*.04;
+   if(st.mx&&adv)st.mx.update(adv);if(st.F)folApply(st.F);
    var dpr=Math.min(2,window.devicePixelRatio||1),w=Math.max(8,Math.round(cv.offsetWidth*dpr)),h=Math.max(8,Math.round(cv.offsetHeight*dpr));
    if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
    r.setSize(w,h,false);st.cam.aspect=w/h;var fit=Math.max(1,(1/st.cam.aspect)*1.0);st.cam.position.setLength((st.fish?3.3:3.4)*fit);st.cam.updateProjectionMatrix();
-   r.render(st.scn,st.cam);var x=cv.getContext('2d');x.clearRect(0,0,w,h);x.drawImage(r.domElement,0,0,w,h)}}
+   r.render(st.scn,st.cam);var x=cv.getContext('2d');x.clearRect(0,0,w,h);x.drawImage(r.domElement,0,0,w,h);if(st.card&&st.fish)czOver(x,w,h,t)}}
  requestAnimationFrame(frame);
  /* live close-up frames for the fish book: one state per creature, advanced by dt each call */
  var live={};
  window.__m3dFrame=function(kind,w,h,dt){var r=getR();if(!r)return null;var L=live[kind];
   if(!L){var cv0=document.createElement('canvas');var st0=build(cv0,kind);if(!st0)return null;L=live[kind]={st:st0,cv:document.createElement('canvas'),t:Math.random()*6}}
-  var st=L.st;L.t+=dt||0;if(st.mx&&dt)st.mx.update(dt);if(st.F)folApply(st.F);
-  st.piv.rotation.set(st.fish?st.tilt:.14,st.base+.3+Math.sin(L.t*.8)*.22,st.fish?Math.sin(L.t*1.3)*.05:0);st.piv.position.y=Math.sin(L.t*1.6)*.05;
+  var st=L.st;L.t+=dt||0;var adv=dt;if(kind==='crab'){adv=crabWalk(st,L.t)?dt:0}if(st.mx&&adv)st.mx.update(adv);if(st.F)folApply(st.F);
+  st.piv.rotation.set(st.fish?st.tilt:.14,st.base+(kind==='crab'?0:.3+Math.sin(L.t*.8)*.22),st.fish&&kind!=='crab'?Math.sin(L.t*1.3)*.05:0);st.piv.position.y=kind==='crab'?-.1:Math.sin(L.t*1.6)*.05;
   var asp=w/h,tn=Math.tan(st.cam.fov*Math.PI/360),d=Math.max(2.3/(2*tn*asp),1.45/(2*tn));st.cam.aspect=asp;st.cam.position.set(0,.22,1).setLength(d);st.cam.lookAt(0,0,0);st.cam.updateProjectionMatrix();
-  r.setSize(w,h,false);r.render(st.scn,st.cam);var c=L.cv;if(c.width!==w||c.height!==h){c.width=w;c.height=h}var x=c.getContext('2d');x.clearRect(0,0,w,h);x.drawImage(r.domElement,0,0,w,h);return c};
+  r.setSize(w,h,false);r.render(st.scn,st.cam);var c=L.cv;if(c.width!==w||c.height!==h){c.width=w;c.height=h}var x=c.getContext('2d');x.clearRect(0,0,w,h);x.drawImage(r.domElement,0,0,w,h);if(st.fish)czOver(x,w,h,L.t);return c};
  window.__m3dSnap=function(kind,w,h){var r=getR();if(!r)return null;var cv=document.createElement('canvas');var st=build(cv,kind);if(!st)return null;if(st.mx)st.mx.update(.4);st.piv.rotation.set(st.fish?0:.14,st.base+.35,0);r.setSize(w,h,false);st.cam.aspect=w/h;st.cam.position.setLength((st.fish?3.3:3.4)*Math.max(1,h/w));st.cam.updateProjectionMatrix();r.render(st.scn,st.cam);cv.width=w;cv.height=h;cv.getContext('2d').drawImage(r.domElement,0,0,w,h);return cv};
  window.__m3d='<span class="m3dw"><canvas class="m3d" data-m3d="clown"></canvas></span>';
 })();</script>
