@@ -766,6 +766,25 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
 .skp .btn{max-width:280px;margin:0 auto}
 #frostFr{position:fixed;inset:0;z-index:19;pointer-events:none;background:url(assets/fx/frost_frame.png) center/100% 100% no-repeat;opacity:0;transition:opacity .9s ease}
 #frostFr.on{opacity:1;transition:opacity .35s ease}
+/* v45: achievements closer to the design: big gold title, text centred in each card, room above the back button */
+.achh{font:900 52px/1.1 Rubik,sans-serif!important;text-align:center;margin:6px 0 16px!important;background:linear-gradient(180deg,#fff7c4 0%,#ffd23f 48%,#e5960f 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;-webkit-text-stroke:0!important;filter:drop-shadow(0 4px 0 #7a4a00) drop-shadow(0 8px 12px rgba(0,0,0,.35))}
+.achg{gap:16px;margin-bottom:26px}
+#gmBody:has(.achg) #gmClose{background:linear-gradient(180deg,#9be6ff 0%,#4fb3e3 55%,#2f8fc7 100%)!important;color:#fff!important;border:2px solid #d4f4ff!important;text-shadow:0 2px 2px rgba(0,60,100,.45);box-shadow:0 5px 0 #1f6a99,0 8px 16px rgba(0,30,60,.35)!important}
+.achb{min-height:120px;align-content:center;row-gap:3px;padding:16px 18px 16px 22px}
+.achb b{font-size:26px;color:#fff;text-shadow:0 2px 3px rgba(0,0,0,.25)}
+.achb em{font-size:15px;font-weight:600}
+.achb.am em{color:#ffe4ea}.achb.ab em{color:#e6fffa}.achb.al em{color:#fff6dc}
+.achb.al b{text-shadow:0 2px 3px rgba(120,60,0,.4)}
+.achp{height:14px;background:rgba(255,255,255,.22);border:1.5px solid rgba(255,255,255,.55);margin-top:10px}
+/* the creature card: picture, name and back button stay in view, the facts scroll */
+.bkc{display:flex;flex-direction:column;max-height:90vh;overflow:hidden}
+.bkview{flex:0 0 auto;height:min(34vh,240px)}
+.bkc ul{flex:1 1 auto;min-height:0;overflow:auto;font-size:15px}
+.bkc .bksrc,.bkc .btn{flex:0 0 auto}
+.bkc .btn{background:linear-gradient(180deg,#8fe0ff 0%,#3fa9dd 55%,#2a8fc6 100%)!important;color:#fff!important;border:2px solid #d4f4ff!important;text-shadow:0 2px 2px rgba(0,60,100,.45)!important;-webkit-text-fill-color:#fff!important}
+.skp .sks{flex-wrap:nowrap;gap:6px}
+.skp .sk{flex:1 1 0;min-width:0;max-width:76px;padding:7px 2px}
+.skp .sk>i{width:34px;height:34px}
 </style>
 
 </head>
@@ -797,7 +816,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
   </div>
   <div class="hint" id="privacy"></div>
   <div dir="ltr" style="font:400 9px Rubik,sans-serif;color:#cfefff;opacity:.55;text-align:center;margin-top:6px">Dolphin model: &quot;Model 61A - Bottlenose Dolphin&quot; by DigitalLife3D, CC BY-NC 4.0 · &quot;School Of Fish&quot; by Titanas YT, CC BY 4.0 · &quot;Fan Coral Med&quot; by Valery.Li, CC BY 4.0 · &quot;Animated Crab rigged FREE&quot; by TwilightFox · &quot;Ice Gun&quot; by Andrey Gulev, CC BY 4.0 · &quot;Note book&quot; by Skreater, CC BY 4.0</div>
-  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 19.12 · 11:00</div>
+  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 19.12 · 11:30</div>
 </div></div>
 
 <!-- REGISTER -->
@@ -830,7 +849,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
 <!-- MENU -->
 <div id="menu" class="screen"><div class="wrap mhome">
   <h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1>
-  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 19.12 · 11:00</div>
+  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 19.12 · 11:30</div>
   <h3 class="sec" id="mGradeH">בחרו כיתה</h3>
   <div class="grades">
     <button class="grade g1" data-g="1" type="button"><i class="gl">א</i><div class="tx"><em>כיתה א'</em><span>כפולות 1, 2, 5, 10</span></div></button>
@@ -6391,7 +6410,7 @@ function misReady(){var m=misState();if(!m)return 0;var c=0;m.ids.forEach(functi
 /* ---------- achievements: missions, fish book, records ---------- */
 function achBack(){return '<div style="margin-top:8px"><button class="btn alt" id="achBack" type="button" style="max-width:260px">חזרה להישגים</button></div>'}
 function openAch(){if(!me)return;var r=misReady(),nb=bookOf(me).length,tot=CREA.length;
-  modal('<h2>הישגים</h2><div class="achg">'+
+  modal('<h2 class="achh">הישגים</h2><div class="achg">'+
    '<button class="achb am" data-ach="mis" type="button"><span class="achi"><img src="assets/ic/g_target.png" alt=""></span><b>משימות</b><em>'+(r?r+' פרסים מחכים לך':'יומיות ושבועיות')+'</em>'+(r?'<i class="achdot">'+r+'</i>':'')+'</button>'+
    '<button class="achb ab" data-ach="book" type="button"><span class="achi"><svg viewBox="0 0 64 48"><path d="M32 10C25 5 14 4 5 6v34c9-2 20-1 27 4 7-5 18-6 27-4V6c-9-2-20-1-27 4z" fill="#fff6dc" stroke="#2a6a8a" stroke-width="3" stroke-linejoin="round"/><path d="M32 10v34" stroke="#2a6a8a" stroke-width="3"/><path d="M12 22c3-4 8-5 12-2l4-3v9l-4-3c-4 3-9 2-12-1z" fill="#ff8a40"/><path d="M38 20c3-3 8-4 12-1l3-2v7l-3-2c-4 3-9 2-12-2z" fill="#3a8be0"/></svg></span><b>ספר הדגים</b><em>'+(me.admin?tot:nb)+' מתוך '+tot+' חיות</em><span class="achp"><i style="width:'+Math.round((me.admin?tot:nb)/tot*100)+'%"></i></span></button>'+
    '<button class="achb al" data-ach="lb" type="button"><span class="achi"><img src="assets/ic/g_trophy.png" alt=""></span><b>שיאים</b><em>טבלת השחקנים המובילים</em></button></div>','חזרה לתפריט')}
@@ -6731,8 +6750,9 @@ window.__kfl={gm:function(){return gunModels},au:function(){return {keys:Object.
    if(sm){/* the file stores interleaved attributes, so triangles are read one by one through the index */
     var g=sm.geometry,I=g.index,SI=g.attributes.skinIndex,SW=g.attributes.skinWeight,nt=(I?I.count:g.attributes.position.count)/3,vid=function(t,r){return I?I.getX(t*3+r):t*3+r},tb=[],cnt={},best=-1,bc=0;
     for(var t=0;t<nt;t++){var v0=vid(t,0),bi=0,bw=-1;for(var c=0;c<4;c++){var w=comp(SW,v0,c);if(w>bw){bw=w;bi=comp(SI,v0,c)}}tb.push(bi);cnt[bi]=(cnt[bi]||0)+1}
-    Object.keys(cnt).forEach(function(k){if(cnt[k]>bc){bc=cnt[k];best=+k}});
-    var keep=[];for(var q=0;q<tb.length;q++)if(tb[q]===best)keep.push(q);
+    var B=sm.skeleton.bones,fk=function(bi){var b=B[bi],m=b&&/^([A-Za-z_]+?\d+)/.exec(b.name);return m?m[1]:'#'+bi},tk=tb.map(fk),kc={};tk.forEach(function(k){kc[k]=(kc[k]||0)+1});var bk=null;Object.keys(kc).forEach(function(k){if(bk===null||kc[k]>kc[bk])bk=k});
+    var keep=[];for(var q=0;q<tk.length;q++)if(tk[q]===bk)keep.push(q);
+    B.forEach(function(b,i){if(best<0&&b.name.indexOf(bk+'Spine')===0)best=i});if(best<0)B.forEach(function(b,i){if(best<0&&b.name.indexOf(bk+'head')===0)best=i});if(best<0)best=tb[keep[0]];
     var ng=new THREE.BufferGeometry();Object.keys(g.attributes).forEach(function(k){var a=g.attributes[k],is=a.itemSize,arr=new Float32Array(keep.length*3*is),j=0;
      keep.forEach(function(t0){for(var r=0;r<3;r++){var vv=vid(t0,r);for(var cc=0;cc<is;cc++)arr[j++]=comp(a,vv,cc)}});ng.setAttribute(k,new THREE.BufferAttribute(arr,is,a.normalized))});
     sm.geometry=ng;fol=sm.skeleton.bones[best]||null}}
@@ -6758,7 +6778,7 @@ window.__kfl={gm:function(){return gunModels},au:function(){return {keys:Object.
   if(F){F.off0.copy(c);folApply(F)}else s.o.position.sub(c);inner.scale.setScalar(2/md);
   var yaw0=0;if(s.fish){yaw0=(sz.x>=sz.z?0:Math.PI/2)+Math.PI}else{yaw0=-Math.PI/2}
   var cam=new THREE.PerspectiveCamera(30,1,.05,50);cam.layers.enableAll();cam.position.set(0,.35,s.fish?3.3:3.4);cam.lookAt(0,0,0);
-  var st={F:F,kind:kind,scn:scn,cam:cam,piv:piv,inner:inner,mx:mx,fish:!!s.fish,base:yaw0,off:0,vel:0,drag:null,t0:performance.now()/1000};
+  var st={tilt:kind==='manta'?.62:0,F:F,kind:kind,scn:scn,cam:cam,piv:piv,inner:inner,mx:mx,fish:!!s.fish,base:yaw0,off:0,vel:0,drag:null,t0:performance.now()/1000};
   /* swipe left/right only: the model turns around its upright axis, up to about 70 degrees each way, and settles back */
   cv.addEventListener('pointerdown',function(e){st.drag={x:e.clientX,off:st.off};try{cv.setPointerCapture(e.pointerId)}catch(_){}e.stopPropagation()});
   cv.addEventListener('pointermove',function(e){var g=st.drag;if(!g)return;var n=Math.max(-1.25,Math.min(1.25,g.off+(e.clientX-g.x)*.011));st.vel=n-st.off;st.off=n});
@@ -6771,7 +6791,7 @@ window.__kfl={gm:function(){return gunModels},au:function(){return {keys:Object.
    var t=now/1000-st.t0;
    if(!st.drag){st.off+=st.vel;st.vel*=.85;st.off*=.93}
    var sway=Math.sin(t*(st.fish?.9:.7))*(st.fish?.3:.16);
-   st.piv.rotation.set(st.fish?0:.14,st.base+st.off+sway,st.fish?Math.sin(t*1.3)*.06:0);
+   st.piv.rotation.set(st.fish?st.tilt:.14,st.base+st.off+sway,st.fish?Math.sin(t*1.3)*.06:0);
    st.piv.position.y=st.fish?Math.sin(t*1.7)*.08:Math.sin(t*1.2)*.04;
    if(st.mx)st.mx.update(dt);if(st.F)folApply(st.F);
    var dpr=Math.min(2,window.devicePixelRatio||1),w=Math.max(8,Math.round(cv.offsetWidth*dpr)),h=Math.max(8,Math.round(cv.offsetHeight*dpr));
@@ -6784,7 +6804,7 @@ window.__kfl={gm:function(){return gunModels},au:function(){return {keys:Object.
  window.__m3dFrame=function(kind,w,h,dt){var r=getR();if(!r)return null;var L=live[kind];
   if(!L){var cv0=document.createElement('canvas');var st0=build(cv0,kind);if(!st0)return null;L=live[kind]={st:st0,cv:document.createElement('canvas'),t:Math.random()*6}}
   var st=L.st;L.t+=dt||0;if(st.mx&&dt)st.mx.update(dt);if(st.F)folApply(st.F);
-  st.piv.rotation.set(st.fish?0:.14,st.base+.3+Math.sin(L.t*.8)*.22,st.fish?Math.sin(L.t*1.3)*.05:0);st.piv.position.y=Math.sin(L.t*1.6)*.05;
+  st.piv.rotation.set(st.fish?st.tilt:.14,st.base+.3+Math.sin(L.t*.8)*.22,st.fish?Math.sin(L.t*1.3)*.05:0);st.piv.position.y=Math.sin(L.t*1.6)*.05;
   var asp=w/h,tn=Math.tan(st.cam.fov*Math.PI/360),d=Math.max(2.3/(2*tn*asp),1.45/(2*tn));st.cam.aspect=asp;st.cam.position.set(0,.22,1).setLength(d);st.cam.lookAt(0,0,0);st.cam.updateProjectionMatrix();
   r.setSize(w,h,false);r.render(st.scn,st.cam);var c=L.cv;if(c.width!==w||c.height!==h){c.width=w;c.height=h}var x=c.getContext('2d');x.clearRect(0,0,w,h);x.drawImage(r.domElement,0,0,w,h);return c};
  window.__m3dSnap=function(kind,w,h){var r=getR();if(!r)return null;var cv=document.createElement('canvas');var st=build(cv,kind);if(!st)return null;if(st.mx)st.mx.update(.4);st.piv.rotation.set(st.fish?0:.14,st.base+.35,0);r.setSize(w,h,false);st.cam.aspect=w/h;st.cam.position.setLength((st.fish?3.3:3.4)*Math.max(1,h/w));st.cam.updateProjectionMatrix();r.render(st.scn,st.cam);cv.width=w;cv.height=h;cv.getContext('2d').drawImage(r.domElement,0,0,w,h);return cv};
