@@ -766,7 +766,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
   </div>
   <div class="hint" id="privacy"></div>
   <div dir="ltr" style="font:400 9px Rubik,sans-serif;color:#cfefff;opacity:.55;text-align:center;margin-top:6px">Dolphin model: &quot;Model 61A - Bottlenose Dolphin&quot; by DigitalLife3D, CC BY-NC 4.0 · &quot;School Of Fish&quot; by Titanas YT, CC BY 4.0 · &quot;Fan Coral Med&quot; by Valery.Li, CC BY 4.0 · &quot;Animated Crab rigged FREE&quot; by TwilightFox · &quot;Ice Gun&quot; by Andrey Gulev, CC BY 4.0 · &quot;Note book&quot; by Skreater, CC BY 4.0</div>
-  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 19.12 · 09:30</div>
+  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 19.12 · 10:10</div>
 </div></div>
 
 <!-- REGISTER -->
@@ -799,7 +799,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
 <!-- MENU -->
 <div id="menu" class="screen"><div class="wrap mhome">
   <h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1>
-  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 19.12 · 09:30</div>
+  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 19.12 · 10:10</div>
   <h3 class="sec" id="mGradeH">בחרו כיתה</h3>
   <div class="grades">
     <button class="grade g1" data-g="1" type="button"><i class="gl">א</i><div class="tx"><em>כיתה א'</em><span>כפולות 1, 2, 5, 10</span></div></button>
@@ -6338,10 +6338,10 @@ var MIS_W=[{k:'correct',t:150,n:'ענו נכון על 150 תרגילים השב�
 var MIS_DP=15,MIS_WP=60;
 function dayKey(d){d=d||new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function weekKey(){var d=new Date(),day=(d.getDay()+1)%7;d.setDate(d.getDate()-day);return 'w'+dayKey(d)}
-function hashStr(s){var h=7;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h}
+function misHash(s){var h=7;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h}
 function misState(){if(!me)return null;var m=me.mis||(me.mis={}),dk=dayKey(),wk=weekKey();
-  if(m.day!==dk){var h=hashStr(dk+(me.name||'')),ids=[],pool=MIS_D.map(function(x,i){return i});while(ids.length<3){var i=h%pool.length;ids.push(pool.splice(i,1)[0]);h=(h*1103515245+12345)>>>0}m.day=dk;m.ids=ids;m.prog=[0,0,0];m.claimed=[0,0,0];m.tables=[];m.note=[0,0,0]}
-  if(m.week!==wk){m.week=wk;m.wid=hashStr(wk)%MIS_W.length;m.wprog=0;m.wclaimed=0;m.wnote=0}return m}
+  if(m.day!==dk){var h=misHash(dk+(me.name||'')),ids=[],pool=MIS_D.map(function(x,i){return i});while(ids.length<3){var i=h%pool.length;ids.push(pool.splice(i,1)[0]);h=(h*1103515245+12345)>>>0}m.day=dk;m.ids=ids;m.prog=[0,0,0];m.claimed=[0,0,0];m.tables=[];m.note=[0,0,0]}
+  if(m.week!==wk){m.week=wk;m.wid=misHash(wk)%MIS_W.length;m.wprog=0;m.wclaimed=0;m.wnote=0}return m}
 function misEv(k,v,extra){var m=misState();if(!m)return;var changed=false;
   m.ids.forEach(function(id,i){var d=MIS_D[id];if(d.k!==k)return;var before=m.prog[i];
     if(k==='streak')m.prog[i]=Math.max(m.prog[i],v);else if(k==='tables'){if(m.tables.indexOf(extra)<0){m.tables.push(extra);m.prog[i]=m.tables.length}}else m.prog[i]+=v;
