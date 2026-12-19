@@ -766,6 +766,23 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
 .skp .btn{max-width:280px;margin:0 auto}
 #frostFr{position:fixed;inset:0;z-index:19;pointer-events:none;background:url(assets/fx/frost_frame.png) center/100% 100% no-repeat;opacity:0;transition:opacity .9s ease}
 #frostFr.on{opacity:1;transition:opacity .35s ease}
+/* v46: round icons from the design, unclipped red dot, card fits any screen, frost frame keeps its corners on wide screens */
+.achb{overflow:visible}
+.achb::after{display:none}
+.achb .achi{background:none!important;border:0!important;box-shadow:none!important;width:86px;height:86px;filter:drop-shadow(0 5px 6px rgba(0,0,0,.28))}
+.achb .achi img{max-width:100%!important;max-height:100%!important;width:100%;height:100%}
+.achb{background-clip:padding-box}
+.achb.am,.achb.ab,.achb.al{background-image:linear-gradient(180deg,rgba(255,255,255,.32) 0%,rgba(255,255,255,0) 38%),var(--achg)}
+.achb.am{--achg:linear-gradient(180deg,#ff9a9a 0%,#ec5b72 55%,#cf3a58 100%)}
+.achb.ab{--achg:linear-gradient(180deg,#6ff0dc 0%,#22b6a4 55%,#15917f 100%)}
+.achb.al{--achg:linear-gradient(180deg,#ffdc8a 0%,#f3ad3c 55%,#d98a1e 100%)}
+.achdot{top:-10px;left:-6px;z-index:2}
+#bkCard{padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom))}
+.bkc{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);width:min(440px,100%)}
+.bkview{height:min(30vh,240px);height:min(30dvh,240px)}
+@media (min-width:900px){.bkc{width:min(520px,60vw)}.bkview{height:min(34dvh,280px)}}
+#frostFr{background:none!important;border-style:solid;border-width:clamp(80px,18vmin,170px);border-image:url(assets/fx/frost_frame.png) 200 / clamp(80px,18vmin,170px) / 0 round;box-sizing:border-box}
+
 /* v45: achievements closer to the design: big gold title, text centred in each card, room above the back button */
 .achh{font:900 52px/1.1 Rubik,sans-serif!important;text-align:center;margin:6px 0 16px!important;background:linear-gradient(180deg,#fff7c4 0%,#ffd23f 48%,#e5960f 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;-webkit-text-stroke:0!important;filter:drop-shadow(0 4px 0 #7a4a00) drop-shadow(0 8px 12px rgba(0,0,0,.35))}
 .achg{gap:16px;margin-bottom:26px}
@@ -816,7 +833,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
   </div>
   <div class="hint" id="privacy"></div>
   <div dir="ltr" style="font:400 9px Rubik,sans-serif;color:#cfefff;opacity:.55;text-align:center;margin-top:6px">Dolphin model: &quot;Model 61A - Bottlenose Dolphin&quot; by DigitalLife3D, CC BY-NC 4.0 · &quot;School Of Fish&quot; by Titanas YT, CC BY 4.0 · &quot;Fan Coral Med&quot; by Valery.Li, CC BY 4.0 · &quot;Animated Crab rigged FREE&quot; by TwilightFox · &quot;Ice Gun&quot; by Andrey Gulev, CC BY 4.0 · &quot;Note book&quot; by Skreater, CC BY 4.0</div>
-  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 19.12 · 11:50</div>
+  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 19.12 · 12:20</div>
 </div></div>
 
 <!-- REGISTER -->
@@ -849,7 +866,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
 <!-- MENU -->
 <div id="menu" class="screen"><div class="wrap mhome">
   <h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1>
-  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 19.12 · 11:50</div>
+  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 19.12 · 12:20</div>
   <h3 class="sec" id="mGradeH">בחרו כיתה</h3>
   <div class="grades">
     <button class="grade g1" data-g="1" type="button"><i class="gl">א</i><div class="tx"><em>כיתה א'</em><span>כפולות 1, 2, 5, 10</span></div></button>
@@ -6306,6 +6323,7 @@ function knows(id){return !!me&&(me.admin||bookOf(me).indexOf(id)>=0)}
 var SKINS={basic:[{k:'base',n:'המקורי',c:['#7a5cff','#ff3fb0','#22c3e6'],p:0},{k:'fire',n:'כתום-אדום-צהוב',c:['#ff8a1e','#e8202a','#ffd21f'],p:40,h:[28,356,50]},{k:'sea',n:'כחול-תכלת-טורקיז',c:['#1f5fe6','#22c3e6','#19d3b4'],p:40,h:[222,192,170]},{k:'night',n:'סגול-שחור-צהוב',c:['#7a2fe0','#1a1a22','#ffd21f'],p:40,h:[275,-1,50]},{k:'rose',n:'ורוד-סגול-אדום',c:['#ff4fb6','#8a3be6','#e8202a'],p:40,h:[325,275,356]}],
  gold:[{k:'base',n:'זהב',c:['#ffd24a'],p:0},{k:'plat',n:'פלטינה',c:['#dfe5ee'],p:150},{k:'dia',n:'יהלום',c:['#bff3ff'],p:250}]};
 SKINS.teach=SKINS.basic;
+window.__skinOf=function(g){return skinOf(g)};
 function skinOf(g){if(skinTry&&skinTry.g===g)return skinTry.k;return (me&&me.skin&&me.skin[g])||'base'}
 function ownsSkin(g,k){if(k==='base')return true;if(!me)return false;if(me.admin)return true;return !!(me.skins&&me.skins[g]&&me.skins[g][k])}
 function rgb2hsl(r,g,b){var mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,h=0,s=0,d=mx-mn;if(d>1e-6){s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return[h,s,l]}
@@ -6320,8 +6338,8 @@ var skinCache={};
 function applySkins(){['basic','teach','gold'].forEach(function(g){var gm=gunModels[g];if(!gm)return;var sk=skinOf(g),def=(SKINS[g]||[]).filter(function(s){return s.k===sk})[0]||{k:'base'};
   gm.grp.traverse(function(m){if(!m.isMesh)return;(Array.isArray(m.material)?m.material:[m.material]).forEach(function(mt){var u=mt.userData;
     if(!u.orig)u.orig={map:mt.map,color:mt.color?mt.color.clone():null,met:mt.metalness,rough:mt.roughness,emi:mt.emissive?mt.emissive.clone():null,env:mt.envMapIntensity};
-    if(g==='gold'){var C={base:[.74,.69,.30,1,.3],plat:[.80,.83,.88,1,.18],dia:[.72,.92,1,.35,.04]}[def.k]||[.74,.69,.30,1,.3];if(def.k==='base'){mt.color.copy(u.orig.color);mt.metalness=u.orig.met;mt.roughness=u.orig.rough}else{mt.color.setRGB(C[0],C[1],C[2]);mt.metalness=C[3];mt.roughness=C[4]}
-      if(mt.emissive){if(def.k==='dia')mt.emissive.setRGB(.04,.12,.16);else if(u.orig.emi)mt.emissive.copy(u.orig.emi)}mt.envMapIntensity=def.k==='dia'?2.2:u.orig.env;mt.needsUpdate=true;return}
+    if(g==='gold'){var C={base:[.74,.69,.30,1,.3],plat:[.93,.94,.97,1,.12],dia:[.62,.92,1,.25,.02]}[def.k]||[.74,.69,.30,1,.3];if(def.k==='base'){mt.color.copy(u.orig.color);mt.metalness=u.orig.met;mt.roughness=u.orig.rough}else{mt.color.setRGB(C[0],C[1],C[2]);mt.metalness=C[3];mt.roughness=C[4]}
+      if(mt.emissive){if(def.k==='dia')mt.emissive.setRGB(.06,.2,.28);else if(def.k==='plat')mt.emissive.setRGB(.03,.03,.04);else if(u.orig.emi)mt.emissive.copy(u.orig.emi)}mt.envMapIntensity=def.k==='dia'?2.8:def.k==='plat'?1.9:u.orig.env;mt.needsUpdate=true;return}
     if(def.k==='base'){if(u.orig.map)mt.map=u.orig.map;if(u.orig.color)mt.color.copy(u.orig.color);mt.needsUpdate=true;return}
     var H=def.h,slotOf=null,nm=mt.name||'';
     if(g==='basic'){if(!u.orig.map)return;slotOf=function(h){var ds=[hueDist(h,255),hueDist(h,325),hueDist(h,192)],b=ds.indexOf(Math.min.apply(null,ds));return ds[b]<50?b:-1}}
@@ -6411,9 +6429,9 @@ function misReady(){var m=misState();if(!m)return 0;var c=0;m.ids.forEach(functi
 function achBack(){return '<div style="margin-top:8px"><button class="btn alt" id="achBack" type="button" style="max-width:260px">חזרה להישגים</button></div>'}
 function openAch(){if(!me)return;var r=misReady(),nb=bookOf(me).length,tot=CREA.length;
   modal('<h2 class="achh">הישגים</h2><div class="achg">'+
-   '<button class="achb am" data-ach="mis" type="button"><span class="achi"><img src="assets/ic/g_target.png" alt=""></span><b>משימות</b><em>'+(r?r+' פרסים מחכים לך':'יומיות ושבועיות')+'</em>'+(r?'<i class="achdot">'+r+'</i>':'')+'</button>'+
-   '<button class="achb ab" data-ach="book" type="button"><span class="achi"><svg viewBox="0 0 64 48"><path d="M32 10C25 5 14 4 5 6v34c9-2 20-1 27 4 7-5 18-6 27-4V6c-9-2-20-1-27 4z" fill="#fff6dc" stroke="#2a6a8a" stroke-width="3" stroke-linejoin="round"/><path d="M32 10v34" stroke="#2a6a8a" stroke-width="3"/><path d="M12 22c3-4 8-5 12-2l4-3v9l-4-3c-4 3-9 2-12-1z" fill="#ff8a40"/><path d="M38 20c3-3 8-4 12-1l3-2v7l-3-2c-4 3-9 2-12-2z" fill="#3a8be0"/></svg></span><b>ספר הדגים</b><em>'+(me.admin?tot:nb)+' מתוך '+tot+' חיות</em><span class="achp"><i style="width:'+Math.round((me.admin?tot:nb)/tot*100)+'%"></i></span></button>'+
-   '<button class="achb al" data-ach="lb" type="button"><span class="achi"><img src="assets/ic/g_trophy.png" alt=""></span><b>שיאים</b><em>טבלת השחקנים המובילים</em></button></div>','חזרה לתפריט')}
+   '<button class="achb am" data-ach="mis" type="button"><span class="achi"><img src="assets/ic/ach_mis.png" alt=""></span><b>משימות</b><em>'+(r?r+' פרסים מחכים לך':'יומיות ושבועיות')+'</em>'+(r?'<i class="achdot">'+r+'</i>':'')+'</button>'+
+   '<button class="achb ab" data-ach="book" type="button"><span class="achi"><img src="assets/ic/ach_book.png" alt=""></span><b>ספר הדגים</b><em>'+(me.admin?tot:nb)+' מתוך '+tot+' חיות</em><span class="achp"><i style="width:'+Math.round((me.admin?tot:nb)/tot*100)+'%"></i></span></button>'+
+   '<button class="achb al" data-ach="lb" type="button"><span class="achi"><img src="assets/ic/ach_lb.png" alt=""></span><b>שיאים</b><em>טבלת השחקנים המובילים</em></button></div>','חזרה לתפריט')}
 function openMissions(){var m=misState();if(!m)return;var h='<h2>משימות</h2><p class="hint">כל יום יש 3 משימות חדשות, וכל שבוע משימה גדולה. כל משימה יומית שווה '+MIS_DP+' פנינים, והשבועית '+MIS_WP+'.</p><h3 class="sec">היום</h3><div class="misl">';
   m.ids.forEach(function(id,i){var d=MIS_D[id],p=Math.min(d.t,m.prog[i]),done=p>=d.t;h+=misRow(d.n,p,d.t,MIS_DP,done,m.claimed[i],'d'+i)});
   var w=MIS_W[m.wid],wp=Math.min(w.t,m.wprog);h+='</div><h3 class="sec">השבוע</h3><div class="misl">'+misRow(w.n,wp,w.t,MIS_WP,wp>=w.t,m.wclaimed,'w')+'</div>';modal(h+achBack(),'חזרה לתפריט')}
@@ -6473,18 +6491,23 @@ function snap(kind){var f=window.__m3dSnap;if(!f)return null;snap.c=snap.c||{};i
 function rrect(x,X,Y,W,H,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath()}
 var PG={W:440,H:780,TOP:86,BOT:72};
 function tileBox(i){var th=(PG.H-PG.TOP-PG.BOT)/PER_PAGE,y=PG.TOP+i*th+5,h=th-12;return {x:20,y:y,w:PG.W-40,h:h,ix:30,iy:y+7,iw:PG.W-60,ih:h-58,ny:y+h-26}}
-function pageCanvas(list,pageNo,cv){var W=PG.W,H=PG.H,S=2,c=cv||document.createElement('canvas');c.width=W*S;c.height=H*S;var x=c.getContext('2d');x.setTransform(S,0,0,S,0,0);
+function pageCanvas(list,pageNo,cv){var W=PG.W,H=PG.H,S=2,c=cv||document.createElement('canvas'),onRight=pageNo%2===1;c.width=W*S;c.height=H*S;var x=c.getContext('2d');x.setTransform(S,0,0,S,0,0);
   var g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#fffaf0');g.addColorStop(1,'#f3e5c6');x.fillStyle=g;x.fillRect(0,0,W,H);
   var vg=x.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*.75);vg.addColorStop(0,'rgba(120,80,20,0)');vg.addColorStop(1,'rgba(120,80,20,.16)');x.fillStyle=vg;x.fillRect(0,0,W,H);
+  for(var ni=0;ni<900;ni++){x.fillStyle='rgba(140,100,40,'+(Math.random()*.05)+')';x.fillRect(Math.random()*W,Math.random()*H,1+Math.random()*2,1+Math.random()*2)}
+  var sx0=onRight?0:W,sg=x.createLinearGradient(sx0,0,onRight?60:W-60,0);sg.addColorStop(0,'rgba(90,60,20,.32)');sg.addColorStop(1,'rgba(90,60,20,0)');x.fillStyle=sg;x.fillRect(onRight?0:W-60,0,60,H);
+  x.strokeStyle='rgba(196,150,60,.75)';x.lineWidth=2;rrect(x,9,9,W-18,H-18,16);x.stroke();x.strokeStyle='rgba(196,150,60,.35)';x.lineWidth=1;rrect(x,14,14,W-28,H-28,12);x.stroke();
   x.direction='rtl';x.textAlign='center';x.textBaseline='middle';
   var rw=200,rx=(W-rw)/2,ry=18,rh=42;x.fillStyle='#17607e';
   [-1,1].forEach(function(dir){var sx=dir<0?rx+6:rx+rw-6;x.beginPath();x.moveTo(sx,ry+10);x.lineTo(sx+dir*34,ry+10);x.lineTo(sx+dir*24,ry+10+rh/2);x.lineTo(sx+dir*34,ry+10+rh);x.lineTo(sx,ry+10+rh);x.closePath();x.fill()});
   rrect(x,rx,ry,rw,rh,12);var rg=x.createLinearGradient(0,ry,0,ry+rh);rg.addColorStop(0,'#46c8e4');rg.addColorStop(1,'#1a7fa6');x.fillStyle=rg;x.fill();x.lineWidth=3;x.strokeStyle='#e8b84a';x.stroke();
   x.font='700 23px Rubik, Arial';x.fillStyle='#fff';x.shadowColor='rgba(0,40,70,.6)';x.shadowBlur=3;x.fillText('ספר הדגים',W/2,ry+rh/2+1);x.shadowBlur=0;
   for(var i=0;i<PER_PAGE;i++){var c2=list[i];if(!c2)continue;var known=knows(c2.id),b=tileBox(i);
-    rrect(x,b.x,b.y,b.w,b.h,22);var gg=x.createLinearGradient(0,b.y,0,b.y+b.h);gg.addColorStop(0,known?'#eafaff':'#e4ded0');gg.addColorStop(1,known?'#9fd8f0':'#b9b19c');x.fillStyle=gg;x.fill();x.lineWidth=3.5;x.strokeStyle=known?'#4aa7cf':'#9c937c';x.stroke();
+    x.save();x.shadowColor='rgba(60,40,10,.35)';x.shadowBlur=8;x.shadowOffsetY=3;rrect(x,b.x,b.y,b.w,b.h,22);x.fillStyle='#fff';x.fill();x.restore();
+    rrect(x,b.x,b.y,b.w,b.h,22);x.lineWidth=2;x.strokeStyle=known?'#d9b25a':'#b9ad8e';x.stroke();
+    rrect(x,b.x+5,b.y+5,b.w-10,b.h-10,18);var gg=x.createLinearGradient(0,b.y,0,b.y+b.h);gg.addColorStop(0,known?'#dff6ff':'#e4ded0');gg.addColorStop(1,known?'#7cc8ea':'#b9b19c');x.fillStyle=gg;x.fill();x.lineWidth=2;x.strokeStyle=known?'#3d9cc8':'#9c937c';x.stroke();
     x.save();rrect(x,b.x+4,b.y+4,b.w-8,b.h*.42,18);x.clip();var hg=x.createLinearGradient(0,b.y,0,b.y+b.h*.42);hg.addColorStop(0,'rgba(255,255,255,.6)');hg.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=hg;x.fillRect(b.x,b.y,b.w,b.h*.5);x.restore();
-    rrect(x,b.x+30,b.ny-18,b.w-60,36,18);x.fillStyle=known?'rgba(255,255,255,.85)':'rgba(255,255,255,.45)';x.fill();
+    rrect(x,b.x+30,b.ny-18,b.w-60,36,18);x.fillStyle=known?'rgba(255,255,255,.92)':'rgba(255,255,255,.45)';x.fill();x.lineWidth=1.5;x.strokeStyle=known?'rgba(217,178,90,.9)':'rgba(150,140,110,.6)';x.stroke();
     x.fillStyle=known?'#0d4566':'#6d6556';x.font='700 '+(known?22:20)+'px Rubik, Arial';x.fillText(known?c2.n:'עוד לא התגלה',W/2,b.ny+1)}
   x.beginPath();x.arc(W/2,H-36,19,0,6.283);x.fillStyle='#2a7fa6';x.fill();x.lineWidth=3;x.strokeStyle='#e8b84a';x.stroke();x.fillStyle='#fff';x.font='700 19px Rubik, Arial';x.fillText(String(pageNo),W/2,H-35);return c}
 function bookPages(){var l=CREA.slice(),pages=[];for(var i=0;i<l.length;i+=PER_PAGE)pages.push(l.slice(i,i+PER_PAGE));if(pages.length%2)pages.push([]);return pages}
@@ -6492,7 +6515,7 @@ function openBook(){if(!bookTpl){toast('הספר עוד נטען, נסו שוב 
   var ui=document.createElement('div');ui.id='bookUI';ui.innerHTML='<canvas id="bookCv"></canvas><div class="bkbar"><button class="btn alt" id="bkPrev" type="button">הקודם ◀</button><span id="bkNum"></span><button class="btn alt" id="bkNext" type="button">▶ הבא</button></div><button class="bkx" id="bkClose" type="button" aria-label="סגירה">✕</button><div class="bkhint" id="bkHint">לחצו על הספר כדי לפתוח אותו</div><div id="bkCard"></div>';document.body.appendChild(ui);
   var cv=$('bookCv'),R=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true});R.outputEncoding=THREE.sRGBEncoding;R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.setClearColor(0,0);
   var sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x6a8aa8,1.0));var dl=new THREE.DirectionalLight(0xffffff,.85);dl.position.set(-6,20,-8);sc.add(dl);
-  var o=THREE.SkeletonUtils.clone(bookTpl.scene);o.traverse(function(m){if(m.isMesh){m.frustumCulled=false;m.material=new THREE.MeshStandardMaterial({color:0x1f5d93,roughness:.6,metalness:.05,side:THREE.DoubleSide,skinning:!!m.isSkinnedMesh})}});sc.add(o);
+  var o=THREE.SkeletonUtils.clone(bookTpl.scene);o.traverse(function(m){if(m.isMesh){m.frustumCulled=false;m.material=new THREE.MeshStandardMaterial({color:0x123f6e,roughness:.55,metalness:.08,side:THREE.DoubleSide,skinning:!!m.isSkinnedMesh})}});sc.add(o);
   var mx=new THREE.AnimationMixer(o),act=mx.clipAction(bookTpl.animations[0]);act.play();act.paused=true;act.time=0;mx.update(0);o.updateMatrixWorld(true);
   /* cover art on the front cover: found from the closed book's top surface and fixed to the cover's bone, so it turns away as the book opens */
   var sk=null;o.traverse(function(m){if(m.isSkinnedMesh)sk=m});var P=sk.geometry.attributes.position,v=new THREE.Vector3(),ys=[],pts=[];for(var i=0;i<P.count;i++){v.fromBufferAttribute(P,i);sk.boneTransform(i,v);v.applyMatrix4(sk.matrixWorld);pts.push(v.clone());ys.push(v.y)}
@@ -6770,15 +6793,15 @@ window.__kfl={gm:function(){return gunModels},au:function(){return {keys:Object.
   var s=source(kind);if(!s)return null;
   var scn=new THREE.Scene();scn.add(new THREE.HemisphereLight(0xeaf8ff,0x1f4a68,1.15));var d=new THREE.DirectionalLight(0xffffff,1.25);d.position.set(2.5,3.5,4);scn.add(d);var d2=new THREE.DirectionalLight(0x9fe8ff,.5);d2.position.set(-3,1,-2);scn.add(d2);
   if(ENV)scn.environment=ENV;
-  s.o.traverse(function(m){if(m.isMesh){m.frustumCulled=false;m.layers.enableAll();if((kind==='gold'&&ENVW)||kind==='teach'){m.material=(Array.isArray(m.material)?m.material.map(function(x){return x.clone()}):m.material.clone());(Array.isArray(m.material)?m.material:[m.material]).forEach(function(x){if(kind==='gold'){x.envMap=ENVW;x.envMapIntensity=1.6;x.metalness=1;if(x.roughness!==undefined)x.roughness=Math.min(x.roughness,.2)}else{if(x.roughness!==undefined)x.roughness=Math.min(x.roughness,.3);x.envMapIntensity=1.3}x.needsUpdate=true})}}});
+  s.o.traverse(function(m){if(m.isMesh){m.frustumCulled=false;m.layers.enableAll();if((kind==='gold'&&ENVW)||kind==='teach'){m.material=(Array.isArray(m.material)?m.material.map(function(x){return x.clone()}):m.material.clone());(Array.isArray(m.material)?m.material:[m.material]).forEach(function(x){if(kind==='gold'){var gsk=window.__skinOf?window.__skinOf('gold'):'base';if(gsk==='base'){x.envMap=ENVW;x.envMapIntensity=1.6;x.metalness=1;if(x.roughness!==undefined)x.roughness=Math.min(x.roughness,.2)}else{x.envMap=ENV;x.envMapIntensity=gsk==='dia'?3:2}}else{if(x.roughness!==undefined)x.roughness=Math.min(x.roughness,.3);x.envMapIntensity=1.3}x.needsUpdate=true})}}});
   var piv=new THREE.Group(),inner=new THREE.Group();inner.add(s.o);piv.add(inner);scn.add(piv);
   var mx=null;if(s.anim){mx=new THREE.AnimationMixer(s.o);var a=mx.clipAction(s.anim);a.play();a.timeScale=1.4;mx.update(.01)}
   var F=null;if(s.follow){try{inner.updateMatrixWorld(true);F={f:s.follow,o:s.o,inner:inner,q0:s.o.quaternion.clone(),off0:new THREE.Vector3()};F.rel0=s.o.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(s.follow.getWorldQuaternion(new THREE.Quaternion()));folApply(F);F.ex=sideOn(s.o);folApply(F)}catch(e){F=null}}
   var b=skinBox(s.o),sz=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3()),md=Math.max(sz.x,sz.y,sz.z)||1;
   if(F){F.off0.copy(c);folApply(F)}else s.o.position.sub(c);inner.scale.setScalar(2/md);
-  var yaw0=0;if(s.fish){yaw0=(sz.x>=sz.z?0:Math.PI/2)+Math.PI}else{yaw0=-Math.PI/2}
+  var yaw0=0;if(s.fish){yaw0=(kind==='crab'||kind==='manta')?0:(sz.x>=sz.z?0:Math.PI/2)+Math.PI}else{yaw0=-Math.PI/2}
   var cam=new THREE.PerspectiveCamera(30,1,.05,50);cam.layers.enableAll();cam.position.set(0,.35,s.fish?3.3:3.4);cam.lookAt(0,0,0);
-  var st={tilt:kind==='manta'?.62:0,F:F,kind:kind,scn:scn,cam:cam,piv:piv,inner:inner,mx:mx,fish:!!s.fish,base:yaw0,off:0,vel:0,drag:null,t0:performance.now()/1000};
+  var st={tilt:kind==='manta'?.62:kind==='crab'?.32:0,F:F,kind:kind,scn:scn,cam:cam,piv:piv,inner:inner,mx:mx,fish:!!s.fish,base:yaw0,off:0,vel:0,drag:null,t0:performance.now()/1000};
   /* swipe left/right only: the model turns around its upright axis, up to about 70 degrees each way, and settles back */
   cv.addEventListener('pointerdown',function(e){st.drag={x:e.clientX,off:st.off};try{cv.setPointerCapture(e.pointerId)}catch(_){}e.stopPropagation()});
   cv.addEventListener('pointermove',function(e){var g=st.drag;if(!g)return;var n=Math.max(-1.25,Math.min(1.25,g.off+(e.clientX-g.x)*.011));st.vel=n-st.off;st.off=n});
