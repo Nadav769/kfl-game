@@ -716,7 +716,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
   </div>
   <div class="hint" id="privacy"></div>
   <div dir="ltr" style="font:400 9px Rubik,sans-serif;color:#cfefff;opacity:.55;text-align:center;margin-top:6px">Dolphin model: &quot;Model 61A - Bottlenose Dolphin&quot; by DigitalLife3D, CC BY-NC 4.0 · &quot;School Of Fish&quot; by Titanas YT, CC BY 4.0 · &quot;Fan Coral Med&quot; by Valery.Li, CC BY 4.0 · &quot;Animated Crab rigged FREE&quot; by TwilightFox</div>
-  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 19.12 · 06:55</div>
+  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 19.12 · 07:00</div>
 </div></div>
 
 <!-- REGISTER -->
@@ -749,7 +749,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
 <!-- MENU -->
 <div id="menu" class="screen"><div class="wrap mhome">
   <h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1>
-  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 19.12 · 06:55</div>
+  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 19.12 · 07:00</div>
   <h3 class="sec" id="mGradeH">בחרו כיתה</h3>
   <div class="grades">
     <button class="grade g1" data-g="1" type="button"><i class="gl">א</i><div class="tx"><em>כיתה א'</em><span>כפולות 1, 2, 5, 10</span></div></button>
@@ -5726,7 +5726,8 @@ function placeFG(){var tw0=clamp(PF.spacing*.95,1.9,4.4);fgCorals.forEach(functi
 
 /* ===== אזורי שונית: ככל שמתקדמים, ה-POV נע קדימה בשונית ורואים עוד ויותר מגוון ===== */
 /* v39: the pale grey-white coral (coral_piece) is out; the fan coral cluster in its orange, violet, pink and yellow takes its place from the first level, and comes twice as often */
-var POOL=[['rainbow',0],['aurora',0],['pocillopora',0],['pavona',0],['fan',0],['fan',1],['red',2]];
+/* v41: the 'red' coral (a scan with vertex colours only) showed as a white speckled cone; removed at the user's request */
+var POOL=[['rainbow',0],['aurora',0],['pocillopora',0],['pavona',0],['fan',0],['fan',1]];
 var SZ={rainbow:[2.4,5.6],aurora:[2.4,5.6],pocillopora:[2.6,5.2],pavona:[2.4,4.8],coral_piece:[2.2,4],fan:[1.8,3.6],red:[2,4],curacao:[3.5,8]};
 var SINK={rainbow:.22,aurora:.22,pocillopora:.18,pavona:.22,coral_piece:.08,fan:.1,red:.2,curacao:.15};
 var stageG={},curStage=-1,wantStage=0,travel=null,assetsReady=false,farHidden=false,fishRoot=new THREE.Group(),seaTpl=null,kelpTpl=null,rockTpls=[],variantCache={},seaMats={};
@@ -5809,8 +5810,8 @@ function loadAssets(){
       var mx=new THREE.AnimationMixer(ob);if(g.animations[0]){var act=mx.clipAction(g.animations[0]);act.play();act.time=(i*.37)%g.animations[0].duration;act.timeScale=o.ts*(.94+i*.05)}mixers.push(mx);
       var of=o.form[i]||[0,0,0];P.m.push({g:grp,ox:of[0],oy:of[1],oz:of[2],ph:i*1.9+.7,wf:.23+i*.07,bp:i*.9})}
     P.mg=o.len*.65+Math.max.apply(null,o.form.map(function(f){return Math.abs(f[0])}))+.6;pods.push(P)}
-  go('whale',function(g){addPod(g,1,{k:(mobile?10:12)/.051,z:[-42,-36],y:[2.6,4.6],sp:1.15,ts:.55,len:12,w0:7,w1:16,amp:.55,wl:26,form:[[0,0,0]]})});
-  go('dolphin',function(g){addPod(g,3,{k:1.05,sc:[1.08,.96,1],z:[-34,-26],y:[1.4,3.8],sp:3.3,ts:1.15,len:2.8,w0:4,w1:10,amp:.45,wl:9,form:[[0,0,0],[-3.2,.55,1.7],[-2.6,-.6,-1.9]]})});
+  go('whale',function(g){addPod(g,1,{k:(mobile?10:12)/.051,z:[-42,-36],y:[8.5,11],sp:1.15,ts:.55,len:12,w0:7,w1:16,amp:.55,wl:26,form:[[0,0,0]]})});
+  go('dolphin',function(g){addPod(g,3,{k:1.05,sc:[1.08,.96,1],z:[-34,-26],y:[4.6,7.6],sp:3.3,ts:1.15,len:2.8,w0:4,w1:10,amp:.45,wl:9,form:[[0,0,0],[-3.2,.55,1.7],[-2.6,-.6,-1.9]]})});
   /* v39: herring. Each copy of the model is six herring circling tightly; three copies stacked at different heights and speeds
      make one bait ball of eighteen small fast fish in mid-water, which drifts slowly from side to side */
   go('herring',function(g){for(var i=0;i<3;i++){var o=THREE.SkeletonUtils.clone(g.scene);o.traverse(function(m){if(m.isMesh){m.frustumCulled=false;var mats=Array.isArray(m.material)?m.material:[m.material];mats.forEach(function(mt){mt.envMapIntensity=.9;if(mt.roughness!=null)mt.roughness=.35;if(mt.metalness!=null)mt.metalness=.25;mt.needsUpdate=true})}});
