@@ -716,7 +716,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
   </div>
   <div class="hint" id="privacy"></div>
   <div dir="ltr" style="font:400 9px Rubik,sans-serif;color:#cfefff;opacity:.55;text-align:center;margin-top:6px">Dolphin model: &quot;Model 61A - Bottlenose Dolphin&quot; by DigitalLife3D, CC BY-NC 4.0 · &quot;School Of Fish&quot; by Titanas YT, CC BY 4.0 · &quot;Fan Coral Med&quot; by Valery.Li, CC BY 4.0 · &quot;Animated Crab rigged FREE&quot; by TwilightFox</div>
-  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 19.12 · 06:40</div>
+  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 19.12 · 06:55</div>
 </div></div>
 
 <!-- REGISTER -->
@@ -749,7 +749,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
 <!-- MENU -->
 <div id="menu" class="screen"><div class="wrap mhome">
   <h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1>
-  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 19.12 · 06:40</div>
+  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 19.12 · 06:55</div>
   <h3 class="sec" id="mGradeH">בחרו כיתה</h3>
   <div class="grades">
     <button class="grade g1" data-g="1" type="button"><i class="gl">א</i><div class="tx"><em>כיתה א'</em><span>כפולות 1, 2, 5, 10</span></div></button>
@@ -5809,8 +5809,8 @@ function loadAssets(){
       var mx=new THREE.AnimationMixer(ob);if(g.animations[0]){var act=mx.clipAction(g.animations[0]);act.play();act.time=(i*.37)%g.animations[0].duration;act.timeScale=o.ts*(.94+i*.05)}mixers.push(mx);
       var of=o.form[i]||[0,0,0];P.m.push({g:grp,ox:of[0],oy:of[1],oz:of[2],ph:i*1.9+.7,wf:.23+i*.07,bp:i*.9})}
     P.mg=o.len*.65+Math.max.apply(null,o.form.map(function(f){return Math.abs(f[0])}))+.6;pods.push(P)}
-  go('whale',function(g){addPod(g,1,{k:(mobile?10:12)/.051,z:[-42,-36],y:[8.5,11],sp:1.15,ts:.55,len:12,w0:7,w1:16,amp:.55,wl:26,form:[[0,0,0]]})});
-  go('dolphin',function(g){addPod(g,3,{k:1.05,sc:[1.08,.96,1],z:[-34,-26],y:[4.6,7.6],sp:3.3,ts:1.15,len:2.8,w0:4,w1:10,amp:.45,wl:9,form:[[0,0,0],[-3.2,.55,1.7],[-2.6,-.6,-1.9]]})});
+  go('whale',function(g){addPod(g,1,{k:(mobile?10:12)/.051,z:[-42,-36],y:[2.6,4.6],sp:1.15,ts:.55,len:12,w0:7,w1:16,amp:.55,wl:26,form:[[0,0,0]]})});
+  go('dolphin',function(g){addPod(g,3,{k:1.05,sc:[1.08,.96,1],z:[-34,-26],y:[1.4,3.8],sp:3.3,ts:1.15,len:2.8,w0:4,w1:10,amp:.45,wl:9,form:[[0,0,0],[-3.2,.55,1.7],[-2.6,-.6,-1.9]]})});
   /* v39: herring. Each copy of the model is six herring circling tightly; three copies stacked at different heights and speeds
      make one bait ball of eighteen small fast fish in mid-water, which drifts slowly from side to side */
   go('herring',function(g){for(var i=0;i<3;i++){var o=THREE.SkeletonUtils.clone(g.scene);o.traverse(function(m){if(m.isMesh){m.frustumCulled=false;var mats=Array.isArray(m.material)?m.material:[m.material];mats.forEach(function(mt){mt.envMapIntensity=.9;if(mt.roughness!=null)mt.roughness=.35;if(mt.metalness!=null)mt.metalness=.25;mt.needsUpdate=true})}});
@@ -5819,14 +5819,14 @@ function loadAssets(){
       herrings.push({g:grp,i:i})}});
   /* v39: three small crabs on the sand near the front. Each walks sideways for a moment, stops, and walks on; they roam wider than the view, so they come and go */
   go('crab',function(g){for(var i=0;i<3;i++){var o=THREE.SkeletonUtils.clone(g.scene);o.traverse(function(m){if(m.isMesh){m.frustumCulled=false;var mats=Array.isArray(m.material)?m.material:[m.material];mats.forEach(function(mt){mt.envMapIntensity=.5;mt.needsUpdate=true})}});
-      var grp=new THREE.Group();grp.add(o);grp.scale.setScalar(1.05+i*.12);world.add(grp);
+      var grp=new THREE.Group();grp.add(o);grp.scale.setScalar(1.45+i*.15);world.add(grp);
       var mx=new THREE.AnimationMixer(o),act=null;if(g.animations[0]){act=mx.clipAction(g.animations[0]);act.play();act.time=i*.13;mx.update(0)}
       crabs.push({g:grp,mx:mx,act:act,st:0,tm:i*2.5,x:0,zl:0,ry:0,dir:1,sp:.3,placed:false,sh:addShadow(world,0,0,.32)})}});
-  go('fish_demasoni',function(g){addFish(g,mobile?8:12,{seed:77,k:mobile?2.4:1.9,sc:[1.0,1.8],cy:[1.4,8.2],cz:[-3,-20],rx:[3,10],rz:[2,6],sp:[.1,.2],cxr:30,t0:mobile?5:7,gap:.7});fishMeshes.forEach(function(F){F.im.visible=false})});
-  go('clown',function(g){addFish(g,mobile?5:8,{seed:313,k:(mobile?1.7:1.3)/43,sc:[.8,1.3],cy:[1.8,9],cz:[-4,-24],rx:[2.5,9],rz:[2,6],sp:[.09,.17],cxr:30,t0:mobile?3:4,gap:.8,off:.4,ts:1});clownTpl=g;window.__clownTpl=g});
+  go('fish_demasoni',function(g){addFish(g,mobile?5:10,{seed:77,k:mobile?2.4:1.9,sc:[1.0,1.8],cy:[.6,6],cz:[-5,-30],rx:[3,10],rz:[2,6],sp:[.1,.2],cxr:30,t0:mobile?5:7,gap:.7});fishMeshes.forEach(function(F){F.im.visible=false})});
+  go('clown',function(g){addFish(g,mobile?3:6,{seed:313,k:(mobile?1.7:1.3)/43,sc:[.8,1.3],cy:[.8,6],cz:[-6,-28],rx:[2.5,9],rz:[2,6],sp:[.09,.17],cxr:30,t0:mobile?3:4,gap:.8,off:.4,ts:1});clownTpl=g;window.__clownTpl=g});
   /* v39: the mixed school (orange, blue, olive and yellow fish) now also swims on phones, and the first one is there from the start */
-  go('school',function(g){for(var i=0;i<(mobile?2:3);i++){var o=THREE.SkeletonUtils.clone(g.scene);var sc=new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3()).x||1;
-      o.traverse(function(m){if(m.isMesh)m.frustumCulled=false});var grp=new THREE.Group();grp.add(o);grp.scale.setScalar((3.2+i*.5)/sc);grp.position.set(-14+i*13,4.2+i*1.6,-17-i*4);grp.rotation.y=i*1.3;fishRoot.add(grp);
+  go('school',function(g){for(var i=0;i<(mobile?1:2);i++){var o=THREE.SkeletonUtils.clone(g.scene);var sc=new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3()).x||1;
+      o.traverse(function(m){if(m.isMesh)m.frustumCulled=false});var grp=new THREE.Group();grp.add(o);grp.scale.setScalar((5.2+i*.6)/sc);grp.position.set(-9+i*16,2.4+i*1.2,-24-i*5);grp.rotation.y=i*1.3;fishRoot.add(grp);
       var mx=new THREE.AnimationMixer(o);var act=mx.clipAction(g.animations[0]);act.play();act.time=i*9;mixers.push(mx);gFish.push({g:grp,school:true,x0:grp.position.x,y0:grp.position.y,z0:grp.position.z,ph:i*2,minStage:i})}});
   go('kelp',function(g){var b=new THREE.Box3().setFromObject(g.scene);g.scene.traverse(function(m){if(m.isMesh){m.frustumCulled=true;var mats=Array.isArray(m.material)?m.material:[m.material];mats.forEach(function(mt){mt.side=THREE.DoubleSide;mt.envMapIntensity=.35;if(mt.roughness!=null)mt.roughness=.6})}});kelpTpl={scene:g.scene,H:Math.max(.1,b.getSize(new THREE.Vector3()).y),minY:b.min.y}},true);
   go('pearl',function(g){pearlTpl=g.scene;pearlTpl.traverse(function(m){if(m.isMesh){var mats=Array.isArray(m.material)?m.material:[m.material];mats.forEach(function(mt){mt.envMapIntensity=1.6;if(mt.roughness!=null)mt.roughness=.25;mt.needsUpdate=true})}})});
@@ -5841,10 +5841,10 @@ function oceanEnv(dt,pf){var tg=G.on?sstep(1.55,2,pf):0;oceanK+=(tg-oceanK)*Math
   fogS.copy(LG_S).lerp(OC_S,oceanK);fogMats.forEach(function(mt){mt.uniforms.uFog.value.set(fogS.r,fogS.g,fogS.b);if(mt.uniforms.uFogD)mt.uniforms.uFogD.value=scene.fog.density})}
 var herrings=[],crabs=[];
 function updateHerring(t){var fxs=clamp(camera.aspect/1.78,.32,1);herrings.forEach(function(h){var cx=Math.sin(t*.045)*9*fxs-1.5,cz=-15+Math.sin(t*.031)*2;
-  h.g.position.set(cx+Math.sin(t*.4+h.i)*.15,5.2+h.i*.55+Math.sin(t*.27+h.i*1.7)*.25,cz)})}
+  h.g.position.set(cx+Math.sin(t*.4+h.i)*.15,1.5+h.i*.5+Math.sin(t*.27+h.i*1.7)*.25,cz)})}
 function updateCrabs(dt){var wz=world.position.z,ta=Math.tan(camera.fov*Math.PI/360)*camera.aspect;
   crabs.forEach(function(c,i){var zs=c.zl+wz;
-    if(!c.placed||zs>10||zs<-8){var z0=-1.5+Math.random()*6.5,hw=ta*(15-z0);c.zl=z0-wz;c.x=(Math.random()<.5?-1:1)*(hw*.2+Math.random()*hw*2.6);c.ry=(Math.random()-.5)*1.1;c.dir=c.x>0?-1:1;c.st=0;c.tm=.5+Math.random()*3;c.placed=true;zs=c.zl+wz}
+    if(!c.placed||zs>4||zs<-14){var z0=-9+Math.random()*6.5,hw=ta*(15-z0);c.zl=z0-wz;c.x=(Math.random()<.5?-1:1)*(hw*.2+Math.random()*hw*2.6);c.ry=(Math.random()-.5)*1.1;c.dir=c.x>0?-1:1;c.st=0;c.tm=.5+Math.random()*3;c.placed=true;zs=c.zl+wz}
     var hw2=ta*(15-zs);c.tm-=dt;
     if(c.st===1){var sx=Math.cos(c.ry),sz=-Math.sin(c.ry);c.x+=c.dir*c.sp*dt*sx;c.zl+=c.dir*c.sp*dt*sz;c.mx.update(dt*c.sp/.3);
       if(Math.abs(c.x)>hw2*3.2){c.dir=c.x>0?-1:1}
@@ -5866,7 +5866,7 @@ function updatePods(dt){var show=!G.on||oceanK>.5,ta=Math.tan(camera.fov*Math.PI
       M.g.rotation.y=Math.atan2(P.dir*P.sp,P.dz+Math.cos(tt*M.wf*.8+M.ph)*.1);M.g.rotation.x=-Math.atan2(dyb,P.sp)*.8;M.g.rotation.z=0})})}
 var swQ=new THREE.Quaternion(),swE=new THREE.Euler();
 function updateGlbFish(t,dt){mixers.forEach(function(m){m.update(dt)});Object.keys(stageG).forEach(function(k){var S=stageG[k];S.mixers.forEach(function(m){m.update(dt)});S.sway.forEach(function(w){var n=w.b.length;for(var i=0;i<n;i++){var f=i/n,a=.055*w.am*(.35+f)*Math.sin(t*w.sp*1.5+w.ph-f*3);swE.set(a*.6,0,a);swQ.setFromEuler(swE);w.b[i].quaternion.multiply(swQ)}})});
-  var pf=world.position.z/STAGE_D,fxs=clamp(camera.aspect/1.78,.32,1);
+  var pf=world.position.z/STAGE_D,fxs=clamp(camera.aspect/1.78,.55,1);
   oceanEnv(dt,pf);updatePods(dt);updateHerring(t);updateCrabs(dt);
   gFish.forEach(function(f){var d=Math.max(0,(f.minStage||0)-pf)*STAGE_D*.9;if(d>105){f.g.visible=false;return}f.g.visible=true;
     if(f.school){f.g.position.set((f.x0+Math.sin(t*.07+f.ph)*5)*fxs,f.y0+Math.sin(t*.2+f.ph)*.4,f.z0-d);return}
