@@ -809,7 +809,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
  background:linear-gradient(165deg,rgba(255,255,255,.24) 0%,rgba(50,135,195,.34) 34%,rgba(8,50,98,.62) 100%)!important;backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);
  border:1.5px solid rgba(255,255,255,.6)!important;box-shadow:0 18px 44px rgba(0,20,50,.5),inset 0 1px 0 rgba(255,255,255,.7),inset 0 -16px 30px rgba(0,40,90,.25)!important}
 .bkview{height:min(24vh,180px)!important;height:min(24dvh,180px)!important;border-radius:18px!important;background:#0b5c92 url(assets/ui/sea_bg.jpg) center 42%/cover!important;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5),0 4px 12px rgba(0,30,60,.35)}
-.bkview.sand{background-position:center 96%!important}
+.bkview.hab-reef{background-image:url(assets/ui/bg_reef.jpg)!important;background-position:center!important}.bkview.hab-lake{background-image:url(assets/ui/bg_lake.jpg)!important;background-position:center!important}.bkview.hab-open{background-image:url(assets/ui/bg_open.jpg)!important;background-position:center!important}.bkview.hab-sand{background-image:url(assets/ui/bg_sand.jpg)!important;background-position:center bottom!important}
 @media (min-width:900px){.bkc{width:min(380px,36vw)!important}.bkview{height:min(28dvh,210px)!important}}
 .bkc h3{color:#fff!important;font-size:20px!important;text-shadow:0 2px 6px rgba(0,40,80,.6)}
 .bkc .bksci{color:#cdeeff!important;opacity:1}
@@ -817,7 +817,11 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
 .bkc li::marker{color:#ffd76a}
 .bkc .bksrc{color:rgba(225,245,255,.75)!important}
 @keyframes czm{from{background-position:0 0,0 0,0 0}to{background-position:0 0,180px 90px,0 0}}
-.bkc .btn,#bookUI .bkbar .btn{background-image:linear-gradient(180deg,rgba(42,143,198,0) 30%,rgba(42,143,198,.92) 82%),url(assets/fx/caustics.png),linear-gradient(180deg,#8fe0ff 0%,#3fa9dd 55%,#2a8fc6 100%)!important;background-size:100% 100%,150px 150px,100% 100%!important;animation:czm 9s linear infinite}
+#bookUI .btn,.bkc,.achb{isolation:isolate;position:relative}#bookUI .bkx{isolation:isolate;overflow:hidden}
+#bookUI .btn{overflow:hidden}
+.bkc>canvas.caus{--co:.22}.achb>canvas.caus{--co:.38}#bookUI .btn>canvas.caus,#bookUI .bkx>canvas.caus{--co:.55}
+#bookUI .btn:not(:disabled):after{content:"";display:block;position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;background:linear-gradient(110deg,transparent 38%,rgba(255,255,255,.08) 44%,rgba(255,255,255,.42) 50%,rgba(255,255,255,.08) 56%,transparent 62%) no-repeat;background-size:300% 100%;background-position:120% 0;animation:shine 7s cubic-bezier(.45,0,.25,1) infinite}
+#bkNext:after{animation-delay:1.2s!important}.bkc .btn:after{animation-delay:.6s!important}
 .bkc .btn{padding-top:10px;padding-bottom:10px;font-size:17px}
 </style>
 </head>
@@ -849,7 +853,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
   </div>
   <div class="hint" id="privacy"></div>
   <div dir="ltr" style="font:400 9px Rubik,sans-serif;color:#cfefff;opacity:.55;text-align:center;margin-top:6px">Dolphin model: &quot;Model 61A - Bottlenose Dolphin&quot; by DigitalLife3D, CC BY-NC 4.0 · &quot;School Of Fish&quot; by Titanas YT, CC BY 4.0 · &quot;Fan Coral Med&quot; by Valery.Li, CC BY 4.0 · &quot;Animated Crab rigged FREE&quot; by TwilightFox · &quot;Ice Gun&quot; by Andrey Gulev, CC BY 4.0 · &quot;Note book&quot; by Skreater, CC BY 4.0</div>
-  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 19.12 · 14:50</div>
+  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 19.12 · 15:20</div>
 </div></div>
 
 <!-- REGISTER -->
@@ -882,7 +886,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
 <!-- MENU -->
 <div id="menu" class="screen"><div class="wrap mhome">
   <h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1>
-  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 19.12 · 14:50</div>
+  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 19.12 · 15:20</div>
   <h3 class="sec" id="mGradeH">בחרו כיתה</h3>
   <div class="grades">
     <button class="grade g1" data-g="1" type="button"><i class="gl">א</i><div class="tx"><em>כיתה א'</em><span>כפולות 1, 2, 5, 10</span></div></button>
@@ -6586,7 +6590,8 @@ function openBook(){if(!bookTpl){toast('הספר עוד נטען, נסו שוב 
     [left,right].forEach(function(sh){sh.userData.tiles.forEach(function(T){T.m.material.opacity=sh.material.opacity})});
     R.render(sc,cam)}
   BK.raf=requestAnimationFrame(loop);
-  cv.addEventListener('pointerup',function(e){if(!BK)return;if(BK.state==='closed'){BK.state='opening';$('bkHint').style.opacity=0;tone(330,'triangle',.2,.05);setTimeout(function(){tone(440,'triangle',.25,.04)},120);return}
+  var tapD=null;cv.addEventListener('pointerdown',function(e){tapD={x:e.clientX,y:e.clientY,t:performance.now(),id:e.pointerId}});cv.addEventListener('pointercancel',function(){tapD=null});
+  cv.addEventListener('pointerup',function(e){if(!BK)return;var td=tapD;tapD=null;if(!td||td.id!==e.pointerId||Math.hypot(e.clientX-td.x,e.clientY-td.y)>12||performance.now()-td.t>600)return;if(BK.state==='closed'){BK.state='opening';$('bkHint').style.opacity=0;tone(330,'triangle',.2,.05);setTimeout(function(){tone(440,'triangle',.25,.04)},120);return}
     if(BK.state!=='open'||BK.flip)return;var r=cv.getBoundingClientRect(),nd=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),rc=new THREE.Raycaster();rc.setFromCamera(nd,cam);var hit=rc.intersectObjects([right,left])[0];if(!hit)return;
     var list=hit.object===right?pages[pg]:pages[pg+1],vv=1-hit.uv.y,top=82/780,th=(1-top-60/780)/PER_PAGE,i=Math.floor((vv-top)/th);if(i<0||i>=PER_PAGE||!list||!list[i])return;var c=list[i];
     if(!knows(c.id)){toast('עוד לא גילית את החיה הזאת. 4 שלבים ברצף בלי טעות מגלים חיה חדשה',false);return}showCard(c)});
@@ -6594,7 +6599,7 @@ function openBook(){if(!bookTpl){toast('הספר עוד נטען, נסו שוב 
   $('bkClose').onclick=function(){if(!BK)return;if($('bkCard').classList.contains('on')){$('bkCard').classList.remove('on');$('bkCard').innerHTML='';return}if(BK.state==='open'){BK.state='closing';tone(300,'triangle',.18,.04)}else closeBook(true)};
   $('bkNum').textContent='';$('bkPrev').disabled=true;$('bkNext').disabled=true}
 function pageSnd(){tone(2400,'triangle',.05,.02);setTimeout(function(){tone(1800,'triangle',.06,.02)},60)}
-function showCard(c){var e=$('bkCard');e.innerHTML='<div class="bkc"><div class="bkview'+(c.k==='crab'?' sand':'')+'"><span class="m3dw"><canvas class="m3d" data-m3d="'+c.k+'"></canvas></span></div><h3>'+c.n+'</h3><div class="bksci" dir="ltr">'+c.sci+'</div><ul>'+c.f.map(function(t){return '<li>'+t+'</li>'}).join('')+'</ul><div class="bksrc">מקור המידע: ויקיפדיה</div><button class="btn alt" id="bkCardX" type="button">חזרה לספר</button></div>';e.classList.add('on');chime();
+function showCard(c){var e=$('bkCard');var hab={clown:'reef',tang:'reef',ytang:'reef',demasoni:'lake',crab:'sand'}[c.k]||'open';e.innerHTML='<div class="bkc"><div class="bkview hab-'+hab+(c.k==='crab'?' sand':'')+'"><span class="m3dw"><canvas class="m3d" data-m3d="'+c.k+'"></canvas></span></div><h3>'+c.n+'</h3><div class="bksci" dir="ltr">'+c.sci+'</div><ul>'+c.f.map(function(t){return '<li>'+t+'</li>'}).join('')+'</ul><div class="bksrc">מקור המידע: ויקיפדיה</div><button class="btn alt" id="bkCardX" type="button">חזרה לספר</button></div>';e.classList.add('on');chime();
   $('bkCardX').onclick=function(){e.classList.remove('on');e.innerHTML=''}}
 function closeBook(){if(!BK)return;cancelAnimationFrame(BK.raf);removeEventListener('resize',BK.fit);try{BK.R.dispose();BK.R.forceContextLoss()}catch(e){}BK.ui.remove();BK=null;openAch()}
 
@@ -6689,7 +6694,7 @@ window.__kfl={gm:function(){return gunModels},au:function(){return {keys:Object.
 
 <script>/* v11 ocean caustics: one low-res WebGL field for the whole screen; each glass widget draws its own part of it */
 (function(){
- var SEL='.grade,.dock,.btn:not(.alt),.hero .hbox,.minis span,#hud,#pause .card,#end .card,#gm .card,#gm .wrap',DS=3,CELL=260;
+ var SEL='.grade,.dock,.btn:not(.alt),.hero .hbox,.minis span,#hud,#pause .card,#end .card,#gm .card,#gm .wrap,#bookUI .btn,#bookUI .bkx,.bkc,.achb',DS=3,CELL=260;
  var gc=document.createElement('canvas'),gl=gc.getContext('webgl',{premultipliedAlpha:true,alpha:true,antialias:false});
  if(!gl)return;
  var vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
