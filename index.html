@@ -854,7 +854,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
   </div>
   <div class="hint" id="privacy"></div>
   <div dir="ltr" style="font:400 9px Rubik,sans-serif;color:#cfefff;opacity:.55;text-align:center;margin-top:6px">Dolphin model: &quot;Model 61A - Bottlenose Dolphin&quot; by DigitalLife3D, CC BY-NC 4.0 · &quot;School Of Fish&quot; by Titanas YT, CC BY 4.0 · &quot;Fan Coral Med&quot; by Valery.Li, CC BY 4.0 · &quot;Animated Crab rigged FREE&quot; by TwilightFox · &quot;Ice Gun&quot; by Andrey Gulev, CC BY 4.0 · &quot;Note book&quot; by Skreater, CC BY 4.0</div>
-  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 20.12 · 18:10</div>
+  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 20.12 · 18:30</div>
 </div></div>
 
 <!-- REGISTER -->
@@ -887,7 +887,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
 <!-- MENU -->
 <div id="menu" class="screen"><div class="wrap mhome">
   <h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1>
-  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 20.12 · 18:10</div>
+  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 20.12 · 18:30</div>
   <h3 class="sec" id="mGradeH">בחרו כיתה</h3>
   <div class="grades">
     <button class="grade g1" data-g="1" type="button"><i class="gl">א</i><div class="tx"><em>כיתה א'</em><span>כפולות 1, 2, 5, 10</span></div></button>
@@ -5707,7 +5707,7 @@ var fishMeshes=[];
 })();
 var dum=new THREE.Object3D();
 function updateFish(t){fishMeshes.forEach(function(F){var s=F.s;F.f.forEach(function(f,i){var an=s.a0+(t*s.sp)+f.a*.2,x=s.cx+Math.cos(an)*s.rx+f.o[0],y=s.cy+Math.sin(an*1.7)*s.ry+f.o[1]+Math.sin(t*1.5+i)*.12,z=s.cz+Math.sin(an)*s.rz+f.o[2];
-  var vx=-Math.sin(an)*s.rx,vz=Math.cos(an)*s.rz;dum.position.set(x,y,z);dum.rotation.set(0,Math.atan2(-vz,vx)+Math.sin(t*3+i)*.12,Math.cos(an*1.7)*.15);dum.scale.setScalar(f.s);dum.updateMatrix();F.im.setMatrixAt(i,dum.matrix)});F.im.instanceMatrix.needsUpdate=true})}
+  var vx=-Math.sin(an)*s.rx,vz=Math.cos(an)*s.rz;dum.position.set(x,y,z);if(typeof OBS!=="undefined"&&OBS.length)avoidRocks(dum.position,.35);dum.rotation.set(0,Math.atan2(-vz,vx)+Math.sin(t*3+i)*.12,Math.cos(an*1.7)*.15);dum.scale.setScalar(f.s);dum.updateMatrix();F.im.setMatrixAt(i,dum.matrix)});F.im.instanceMatrix.needsUpdate=true})}
 
 /* ----- שלג ימי ----- */
 var snow=(function(){var N=mobile?220:520,g=new THREE.BufferGeometry(),p=new Float32Array(N*3),s=new Float32Array(N);for(var i=0;i<N;i++){p[i*3]=(R()-.5)*34;p[i*3+1]=R()*16;p[i*3+2]=-14+R()*28;s[i]=.04+R()*.09}
@@ -5924,8 +5924,19 @@ function variantOf(name,s){var key=name+'|'+s;if(variantCache[key])return varian
   return(variantCache[key]={scene:sc,box:a.box,w:a.w,h:a.h,minY:a.minY,cx:a.cx,cz:a.cz})}
 function seaMatFor(s){if(seaMats[s])return seaMats[s];var c=new THREE.Color().setHSL(.36+Math.sin(s*1.7)*.06,.55,.4);var m=new THREE.MeshStandardMaterial({color:c.convertSRGBToLinear(),roughness:.75,metalness:0,side:THREE.DoubleSide,envMapIntensity:.25,emissive:C(0x0b3a1a),emissiveIntensity:.5,skinning:true});return(seaMats[s]=m)}
 var rockMat2=new THREE.MeshStandardMaterial({color:C(0x56718a),roughness:.95,metalness:0,flatShading:true,envMapIntensity:.15}),rockGeo=(function(){var g=new THREE.IcosahedronGeometry(1,1),p=g.attributes.position;for(var i=0;i<p.count;i++){var x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+.22*Math.sin(x*3.1+y*2.3)*Math.cos(z*2.7);p.setXYZ(i,x*k,y*k,z*k)}g.computeVertexNormals();return g})();
+/* v58: fish never swim into rocks. Every rock, arch and big rock of a stage is kept as a simple shape (a circle or a box on the sand, up to its height); a fish that would enter one is moved to its edge, so it slides around the rock, and turns to face the way it actually moves */
+function obsBox(S,m){m.updateMatrix();var b=new THREE.Box3().setFromBufferAttribute(m.geometry.attributes.position).applyMatrix4(m.matrix);S.obs.push({box:true,x:(b.min.x+b.max.x)/2,z:(b.min.z+b.max.z)/2,hx:(b.max.x-b.min.x)/2,hz:(b.max.z-b.min.z)/2,top:b.max.y})}
+var OBS=[],obsKey='';
+function obsList(){var k=Object.keys(stageG).join(',');if(k!==obsKey){obsKey=k;OBS=[];Object.keys(stageG).forEach(function(q){(stageG[q].obs||[]).forEach(function(o){OBS.push(o)})})}return OBS}
+function avoidRocks(p,m,q){var hit=false,L=obsList();for(var i=0;i<L.length;i++){var o=L[i];if(p.y>o.top+m*.5)continue;var dx=p.x-o.x,dz=p.z-o.z;
+  if(o.box){var hx=o.hx+m,hz=o.hz+m,ax=Math.abs(dx),az=Math.abs(dz);if(ax<hx&&az<hz){
+      /* push out on the side the fish came from, so it slides along the rock instead of jumping across it */
+      var useX=hx-ax<hz-az,sx=dx<0?-1:1,sz=dz<0?-1:1;if(q){var qx=q.x-o.x,qz=q.z-o.z;if(Math.abs(qx)>=hx-1e-3){useX=true;sx=qx<0?-1:1}else if(Math.abs(qz)>=hz-1e-3){useX=false;sz=qz<0?-1:1}}
+      if(useX)p.x=o.x+sx*hx;else p.z=o.z+sz*hz;hit=true}}
+  else{var R=o.r+m;if(Math.abs(dx)<R&&Math.abs(dz)<R){var d=Math.sqrt(dx*dx+dz*dz);if(d<R){if(q){var ex=q.x-o.x,ez=q.z-o.z,e=Math.sqrt(ex*ex+ez*ez);if(e>1e-4&&d<R*.5){dx=ex;dz=ez;d=e}}if(d<1e-4){dx=1;dz=0;d=1}p.x=o.x+dx/d*R;p.z=o.z+dz/d*R;hit=true}}}}return hit}
+var avP=new THREE.Vector3();
 function buildStage(s,ahead){if(stageG[s])return stageG[s];ahead=ahead||0;
-  var S={g:new THREE.Group(),far:new THREE.Group(),mixers:[],sway:[],fg:[],stage:s};S.g.add(S.far);S.far.visible=!farHidden;reef.add(S.g);stageG[s]=S;
+  var S={g:new THREE.Group(),far:new THREE.Group(),mixers:[],sway:[],fg:[],stage:s,obs:[]};S.g.add(S.far);S.far.visible=!farHidden;reef.add(S.g);stageG[s]=S;
   var R2=rng(1000+s*97+7),zo=-s*STAGE_D,ah=ahead>=2?.4:ahead===1?.6:1,sc6=Math.min(s,6),lv=perf*(1+.14*sc6)*ah,grow=1+.05*sc6,XS=clamp(innerWidth/innerHeight/1.78,.3,1);
   var pool=POOL.filter(function(p){return p[1]<=s&&assets[p[0]]}).map(function(p){return p[0]});if(!pool.length)return S;
   function pick(){return pool[Math.floor(R2()*pool.length)]}
@@ -5938,10 +5949,10 @@ function buildStage(s,ahead){if(stageG[s])return stageG[s];ahead=ahead||0;
   [[-.9,3,1.05,.5],[.93,2,1.1,2.2],[.62,8.5,.8,3.3],[-.5,9,.85,1.1]].slice(0,oc?2:4).forEach(function(f,j){var name=FGN[(j+s)%4];if(!assets[name])name=pool[0];
     var inst=coralInst(S.g,variantOf(name,s),0,f[1]+zo,2,f[3],.22),rec={g:inst,a:assets[name],ndc:f[0],z:f[1],s:f[2],stage:s};fgCorals.push(rec);S.fg.push(rec)})}
   var rn=Math.round((6+2*sc6)*perf*ah*(oc?1.7:1));for(i=0;i<rn;i++){var rsd=R2()<.5?-1:1,rx0=R2(),rz=-3-R2()*52,r=(.6+R2()*1.6)*(1+.1*sc6)*(oc?1.35:1),rx=rsd*(r*1.3+6.5+rx0*26*XS),m=new THREE.Mesh(rockGeo,rockMat2),lz=rz+zo;
-    m.scale.set(r,r*.65,r*.9);m.rotation.y=R2()*6.28;m.position.set(rx,dune(rx,lz)-.35*r*.65,lz);S.g.add(m)}
-  if(s>=1){var na=sc6>=4?2:1;for(i=0;i<na;i++){var ax=(i?1:-1)*(15+R2()*8),az=-40-R2()*14+zo,arch=new THREE.Mesh(rockArch(),rockMat);arch.position.set(ax,dune(ax,az)-1.2,az);arch.scale.setScalar(2+R2()*.6);S.g.add(arch)}}
+    m.scale.set(r,r*.65,r*.9);m.rotation.y=R2()*6.28;m.position.set(rx,dune(rx,lz)-.35*r*.65,lz);S.g.add(m);S.obs.push({x:rx,z:lz,r:r*1.25,top:m.position.y+r*.65*1.3})}
+  if(s>=1){var na=sc6>=4?2:1;for(i=0;i<na;i++){var ax=(i?1:-1)*(15+R2()*8),az=-40-R2()*14+zo,arch=new THREE.Mesh(rockArch(),rockMat);arch.position.set(ax,dune(ax,az)-1.2,az);arch.scale.setScalar(2+R2()*.6);S.g.add(arch);obsBox(S,arch)}}
   var rt=rockTpls.filter(Boolean);if(rt.length){var nl=2+(s%2)+(oc?2:0);for(i=0;i<nl;i++){var T0=rt[(s*2+i+Math.floor(R2()*3))%rt.length],D=(6+R2()*6+(i===0?2:0))*(oc?1.5:1),k=D/T0.md,hw=Math.max(T0.sx,T0.sz)*k*.5,lzr=-(25+hw+R2()*16),side=((s+i)%2?1:-1)*(R2()<.25?-1:1),lx=side*(hw+13+R2()*14),lz2=lzr+zo;
-    var lw=T0.g.clone(true);lw.scale.setScalar(k);lw.rotation.y=R2()*6.28;lw.position.set(lx,dune(lx,lz2)-.04*T0.sy*k,lz2);S.far.add(lw)}}
+    var lw=T0.g.clone(true);lw.scale.setScalar(k);lw.rotation.y=R2()*6.28;lw.position.set(lx,dune(lx,lz2)-.04*T0.sy*k,lz2);S.far.add(lw);S.obs.push({x:lx,z:lz2,r:Math.hypot(T0.sx,T0.sz)*k*.5,top:lw.position.y+T0.sy*k})}}
   if(seaTpl){var n=Math.min(mobile?18:40,Math.round(22*lv*(oc?.45:1)));for(i=0;i<n;i++){var o=THREE.SkeletonUtils.clone(seaTpl.scene);o.traverse(function(m){if(m.isMesh){m.frustumCulled=false;m.material=seaMatFor(s)}});
     var x,z;if(R2()<.55){x=(R2()-.5)*60*XS;z=-5-R2()*40}else{x=(R2()<.5?-1:1)*(5+R2()*20)*XS;z=-2-R2()*14}if(Math.abs(x)<4*XS&&z>-12)x+=(x<0?-1:1)*5*XS;z+=zo;
     var h=(1.5+R2()*2.2)*(1+.06*sc6),k=h/seaTpl.H,grp=new THREE.Group();o.position.y=-seaTpl.minY-.04*seaTpl.H;grp.add(o);grp.scale.setScalar(k);grp.rotation.y=R2()*6.28;grp.position.set(x,dune(x,z),z);(z-zo<-26?S.far:S.g).add(grp);
@@ -6028,7 +6039,7 @@ function oceanEnv(dt,pf){var tg=G.on?sstep(1.55,2,pf):0;oceanK+=(tg-oceanK)*Math
   fogS.copy(LG_S).lerp(OC_S,oceanK);fogMats.forEach(function(mt){mt.uniforms.uFog.value.set(fogS.r,fogS.g,fogS.b);if(mt.uniforms.uFogD)mt.uniforms.uFogD.value=scene.fog.density})}
 var herrings=[],crabs=[];
 function updateHerring(t){var fxs=clamp(camera.aspect/1.78,.32,1);herrings.forEach(function(h){var cx=Math.sin(t*.045)*9*fxs-1.5,cz=-15+Math.sin(t*.031)*2;
-  h.g.position.set(cx+Math.sin(t*.4+h.i)*.15,1.5+h.i*.5+Math.sin(t*.27+h.i*1.7)*.25,cz)})}
+  h.g.position.set(cx+Math.sin(t*.4+h.i)*.15,1.5+h.i*.5+Math.sin(t*.27+h.i*1.7)*.25,cz);avoidRocks(h.g.position,2.2)})}
 function updateCrabs(dt){var wz=world.position.z,ta=Math.tan(camera.fov*Math.PI/360)*camera.aspect;
   crabs.forEach(function(c,i){var zs=c.zl+wz;
     if(!c.placed||zs>4||zs<-14){var z0=-9+Math.random()*6.5,hw=ta*(15-z0);c.zl=z0-wz;c.x=(Math.random()<.5?-1:1)*(hw*.2+Math.random()*hw*2.6);c.ry=(Math.random()-.5)*1.1;c.dir=c.x>0?-1:1;c.st=0;c.tm=.5+Math.random()*3;c.placed=true;zs=c.zl+wz}
@@ -6058,8 +6069,11 @@ function updateGlbFish(t,dt){mixers.forEach(function(m){m.update(dt)});Object.ke
   gFish.forEach(function(f){var d=Math.max(0,(f.minStage||0)-pf)*STAGE_D*.9;if(d>105){f.g.visible=false;return}f.g.visible=true;
     if(f.school){f.g.position.set((f.x0+Math.sin(t*.07+f.ph)*5)*fxs,f.y0+Math.sin(t*.2+f.ph)*.4,f.z0-d);return}
     var an=f.a0+t*f.sp,x=(f.cx+Math.cos(an)*f.rx)*fxs,z=f.cz+Math.sin(an)*f.rz-d,y=f.cy+Math.sin(an*(f.pitch?f.yf:1.7)+f.ph)*(f.pitch?f.ya:.5);var vx=-Math.sin(an)*f.rx*fxs,vz=Math.cos(an)*f.rz;
-    if(f.pitch){f.g.position.set(x,y,z);f.g.rotation.y=Math.atan2(vx,vz);f.g.rotation.x=-Math.atan2(Math.cos(an*f.yf+f.ph)*f.ya*f.yf,Math.hypot(vx,vz))*.85;return}
-    f.g.position.set(x,y+(f.manta?0:.3*Math.sin(x*.13)),z);f.g.rotation.y=Math.atan2(vx,vz)}) }
+    var yy=f.pitch?y:y+(f.manta?0:.3*Math.sin(x*.13));avP.set(x,yy,z);if(f.lx!=null){var gx=x-f.lx,gz=z-f.lz;if(f.av>0||gx*gx+gz*gz>.25){var kf=Math.min(1,dt*3);avP.x=f.lx+gx*kf;avP.z=f.lz+gz*kf}}var hit=avoidRocks(avP,f.manta?2.5:.7,f.lx!=null?{x:f.lx,z:f.lz}:null),hd=Math.atan2(vx,vz);
+    if(hit||f.av>0){f.av=hit?.6:f.av-dt;if(f.lx!=null){var mdx=avP.x-f.lx,mdz=avP.z-f.lz;if(mdx*mdx+mdz*mdz>1e-7)hd=Math.atan2(mdx,mdz)}}
+    if(f.hd==null)f.hd=hd;var dh=Math.atan2(Math.sin(hd-f.hd),Math.cos(hd-f.hd));f.hd+=dh*Math.min(1,dt*7);f.lx=avP.x;f.lz=avP.z;
+    if(f.pitch){f.g.position.copy(avP);f.g.rotation.y=f.hd;f.g.rotation.x=-Math.atan2(Math.cos(an*f.yf+f.ph)*f.ya*f.yf,Math.hypot(vx,vz))*.85;return}
+    f.g.position.copy(avP);f.g.rotation.y=f.hd}) }
 
 /* ====== משחק ====== */
 var bubbles=[],dying=[],shots=[];
