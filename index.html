@@ -766,6 +766,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
 .skp .btn{max-width:280px;margin:0 auto}
 #frostFr{position:fixed;inset:0;z-index:19;pointer-events:none;background:url(assets/fx/frost_frame.png) center/100% 100% no-repeat;opacity:0;transition:opacity .9s ease}
 #frostFr.on{opacity:1;transition:opacity .35s ease}
+#skinPop .skp .chip.own.skok{width:100%!important;max-width:280px!important;margin:0 auto!important;min-height:56px!important;font-size:20px!important;border-radius:22px!important;padding:8px 14px!important}
 /* v46: round icons from the design, unclipped red dot, card fits any screen, frost frame keeps its corners on wide screens */
 .achb{overflow:visible}
 .achb::after{display:none}
@@ -853,7 +854,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
   </div>
   <div class="hint" id="privacy"></div>
   <div dir="ltr" style="font:400 9px Rubik,sans-serif;color:#cfefff;opacity:.55;text-align:center;margin-top:6px">Dolphin model: &quot;Model 61A - Bottlenose Dolphin&quot; by DigitalLife3D, CC BY-NC 4.0 · &quot;School Of Fish&quot; by Titanas YT, CC BY 4.0 · &quot;Fan Coral Med&quot; by Valery.Li, CC BY 4.0 · &quot;Animated Crab rigged FREE&quot; by TwilightFox · &quot;Ice Gun&quot; by Andrey Gulev, CC BY 4.0 · &quot;Note book&quot; by Skreater, CC BY 4.0</div>
-  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 20.12 · 10:00</div>
+  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 20.12 · 10:30</div>
 </div></div>
 
 <!-- REGISTER -->
@@ -886,7 +887,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
 <!-- MENU -->
 <div id="menu" class="screen"><div class="wrap mhome">
   <h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1>
-  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 20.12 · 10:00</div>
+  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 20.12 · 10:30</div>
   <h3 class="sec" id="mGradeH">בחרו כיתה</h3>
   <div class="grades">
     <button class="grade g1" data-g="1" type="button"><i class="gl">א</i><div class="tx"><em>כיתה א'</em><span>כפולות 1, 2, 5, 10</span></div></button>
@@ -6011,7 +6012,7 @@ function loadAssets(){
   go('fish_demasoni',function(g){window.__tplK.demasoni=g;addFish(g,mobile?5:10,{seed:77,k:mobile?2.4:1.9,sc:[1.0,1.8],cy:[.6,6],cz:[-5,-30],rx:[3,10],rz:[2,6],sp:[.1,.2],cxr:30,t0:mobile?5:7,gap:.7});fishMeshes.forEach(function(F){F.im.visible=false})});
   go('clown',function(g){addFish(g,mobile?3:6,{seed:313,k:(mobile?1.7:1.3)/43,sc:[.8,1.3],cy:[.8,6],cz:[-6,-28],rx:[2.5,9],rz:[2,6],sp:[.09,.17],cxr:30,t0:mobile?3:4,gap:.8,off:.4,ts:1});clownTpl=g;window.__clownTpl=g;window.__tplK.clown=g});
   /* v39: the mixed school (orange, blue, olive and yellow fish) now also swims on phones, and the first one is there from the start */
-  go('school',function(g){[['tang','material_1'],['ytang','material_3']].forEach(function(q){var c=THREE.SkeletonUtils.clone(g.scene);c.traverse(function(m){if(m.isMesh){var nm=(Array.isArray(m.material)?m.material[0]:m.material).name;m.visible=nm===q[1]}});window.__tplK[q[0]]={scene:c,animations:g.animations}});for(var i=0;i<(mobile?1:2);i++){var o=THREE.SkeletonUtils.clone(g.scene);var sc=new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3()).x||1;
+  go('school',function(g){[['tang','material_1'],['ytang','material_3'],['idol','material_2']].forEach(function(q){var c=THREE.SkeletonUtils.clone(g.scene);c.traverse(function(m){if(m.isMesh){var nm=(Array.isArray(m.material)?m.material[0]:m.material).name;m.visible=nm===q[1]}});window.__tplK[q[0]]={scene:c,animations:g.animations}});for(var i=0;i<(mobile?1:2);i++){var o=THREE.SkeletonUtils.clone(g.scene);var sc=new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3()).x||1;
       o.traverse(function(m){if(m.isMesh)m.frustumCulled=false});var grp=new THREE.Group();grp.add(o);grp.scale.setScalar((5.2+i*.6)/sc);grp.position.set(-9+i*16,2.4+i*1.2,-24-i*5);grp.rotation.y=i*1.3;fishRoot.add(grp);
       var mx=new THREE.AnimationMixer(o);var act=mx.clipAction(g.animations[0]);act.play();act.time=i*9;mixers.push(mx);gFish.push({g:grp,school:true,x0:grp.position.x,y0:grp.position.y,z0:grp.position.z,ph:i*2,minStage:i})}});
   go('kelp',function(g){var b=new THREE.Box3().setFromObject(g.scene);g.scene.traverse(function(m){if(m.isMesh){m.frustumCulled=true;var mats=Array.isArray(m.material)?m.material:[m.material];mats.forEach(function(mt){mt.side=THREE.DoubleSide;mt.envMapIntensity=.35;if(mt.roughness!=null)mt.roughness=.6})}});kelpTpl={scene:g.scene,H:Math.max(.1,b.getSize(new THREE.Vector3()).y),minY:b.min.y}},true);
@@ -6365,15 +6366,17 @@ var CREA=[
  {id:'manta',n:'מנטה ענק',sci:'Mobula birostris',k:'manta',f:['הבטאי הגדול בעולם: רוחבו עד 7 מטרים, ומשקלו כ-3 טונות.','יש לו המוח הגדול ביותר מכל הדגים.','הוא חייב לשחות כל הזמן כדי שמים יזרמו דרך הזימים.','הוא מבקר ב"תחנות ניקוי" בשונית, שבהן דגים קטנים מנקים את עורו.','אוכל יצורים זעירים כמו סרטנים קטנים וקריל.']},
  {id:'dolphin',n:'דולפינן מצוי',sci:'Tursiops truncatus',k:'dolphin',f:['יונק ימי באורך 2 עד 4 מטרים, שחי בכל האוקיינוסים החמים.','הוא "רואה" בעזרת קול: משמיע צלילים ומקשיב להד שלהם.','לכל דולפין יש שריקה משלו, כמו שם, והחברים קוראים לו בה.','חי בקבוצות שנקראות להקות, ולרוב יש בהן כ-15 דולפינים.','הוא זוכר שריקות של חברים גם אחרי יותר מ-20 שנה.']},
  {id:'whale',n:'לווייתן כחול',sci:'Balaenoptera musculus',k:'whale',f:['בעל החיים הגדול ביותר שחי אי פעם, גדול יותר מכל דינוזאור.','אורכו עד 30 מטרים ומשקלו עד כ-200 טונות.','הלב שלו שוקל כ-180 ק״ג, הלב הגדול ביותר בטבע.','גור שנולד אורכו 6 עד 7 מטרים, והוא עולה כ-90 ק״ג בכל יום.','אוכל כמעט רק קריל, עד כ-4 טונות ביום.']}];
-var CREA_ORDER=['demasoni','herring','crab','manta','dolphin','whale'];
+CREA.splice(3,0,{id:'idol',n:'אליל מורי',sci:'Zanclus cornutus',k:'idol',f:['אורכו עד כ-23 ס״מ, וסנפיר הגב שלו נמשך לחוט ארוך ודק.','חי בשוניות האלמוגים של האוקיינוס ההודי והאוקיינוס השקט, מחופי אפריקה ועד הוואי.','רוב המזון שלו הוא ספוגים, והוא אוכל גם אצות ובעלי חיים קטנים מקרקעית השונית.','מעל העיניים יש לו בליטות קטנות, ולכן שמו המדעי cornutus פירושו "בעל קרניים".','הוא דומה לנתחנים, אבל יש לו משפחה משלו.']});
+var CREA_ORDER=['demasoni','herring','crab','manta','dolphin','whale','idol'];
 function creaById(id){return CREA.filter(function(c){return c.id===id})[0]}
 function bookOf(u){if(!u)return[];if(!Array.isArray(u.book))u.book=CREA.filter(function(c){return c.start}).map(function(c){return c.id});return u.book}
-function knows(id){return !!me&&(me.admin||bookOf(me).indexOf(id)>=0)}
+function knows(id){return !!me&&bookOf(me).indexOf(id)>=0}
 
 /* ---------- gun colours ---------- */
 var SKINS={basic:[{k:'base',n:'המקורי',c:['#7a5cff','#ff3fb0','#22c3e6'],p:0},{k:'fire',n:'כתום-אדום-צהוב',c:['#ff8a1e','#e8202a','#ffd21f'],p:40,h:[28,356,50]},{k:'sea',n:'כחול-תכלת-טורקיז',c:['#1f5fe6','#22c3e6','#19d3b4'],p:40,h:[222,192,170]},{k:'night',n:'סגול-שחור-צהוב',c:['#7a2fe0','#1a1a22','#ffd21f'],p:40,h:[275,-1,50]},{k:'rose',n:'ורוד-סגול-אדום',c:['#ff4fb6','#8a3be6','#e8202a'],p:40,h:[325,275,356]}],
  gold:[{k:'base',n:'זהב',c:['#ffd24a'],p:0},{k:'plat',n:'פלטינה',c:['#dfe5ee'],p:150},{k:'dia',n:'יהלום',c:['#bff3ff'],p:250}]};
 SKINS.teach=SKINS.basic;
+SKINS.ice=[{k:'base',n:'המקורי',c:['#ffb21e','#e8502a','#8a3be6'],p:0},{k:'sea',n:'כחול-תכלת-טורקיז',c:['#2f7ae6','#22c3e6','#19d3b4'],p:40,h:[212,190,168]},{k:'night',n:'סגול-שחור-צהוב',c:['#7a2fe0','#1a1a22','#ffd21f'],p:40,h:[275,-1,50]},{k:'rose',n:'ורוד-סגול-אדום',c:['#ff4fb6','#8a3be6','#e8202a'],p:40,h:[325,275,356]},{k:'mint',n:'ירוק-טורקיז-כחול',c:['#2fd47a','#19c9c0','#2f6fe6'],p:40,h:[145,175,222]}];
 window.__skinOf=function(g){return skinOf(g)};
 function skinOf(g){if(skinTry&&skinTry.g===g)return skinTry.k;return (me&&me.skin&&me.skin[g])||'base'}
 function ownsSkin(g,k){if(k==='base')return true;if(!me)return false;if(me.admin)return true;return !!(me.skins&&me.skins[g]&&me.skins[g][k])}
@@ -6386,7 +6389,7 @@ function remapImg(img,slotOf,H){var w=Math.min(1024,img.width),h=Math.min(1024,i
     if(th<0)out=hsl2rgb(hs[0],hs[1]*.15,hs[2]*.22);else{var l=hs[2];if(th>=40&&th<=60)l=Math.min(.75,l*.85+.2);out=hsl2rgb(th,Math.min(1,hs[1]*1.05),l)}
     p[i]=out[0]*255;p[i+1]=out[1]*255;p[i+2]=out[2]*255}x.putImageData(d,0,0);return c}
 var skinCache={};
-function applySkins(){['basic','teach','gold'].forEach(function(g){var gm=gunModels[g];if(!gm)return;var sk=skinOf(g),def=(SKINS[g]||[]).filter(function(s){return s.k===sk})[0]||{k:'base'};
+function applySkins(){['basic','teach','gold','ice'].forEach(function(g){var gm=gunModels[g];if(!gm)return;var sk=skinOf(g),def=(SKINS[g]||[]).filter(function(s){return s.k===sk})[0]||{k:'base'};
   gm.grp.traverse(function(m){if(!m.isMesh)return;(Array.isArray(m.material)?m.material:[m.material]).forEach(function(mt){var u=mt.userData;
     if(!u.orig)u.orig={map:mt.map,color:mt.color?mt.color.clone():null,met:mt.metalness,rough:mt.roughness,emi:mt.emissive?mt.emissive.clone():null,env:mt.envMapIntensity};
     if(g==='gold'){var C={base:[.74,.69,.30,1,.3],plat:[.93,.94,.97,1,.12],dia:[.62,.92,1,.25,.02]}[def.k]||[.74,.69,.30,1,.3];if(def.k==='base'){mt.color.copy(u.orig.color);mt.metalness=u.orig.met;mt.roughness=u.orig.rough}else{mt.color.setRGB(C[0],C[1],C[2]);mt.metalness=C[3];mt.roughness=C[4]}
@@ -6394,6 +6397,7 @@ function applySkins(){['basic','teach','gold'].forEach(function(g){var gm=gunMod
     if(def.k==='base'){if(u.orig.map)mt.map=u.orig.map;if(u.orig.color)mt.color.copy(u.orig.color);mt.needsUpdate=true;return}
     var H=def.h,slotOf=null,nm=mt.name||'';
     if(g==='basic'){if(!u.orig.map)return;slotOf=function(h){var ds=[hueDist(h,255),hueDist(h,325),hueDist(h,192)],b=ds.indexOf(Math.min.apply(null,ds));return ds[b]<50?b:-1}}
+    else if(g==='ice'){if(!u.orig.map||!/Pistol|Light/i.test(nm))return;slotOf=function(h){var ds=[hueDist(h,42),hueDist(h,12),hueDist(h,285)],b=ds.indexOf(Math.min.apply(null,ds));return ds[b]<45?b:-1}}
     else if(g==='teach'){if(/BotParts/i.test(nm)&&u.orig.color){var hs=rgb2hsl(u.orig.color.r,u.orig.color.g,u.orig.color.b),o=H[2]<0?hsl2rgb(0,0,.05):hsl2rgb(H[2],Math.max(.6,hs[1]),Math.max(.25,hs[2]));mt.color.setRGB(o[0],o[1],o[2]);mt.needsUpdate=true;return}
       if(!u.orig.map)return;var sl=/FlatParts/i.test(nm)?1:/Base1/i.test(nm)?0:-1;if(sl<0)return;slotOf=function(){return sl}}
     if(!slotOf||!u.orig.map||!u.orig.map.image)return;var key=g+'|'+def.k+'|'+nm;
@@ -6514,7 +6518,7 @@ function drawSkins(){var p=$('skinPop');if(!p||!skinTry)return;var g=skinTry.g,c
   SKINS[g].forEach(function(s){var bg=s.c.length>1?'conic-gradient('+s.c[0]+' 0 33%,'+s.c[1]+' 0 66%,'+s.c[2]+' 0)':'radial-gradient(circle at 35% 30%,#fff,'+s.c[0]+' 55%,#7a6a40)';
     h+='<button class="sk'+(s.k===cur?' sel':'')+'" data-sw="'+s.k+'" type="button" title="'+s.n+'"><i style="background:'+bg+'"></i><span>'+(s.k===mine?'✓ שלך':ownsSkin(g,s.k)?'ברשותך':'<i class="pd"></i> '+s.p)+'</span></button>'});
   h+='</div><p class="skn">'+def.n+'</p>';
-  if(cur===mine)h+='<div class="chip own">✓ זה הצבע של הרובה</div>';
+  if(cur===mine)h+='<div class="chip own skok">✓ זה הצבע של הרובה</div>';
   else if(own)h+='<button class="btn" id="skUse" type="button">בחירה בצבע הזה</button>';
   else h+='<button class="btn" id="skBuy" type="button"'+(poor?' disabled':'')+'><i class="pd"></i> קנייה ב-'+def.p+' פנינים</button>'+(poor?'<p class="hint">יש לכם '+(me.pearls||0)+' פנינים</p>':'');
   p.innerHTML=h+'</div>';try{applySkins()}catch(e){}}
@@ -6594,7 +6598,7 @@ function openBook(){if(!bookTpl){toast('הספר עוד נטען, נסו שוב 
       var tm=new THREE.Mesh(new THREE.PlaneGeometry(b.iw/PG.W*SW,b.ih/PG.H*17.4),new THREE.MeshBasicMaterial({map:tt,transparent:true,opacity:0,toneMapped:false,depthWrite:false}));tm.rotation.x=-Math.PI/2;tm.position.set(xa+(b.ix+b.iw/2)/PG.W*SW,2.53,-.08-8.7+(b.iy+b.ih/2)/PG.H*17.4);tm.renderOrder=2;sc.add(tm);m.userData.tiles.push({m:tm,cv:tc,tex:tt})}
     return m}
   var right=sheet(.55,10.35),left=sheet(-10.5,-.7);
-  var SIL=new THREE.MeshBasicMaterial({color:0x0b2233,transparent:true,opacity:.42,skinning:true,depthWrite:true}),LV={v:new THREE.Vector3(),sz:new THREE.Vector2()};
+  var SIL=new THREE.MeshBasicMaterial({color:0x06131d,transparent:true,opacity:.88,skinning:true,depthWrite:true}),LV={v:new THREE.Vector3(),sz:new THREE.Vector2()};
   /* each creature is drawn into its tile's rectangle on screen, at full frame rate */
   function drawLive(dt){if(BK.state!=='open'||BK.flip||!window.__m3dTick)return;R.getSize(LV.sz);var any=false;
     [right,left].forEach(function(sh){if(sh.material.opacity<.98)return;var L=sh.userData.list||[];sh.userData.tiles.forEach(function(T,i){var c=L[i];if(!c)return;
@@ -6627,12 +6631,12 @@ function openBook(){if(!bookTpl){toast('הספר עוד נטען, נסו שוב 
   cv.addEventListener('pointerup',function(e){if(!BK)return;var td=tapD;tapD=null;if(!td||td.id!==e.pointerId||Math.hypot(e.clientX-td.x,e.clientY-td.y)>12||performance.now()-td.t>600)return;if(BK.state==='closed'){BK.state='opening';$('bkHint').style.opacity=0;tone(330,'triangle',.2,.05);setTimeout(function(){tone(440,'triangle',.25,.04)},120);return}
     if(BK.state!=='open'||BK.flip)return;var r=cv.getBoundingClientRect(),nd=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),rc=new THREE.Raycaster();rc.setFromCamera(nd,cam);var hit=rc.intersectObjects([right,left])[0];if(!hit)return;
     var list=hit.object===right?pages[pg]:pages[pg+1],vv=1-hit.uv.y,top=82/780,th=(1-top-60/780)/PER_PAGE,i=Math.floor((vv-top)/th);if(i<0||i>=PER_PAGE||!list||!list[i])return;var c=list[i];
-    if(!knows(c.id)){toast('עוד לא גילית את החיה הזאת. 4 שלבים ברצף בלי טעות מגלים חיה חדשה',false);return}showCard(c)});
+    if(!knows(c.id)&&!(me&&me.admin)){toast('עוד לא גילית את החיה הזאת. 4 שלבים ברצף בלי טעות מגלים חיה חדשה',false);return}showCard(c)});
   $('bkPrev').onclick=function(){if(BK&&BK.state==='open'&&pg>0&&!BK.flip){BK.flip={t:0,to:pg-2};pageSnd()}};$('bkNext').onclick=function(){if(BK&&BK.state==='open'&&pg<pages.length-2&&!BK.flip){BK.flip={t:0,to:pg+2};pageSnd()}};
   $('bkClose').onclick=function(){if(!BK)return;if($('bkCard').classList.contains('on')){$('bkCard').classList.remove('on');$('bkCard').innerHTML='';return}if(BK.state==='open'){BK.state='closing';tone(300,'triangle',.18,.04)}else closeBook(true)};
   $('bkNum').textContent='';$('bkPrev').disabled=true;$('bkNext').disabled=true}
 function pageSnd(){tone(2400,'triangle',.05,.02);setTimeout(function(){tone(1800,'triangle',.06,.02)},60)}
-function showCard(c){var e=$('bkCard');var hab={clown:'reef',tang:'reef',ytang:'reef',demasoni:'lake',crab:'sand'}[c.k]||'open';e.innerHTML='<div class="bkc"><div class="bkview hab-'+hab+(c.k==='crab'?' sand':'')+'"><span class="m3dw"><canvas class="m3d" data-m3d="'+c.k+'"></canvas></span></div><h3>'+c.n+'</h3><div class="bksci" dir="ltr">'+c.sci+'</div><ul>'+c.f.map(function(t){return '<li>'+t+'</li>'}).join('')+'</ul><div class="bksrc">מקור המידע: ויקיפדיה</div><button class="btn alt" id="bkCardX" type="button">חזרה לספר</button></div>';e.classList.add('on');chime();
+function showCard(c){var e=$('bkCard');var hab={clown:'reef',tang:'reef',ytang:'reef',idol:'reef',demasoni:'lake',crab:'sand'}[c.k]||'open';e.innerHTML='<div class="bkc"><div class="bkview hab-'+hab+(c.k==='crab'?' sand':'')+'"><span class="m3dw"><canvas class="m3d" data-m3d="'+c.k+'"></canvas></span></div><h3>'+c.n+'</h3><div class="bksci" dir="ltr">'+c.sci+'</div><ul>'+c.f.map(function(t){return '<li>'+t+'</li>'}).join('')+'</ul><div class="bksrc">מקור המידע: ויקיפדיה</div><button class="btn alt" id="bkCardX" type="button">חזרה לספר</button></div>';e.classList.add('on');chime();
   $('bkCardX').onclick=function(){e.classList.remove('on');e.innerHTML=''}}
 function closeBook(){if(!BK)return;cancelAnimationFrame(BK.raf);removeEventListener('resize',BK.fit);try{BK.R.dispose();BK.R.forceContextLoss()}catch(e){}BK.ui.remove();BK=null;openAch()}
 
@@ -6844,7 +6848,7 @@ window.__kfl={gm:function(){return gunModels},au:function(){return {keys:Object.
  function comp(a,i,c){return c===0?a.getX(i):c===1?a.getY(i):c===2?a.getZ(i):a.getW(i)}
  function prep(kind,o){o.updateMatrixWorld(true);var fol=null;
   if(kind==='herring'){var first=null;o.traverse(function(m){if(m.isMesh){if(/^Atlantic_herring_\d$/.test(m.name)){if(m.isSkinnedMesh&&!first)first=m}else m.visible=false}});if(first)fol=domBone(first)}
-  else if(kind==='tang'||kind==='ytang'){var sm=null;o.traverse(function(m){if(m.isSkinnedMesh&&vis(m)&&!sm)sm=m});
+  else if(kind==='tang'||kind==='ytang'||kind==='idol'){var sm=null;o.traverse(function(m){if(m.isSkinnedMesh&&vis(m)&&!sm)sm=m});
    if(sm){/* the file stores interleaved attributes, so triangles are read one by one through the index */
     var g=sm.geometry,I=g.index,SI=g.attributes.skinIndex,SW=g.attributes.skinWeight,nt=(I?I.count:g.attributes.position.count)/3,vid=function(t,r){return I?I.getX(t*3+r):t*3+r},tb=[],cnt={},best=-1,bc=0;
     for(var t=0;t<nt;t++){var v0=vid(t,0),bi=0,bw=-1;for(var c=0;c<4;c++){var w=comp(SW,v0,c);if(w>bw){bw=w;bi=comp(SI,v0,c)}}tb.push(bi);cnt[bi]=(cnt[bi]||0)+1}
