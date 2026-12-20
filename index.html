@@ -854,7 +854,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
   </div>
   <div class="hint" id="privacy"></div>
   <div dir="ltr" style="font:400 9px Rubik,sans-serif;color:#cfefff;opacity:.55;text-align:center;margin-top:6px">Dolphin model: &quot;Model 61A - Bottlenose Dolphin&quot; by DigitalLife3D, CC BY-NC 4.0 · &quot;School Of Fish&quot; by Titanas YT, CC BY 4.0 · &quot;Fan Coral Med&quot; by Valery.Li, CC BY 4.0 · &quot;Animated Crab rigged FREE&quot; by TwilightFox · &quot;Ice Gun&quot; by Andrey Gulev, CC BY 4.0 · &quot;Note book&quot; by Skreater, CC BY 4.0</div>
-  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 20.12 · 18:30</div>
+  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 21.12 · 01:45</div>
 </div></div>
 
 <!-- REGISTER -->
@@ -887,7 +887,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
 <!-- MENU -->
 <div id="menu" class="screen"><div class="wrap mhome">
   <h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1>
-  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 20.12 · 18:30</div>
+  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 21.12 · 01:45</div>
   <h3 class="sec" id="mGradeH">בחרו כיתה</h3>
   <div class="grades">
     <button class="grade g1" data-g="1" type="button"><i class="gl">א</i><div class="tx"><em>כיתה א'</em><span>כפולות 1, 2, 5, 10</span></div></button>
@@ -6267,18 +6267,18 @@ addEventListener('pointercancel',function(){hold=null;hideBeam()});
 /* ====== כלים: רובים, דג מלמד, חנות ====== */
 function ensureEco(u){if(!u)return;if(u.pearls==null)u.pearls=0;if(!u.own)u.own={};if(!u.gun)u.gun='basic';if(u.fish==null)u.fish=0;if(!u.maxLvl)u.maxLvl=1}
 function ownedGun(k){if(k==='basic')return true;if(!me)return false;if(me.admin)return true;return !!(me.own&&me.own[k])}
-function gunName(k){return k==='teach'?'רובה מים מלמד':k==='gold'?'רובה מים זהב':k==='ice'?'רובה קירור':'רובה רגיל'}
+function gunName(k){return k==='fish'?'דג מלמד':k==='teach'?'רובה מים מלמד':k==='gold'?'רובה מים זהב':k==='ice'?'רובה קירור':'רובה רגיל'}
 function ownedList(){return ['basic','teach','gold','ice'].filter(ownedGun)}
 function applyGun(){if(!useGun(G.gun==='gold'?'gold':G.gun==='teach'?'teach':G.gun==='ice'?'ice':'basic'))useGun('basic')}
 function cycleGun(){var l=ownedList();if(l.length<2||!G.on)return;var i=l.indexOf(G.gun);G.gun=l[(i+1)%l.length];me.gun=G.gun;if(G.gun!=='basic'&&G.used)G.used[G.gun]=1;saveSoon();applyGun();hold=null;hideBeam();
   if(!G.paused&&!G.gate&&!G.locked)spawnRound();toolsRefresh();toast(gunName(G.gun),true)}
 function toolsRefresh(){if(!me||!$('gunBtn'))return;var l=ownedList();var gb=$('gunBtn'),gk=G.gun||'basic';gb.style.display=l.length>1?'':'none';gb.innerHTML='<span class="gi">'+(IC[gk]||IC.basic)+'</span><span class="sw">'+IC.swap+'</span>';gb.setAttribute('aria-label','החלפת רובה: '+gunName(gk));
-  var fb=$('fishBtn'),has=ecoOK()&&(me.admin||(me.fish||0)>0);fb.style.display=has?'':'none';var fh='<span class="fi">'+(window.__m3d||IC.clown)+'</span>'+(me.admin?'':'<span class="cnt">'+(me.fish||0)+'</span>');if(fb.__h!==fh){fb.__h=fh;fb.innerHTML=fh}fb.setAttribute('aria-label','דג מלמד');fb.disabled=!G.on||G.paused||G.gate||G.locked||!!clownFx||!clownTpl}
+  var fb=$('fishBtn'),has=ecoOK()&&(me.admin||(me.fish||0)>0);fb.style.display=has?'':'none';var fh='<span class="fi">'+(window.__m3d?window.__m3d.replace('data-m3d="clown"','data-m3d="teachfish" data-sk="'+skinOf('fish')+'"'):IC.clown)+'</span>'+(me.admin?'':'<span class="cnt">'+(me.fish||0)+'</span>');if(fb.__h!==fh){fb.__h=fh;fb.innerHTML=fh}fb.setAttribute('aria-label','דג מלמד');fb.disabled=!G.on||G.paused||G.gate||G.locked||!!clownFx||!clownTpl}
 $('gunBtn').onclick=cycleGun;$('fishBtn').onclick=function(){useClown()};
 var clownFx=null;
 function clownBtn(){toolsRefresh()}
 function useClown(){if(!G.on||G.paused||G.gate||G.locked||clownFx||!clownTpl||!ecoOK())return;if(!me.admin){if((me.fish||0)<1)return;me.fish--;saveSoon()}
-  var o=THREE.SkeletonUtils.clone(clownTpl.scene);o.traverse(function(m){if(m.isMesh)m.frustumCulled=false});var inner=new THREE.Group();inner.add(o);inner.scale.setScalar(1.9/43);var g=new THREE.Group();g.add(inner);setLayer(g,1);
+  var o=THREE.SkeletonUtils.clone(clownTpl.scene);o.traverse(function(m){if(m.isMesh)m.frustumCulled=false});skinFish(o);var inner=new THREE.Group();inner.add(o);inner.scale.setScalar(1.9/43);var g=new THREE.Group();g.add(inner);setLayer(g,1);
   var side=Math.random()<.5?-1:1;g.position.set(side*(PF.xs[3]+PF.spacing*2.6),PF.floorY+(PF.spawnY-PF.floorY)*.5,PF.z+.3);scene.add(g);
   var mx=new THREE.AnimationMixer(o);if(clownTpl.animations[0]){var a=mx.clipAction(clownTpl.animations[0]);a.play();a.timeScale=1.2}
   clownFx={g:g,mx:mx,side:side,state:'in',tgt:null};toolsRefresh();toast('דג מלמד יוצא לדרך!',true);setHud()}
@@ -6359,13 +6359,13 @@ var SHOP=[{k:'teach',n:'רובה מים מלמד',p:50,ic:IC.teach,d:'למשחק
  {k:'basic',n:'רובה רגיל',p:0,ic:IC.basic,d:'הרובה שלכם, תמיד ברשותכם. לחצו על התמונה של רובה כדי לבחור לו צבע.'},
  {k:'ice',n:'רובה קירור',p:80,ic:'',d:'למשחק אחד בלבד. הירייה הראשונה מקפיאה את כל הבועות ל-6 שניות, כשהן כבר מתחת ללוח העליון, כדי שיהיה זמן לחשוב. הירייה השנייה מנפצת את הבועה שבחרתם. הקפאה אחת בכל תרגיל.'},
  {k:'gold',n:'רובה מים זהב',p:100,ic:IC.gold,d:'למשחק אחד בלבד. חומה של שורות בועות. בוחרים תשובה בכל שורה, ורק כשכולן נכונות רובה המים מתיז על כולן ברצף.'},
- {k:'fish',n:'דג מלמד (דג ליצן)',p:200,ic:IC.clown,d:'שוחה ומסתובב סביב הבועה הנכונה כדי לרמוז לכם עליה. כשהבועה מתפוצצת הוא עובר לבאה אחריה, ובחומה משורה לשורה. נשאר איתכם עד סוף השלב.'}];
+ {k:'fish',n:'דג מלמד (דג ליצן)',p:200,ic:IC.clown,d:'שוחה ומסתובב סביב הבועה הנכונה כדי לרמוז לכם עליה. כשהבועה מתפוצצת הוא עובר לבאה אחריה, ובחומה משורה לשורה. נשאר איתכם עד סוף השלב. לחצו על התמונה של הדג כדי לבחור לו צבע.'}];
 function openShop(){if(!ecoOK()){toast('הרשמו או התחברו כדי לקנות בחנות',false);return}ensureEco(me);var adm=!!me.admin;
   var h='<h2>חנות הפנינים</h2><div class="chips"><span class="chip"><i class="pd"></i> הפנינים שלי: <b class="pg">'+(adm?'∞':me.pearls)+'</b></span></div>'+(adm?'<p class="hint">מצב מנהל: הכל פתוח וללא עלות.</p>':'<p class="hint">מקבלים 2 פנינים על כל תשובה נכונה, ו-4 על שלוש ברצף.'+(me.guest?' כאורחים, הפנינים והקניות נשמרים רק עד סגירת הדף.':'')+'</p>')+'<div class="shopg">';
   SHOP.forEach(function(it){var btn;if(it.k==='fish'){btn=adm?'<div class="chip own lg">✓ ללא הגבלה</div>':'<button class="btn" data-buy="fish" type="button"'+(me.pearls<it.p?' disabled':'')+'>קנייה</button><div class="hint">ברשותך: '+(me.fish||0)+'</div>'}
     else if(ownedGun(it.k))btn=me.gun===it.k?'<div class="chip own">✓ נבחר</div>':'<button class="btn alt" data-equip="'+it.k+'" type="button">בחירה</button>';
     else btn='<button class="btn" data-buy="'+it.k+'" type="button"'+(me.pearls<it.p?' disabled':'')+'>קנייה</button>';
-    var sk=SKINS[it.k]?' data-skins="'+it.k+'"':'';h+='<div class="shopi"><div class="shic s_'+it.k+'"'+sk+'><span class="m3dw">'+it.ic+'<canvas class="m3d" data-m3d="'+(it.k==='fish'?'clown':it.k)+'"></canvas></span>'+(sk?'<span class="skb">צבעים</span>':'')+'</div><div class="shtx"><b>'+it.n+'</b><div class="hint">'+it.d+'</div></div><div class="shbt">'+(adm||!it.p?'':'<div class="price"><i class="pd"></i> <b class="pg">'+it.p+'</b></div>')+btn+'</div></div>'});
+    var sk=SKINS[it.k]?' data-skins="'+it.k+'"':'';h+='<div class="shopi"><div class="shic s_'+it.k+'"'+sk+'><span class="m3dw">'+it.ic+'<canvas class="m3d" data-m3d="'+(it.k==='fish'?'teachfish':it.k)+'"></canvas></span>'+(sk?'<span class="skb">צבעים</span>':'')+'</div><div class="shtx"><b>'+it.n+'</b><div class="hint">'+it.d+'</div></div><div class="shbt">'+(adm||!it.p?'':'<div class="price"><i class="pd"></i> <b class="pg">'+it.p+'</b></div>')+btn+'</div></div>'});
   modal(h+'</div>','חזרה לתפריט')}
 $('gmBody').addEventListener('click',function(e){var t=e.target.closest('[data-buy],[data-equip]');if(!t||!me)return;ensureEco(me);var adm=!!me.admin;
   if(t.dataset.equip){me.gun=t.dataset.equip;saveSoon();openShop();return}
@@ -6397,6 +6397,13 @@ function knows(id){return !!me&&(me.admin||bookOf(me).indexOf(id)>=0)}
 var SKINS={basic:[{k:'base',n:'המקורי',c:['#7a5cff','#ff3fb0','#22c3e6'],p:0},{k:'fire',n:'כתום-אדום-צהוב',c:['#ff8a1e','#e8202a','#ffd21f'],p:40,h:[28,356,50]},{k:'sea',n:'כחול-תכלת-טורקיז',c:['#1f5fe6','#22c3e6','#19d3b4'],p:40,h:[222,192,170]},{k:'night',n:'סגול-שחור-צהוב',c:['#7a2fe0','#1a1a22','#ffd21f'],p:40,h:[275,-1,50]},{k:'rose',n:'ורוד-סגול-אדום',c:['#ff4fb6','#8a3be6','#e8202a'],p:40,h:[325,275,356]}],
  gold:[{k:'base',n:'זהב',c:['#ffd24a'],p:0},{k:'plat',n:'פלטינה',c:['#dfe5ee'],p:150},{k:'dia',n:'יהלום',c:['#bff3ff'],p:250}]};
 SKINS.teach=SKINS.basic;
+/* v59: colours for the teaching clownfish. 'black' is the black ocellaris from the user's photo, painted onto the same model (assets/skin/clown_black.jpg) */
+SKINS.fish=[{k:'base',n:'כתום (המקורי)',c:['#ff7a1e','#ffffff','#1a1a1a'],p:0},{k:'black',n:'דג ליצן שחור',c:['#120c14','#eceeff','#8e9bff'],p:200}];
+var fishBlackTex=null,fishMatCache=new Map();
+function fishSkinMat(mt){if(fishMatCache.has(mt))return fishMatCache.get(mt);if(!fishBlackTex){fishBlackTex=new THREE.TextureLoader().load('assets/skin/clown_black.jpg');fishBlackTex.flipY=false;fishBlackTex.encoding=THREE.sRGBEncoding}
+  var c=mt.clone();c.map=fishBlackTex;if(c.color)c.color.setRGB(1,1,1);c.roughness=Math.min(1,Math.max(.35,c.roughness||.5));c.metalness=0;c.needsUpdate=true;fishMatCache.set(mt,c);return c}
+function skinFish(o){if(skinOf('fish')!=='black')return o;o.traverse(function(m){if(!m.isMesh)return;m.material=Array.isArray(m.material)?m.material.map(fishSkinMat):fishSkinMat(m.material)});return o}
+window.__skinFish=function(o){try{return skinFish(o)}catch(e){return o}};
 SKINS.ice=[{k:'base',n:'המקורי',c:['#ffb21e','#e8502a','#8a3be6'],p:0},{k:'sea',n:'כחול-תכלת-טורקיז',c:['#2f7ae6','#22c3e6','#19d3b4'],p:40,h:[212,190,168]},{k:'night',n:'סגול-שחור-צהוב',c:['#7a2fe0','#1a1a22','#ffd21f'],p:40,h:[275,-1,50]},{k:'rose',n:'ורוד-סגול-אדום',c:['#ff4fb6','#8a3be6','#e8202a'],p:40,h:[325,275,356]},{k:'mint',n:'ירוק-טורקיז-כחול',c:['#2fd47a','#19c9c0','#2f6fe6'],p:40,h:[145,175,222]}];
 window.__skinOf=function(g){return skinOf(g)};
 function skinOf(g){if(skinTry&&skinTry.g===g)return skinTry.k;return (me&&me.skin&&me.skin[g])||'base'}
@@ -6535,11 +6542,11 @@ $('gmBody').addEventListener('pointerdown',function(e){skDown={x:e.clientX,y:e.c
 $('gmBody').addEventListener('click',function(e){var t=e.target.closest('[data-skins]');if(!t||!me)return;if(skDown&&Math.hypot(e.clientX-skDown.x,e.clientY-skDown.y)>10)return;openSkins(t.dataset.skins)});
 function openSkins(g){var p=$('skinPop');if(!p){p=document.createElement('div');p.id='skinPop';document.body.appendChild(p);p.addEventListener('click',skinClick)}skinTry={g:g,k:skinOf(g)};drawSkins();tone(660,'triangle',.12,.04)}
 function drawSkins(){var p=$('skinPop');if(!p||!skinTry)return;var g=skinTry.g,cur=skinTry.k,def=SKINS[g].filter(function(s){return s.k===cur})[0]||SKINS[g][0],mine=(me.skin&&me.skin[g])||'base',own=ownsSkin(g,cur),adm=me.admin,poor=!adm&&(me.pearls||0)<def.p;
-  var h='<div class="skp"><button class="bkx skx" id="skClose" type="button" aria-label="סגירה">✕</button><h3>צבעים ל'+gunName(g)+'</h3><div class="skv"><span class="m3dw"><canvas class="m3d" data-m3d="'+g+'"></canvas></span></div><div class="sks">';
+  var h='<div class="skp"><button class="bkx skx" id="skClose" type="button" aria-label="סגירה">✕</button><h3>צבעים ל'+gunName(g)+'</h3><div class="skv"><span class="m3dw"><canvas class="m3d" data-m3d="'+(g==='fish'?'teachfish':g)+'"></canvas></span></div><div class="sks">';
   SKINS[g].forEach(function(s){var bg=s.c.length>1?'conic-gradient('+s.c[0]+' 0 33%,'+s.c[1]+' 0 66%,'+s.c[2]+' 0)':'radial-gradient(circle at 35% 30%,#fff,'+s.c[0]+' 55%,#7a6a40)';
     h+='<button class="sk'+(s.k===cur?' sel':'')+'" data-sw="'+s.k+'" type="button" title="'+s.n+'"><i style="background:'+bg+'"></i><span>'+(s.k===mine?'✓ שלך':ownsSkin(g,s.k)?'ברשותך':'<i class="pd"></i> '+s.p)+'</span></button>'});
   h+='</div><p class="skn">'+def.n+'</p>';
-  if(cur===mine)h+='<div class="chip own skok">✓ זה הצבע של הרובה</div>';
+  if(cur===mine)h+='<div class="chip own skok">✓ זה הצבע של '+(g==='fish'?'הדג':'הרובה')+'</div>';
   else if(own)h+='<button class="btn" id="skUse" type="button">בחירה בצבע הזה</button>';
   else h+='<button class="btn" id="skBuy" type="button"'+(poor?' disabled':'')+'><i class="pd"></i> קנייה ב-'+def.p+' פנינים</button>'+(poor?'<p class="hint">יש לכם '+(me.pearls||0)+' פנינים</p>':'');
   p.innerHTML=h+'</div>';try{applySkins()}catch(e){}}
@@ -6901,7 +6908,7 @@ window.__kfl={gm:function(){return gunModels},au:function(){return {keys:Object.
   F.ex=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),-ang).multiply(F.ex);folApply(F)}
  function source(kind){
   var tk=window.__tplK&&window.__tplK[kind];if(kind!=='clown'&&tk&&THREE.SkeletonUtils){var o2=THREE.SkeletonUtils.clone(tk.scene);var fo=null;try{fo=prep(kind,o2)}catch(e){}return {o:o2,anim:tk.animations&&tk.animations[0],fish:true,follow:fo}}
-  if(kind==='clown'){var t=window.__clownTpl;if(!t||!THREE.SkeletonUtils)return null;var o=THREE.SkeletonUtils.clone(t.scene);return {o:o,anim:t.animations&&t.animations[0],fish:true}}
+  if(kind==='clown'||kind==='teachfish'){var t=window.__clownTpl;if(!t||!THREE.SkeletonUtils)return null;var o=THREE.SkeletonUtils.clone(t.scene);if(kind==='teachfish'&&window.__skinFish)window.__skinFish(o);return {o:o,anim:t.animations&&t.animations[0],fish:true}}
   var gm=window.__kfl&&window.__kfl.gm&&window.__kfl.gm(),g=gm&&gm[kind];if(!g)return null;var c=g.grp.clone(true);c.visible=true;c.traverse(function(x){x.visible=true;x.layers.enableAll()});return {o:c}}
  var CZ=new Image();CZ.src='assets/fx/caustics.png',OLT=document.createElement('canvas');
  /* thin glowing line around the gold gun's silhouette (no fill over the gun) */
