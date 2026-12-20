@@ -854,7 +854,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
   </div>
   <div class="hint" id="privacy"></div>
   <div dir="ltr" style="font:400 9px Rubik,sans-serif;color:#cfefff;opacity:.55;text-align:center;margin-top:6px">Dolphin model: &quot;Model 61A - Bottlenose Dolphin&quot; by DigitalLife3D, CC BY-NC 4.0 · &quot;School Of Fish&quot; by Titanas YT, CC BY 4.0 · &quot;Fan Coral Med&quot; by Valery.Li, CC BY 4.0 · &quot;Animated Crab rigged FREE&quot; by TwilightFox · &quot;Ice Gun&quot; by Andrey Gulev, CC BY 4.0 · &quot;Note book&quot; by Skreater, CC BY 4.0</div>
-  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 20.12 · 18:00</div>
+  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 20.12 · 18:10</div>
 </div></div>
 
 <!-- REGISTER -->
@@ -887,7 +887,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
 <!-- MENU -->
 <div id="menu" class="screen"><div class="wrap mhome">
   <h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1>
-  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 20.12 · 18:00</div>
+  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 20.12 · 18:10</div>
   <h3 class="sec" id="mGradeH">בחרו כיתה</h3>
   <div class="grades">
     <button class="grade g1" data-g="1" type="button"><i class="gl">א</i><div class="tx"><em>כיתה א'</em><span>כפולות 1, 2, 5, 10</span></div></button>
@@ -6069,9 +6069,9 @@ function toast(t,good){var e=$('toast');e.textContent=t;e.style.color=good?'#5ff
 function levelTotal(L){return Math.min(30,10+2*(L-1))}
 function qRange(g,L){var m=Math.min;
   if(g===1)return{A:[1,5,10,2],B:[1,m(10,2+L*2)]};
-  if(g===2)return{A:[2,m(6,1+L)],B:[2,m(10,3+L*2)]};
+  if(g===2)return{A:[2,m(6,2+L)],B:[2,m(10,3+L*2)]};
   if(g===3)return{A:[2,m(10,2+L)],B:[2,m(10,3+L)]};
-  if(g===4)return{A:[3,m(12,3+L)],B:[3,m(12,3+L)]};
+  if(g===4)return{A:[3,m(12,5+L)],B:[3,m(12,5+L)]};
   if(g===5)return{A:[11,m(19,10+L*2)],B:[3,m(9,2+L)]};
   return{A:[12,m(25,11+L*2)],B:[4,m(11,3+L)]}}
 function qGen(){var g=G.grade,R=qRange(g,G.level),a,b;
@@ -6079,7 +6079,14 @@ function qGen(){var g=G.grade,R=qRange(g,G.level),a,b;
   else{a=g===1?[1,2,5,10][rnd(0,Math.min(3,Math.floor(G.level/2)+1))]:rnd(R.A[0],R.A[1]);b=rnd(R.B[0],R.B[1])}
   if(Math.random()<.5){var t=a;a=b;b=t}return[a,b]}
 function hardQ(){var g=G.grade,R=qRange(g,G.level),a=g===1?10:R.A[1],b=R.B[1];if(G.mode==='table'){a=G.table;b=Math.min(12,4+G.level*2)}return[a,b]}
-function pickQuestion(avoid){var best=null,bs=-1;for(var i=0;i<4;i++){var q=qGen(),k=Math.min(q[0],q[1])+'×'+Math.max(q[0],q[1]);if(((avoid&&avoid[k])||k===G.qKey)&&i<3)continue;var f=me.facts[k]||[0,0],s2=(f[1]+1)/(f[0]+f[1]+2)+Math.random()*.35;if(s2>bs){bs=s2;best=q}}return best||qGen()}
+/* v57: more variety. Within one level the same exercise (3×4 and 4×3 count as one) comes at most twice, and never again within the last few exercises; exercises not asked yet come first, and a fact the child got wrong before still gets a little more weight */
+function pickQuestion(avoid){if(G.qcL!==G.level||!G.qc){G.qc={};G.qh=[];G.qcL=G.level}
+  var win=Math.min(5,Math.max(1,Math.floor(qPool()/2))),best=null,bs=-1e9;
+  for(var i=0;i<40;i++){var q=qGen(),k=Math.min(q[0],q[1])+'×'+Math.max(q[0],q[1]),n=G.qc[k]||0;
+    var s2=-n*10-(G.qh.slice(-win).indexOf(k)>=0?20:0)-((avoid&&avoid[k])?100:0)-(k===G.qKey?50:0);
+    var f=me.facts[k]||[0,0];s2+=(f[1]+1)/(f[0]+f[1]+2)*1.5+Math.random()*.8;if(s2>bs){bs=s2;best=q}}
+  best=best||qGen();var bk=Math.min(best[0],best[1])+'×'+Math.max(best[0],best[1]);G.qc[bk]=(G.qc[bk]||0)+1;G.qh.push(bk);if(G.qh.length>20)G.qh.shift();return best}
+function qPool(){var seen={},n=0;for(var i=0;i<300;i++){var q=qGen(),k=Math.min(q[0],q[1])+'×'+Math.max(q[0],q[1]);if(!seen[k]){seen[k]=1;n++}}return n}
 function makeSet(ans,a,b,n){var set={};set[ans]=1;var c=1,tries=0,deltas=[-b,b,-a,a,-1,1,-2,2,10,-10,5,-5,a+b,-(a+b),Math.max(a,b)];
   while(c<n&&tries<80){tries++;var d=tries<40?deltas[rnd(0,deltas.length-1)]:rnd(1,12)*(Math.random()<.5?-1:1),v=ans+d;if(v>0&&!set[v]){set[v]=1;c++}}
   return Object.keys(set).map(Number).sort(function(){return Math.random()-.5})}
