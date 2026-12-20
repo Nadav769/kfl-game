@@ -854,7 +854,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
   </div>
   <div class="hint" id="privacy"></div>
   <div dir="ltr" style="font:400 9px Rubik,sans-serif;color:#cfefff;opacity:.55;text-align:center;margin-top:6px">Dolphin model: &quot;Model 61A - Bottlenose Dolphin&quot; by DigitalLife3D, CC BY-NC 4.0 · &quot;School Of Fish&quot; by Titanas YT, CC BY 4.0 · &quot;Fan Coral Med&quot; by Valery.Li, CC BY 4.0 · &quot;Animated Crab rigged FREE&quot; by TwilightFox · &quot;Ice Gun&quot; by Andrey Gulev, CC BY 4.0 · &quot;Note book&quot; by Skreater, CC BY 4.0</div>
-  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 20.12 · 14:10</div>
+  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 20.12 · 18:00</div>
 </div></div>
 
 <!-- REGISTER -->
@@ -887,7 +887,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
 <!-- MENU -->
 <div id="menu" class="screen"><div class="wrap mhome">
   <h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1>
-  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 20.12 · 14:10</div>
+  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 20.12 · 18:00</div>
   <h3 class="sec" id="mGradeH">בחרו כיתה</h3>
   <div class="grades">
     <button class="grade g1" data-g="1" type="button"><i class="gl">א</i><div class="tx"><em>כיתה א'</em><span>כפולות 1, 2, 5, 10</span></div></button>
@@ -6641,7 +6641,7 @@ function showCard(c){var e=$('bkCard');var hab={clown:'reef',tang:'reef',ytang:'
 function closeBook(){if(!BK)return;cancelAnimationFrame(BK.raf);removeEventListener('resize',BK.fit);try{BK.R.dispose();BK.R.forceContextLoss()}catch(e){}BK.ui.remove();BK=null;openAch()}
 
 /* ====== לולאת רינדור ====== */
-var last=performance.now(),T=0,slow=0,frames=0,accT=0,accN=0,qlvl=0,qSlow=0,qFast=0;
+var last=performance.now(),T=0,slow=0,frames=0,accT=0,accN=0,qlvl=0,qSlow=0,qFast=0,qUp=false,qFloor=0;
 /* when the game runs slowly it first lowers sharpness and soft focus; the far reef is hidden only as the very last step, and comes back if the game speeds up again */
 function setFar(h){farHidden=h;Object.keys(stageG).forEach(function(k){stageG[k].far.visible=!h})}
 var Q0=null;
@@ -6655,8 +6655,8 @@ function applyQ(){try{if(!Q0)Q0={pr:pr,rtS:rtS};var npr=qlvl>=4?Math.max(1,Math.
 function frame(now){requestAnimationFrame(frame);if(BK){last=now;return}var raw=(now-last)/1000;var dt=Math.min(.05,raw);last=now;T+=dt;U.t.value=T;
   /* איכות אדפטיבית: מורידים רזולוציה אם איטי */
   frames++;if(T>5&&!document.hidden&&raw<.25){accT+=raw;accN++;if(accN>=45){var av=accT/accN;accT=0;accN=0;var th=qlvl<2?.034:qlvl<3?.045:(mobile?.06:.08);
-    /* v55: one stall (switching windows, loading a model) no longer lowers quality for good: it takes two slow measurements in a row to step down, and three fast ones in a row step back up */
-    if(av>th){qSlow++;qFast=0;if(qSlow>=2&&qlvl<5){qSlow=0;qlvl++;applyQ()}}else{qSlow=0;if(av<.022&&qlvl>0){if(++qFast>=3){qFast=0;qlvl--;applyQ()}}else qFast=0}}}
+    /* v56: going back up is slow (about 10 seconds of smooth play) and happens once per level: if a level that was restored turns out slow again, the game stays below it for good, so quality never swings up and down. v55: one stall (switching windows, loading a model) no longer lowers quality for good: it takes two slow measurements in a row to step down, and three fast ones in a row step back up */
+    if(av>th){qSlow++;qFast=0;if(qSlow>=2&&qlvl<5){qSlow=0;if(qUp)qFloor=Math.max(qFloor,qlvl+1);qUp=false;qlvl++;applyQ()}}else{qSlow=0;if(av<.02&&qlvl>qFloor){if(++qFast>=12){qFast=0;qlvl--;qUp=true;applyQ()}}else qFast=0}}}
   stage.rotation.y=T*1.2;stageGlow.material.opacity=.25+.1*Math.sin(T*2);
   cannon.position.y+=0;cannon.userData.glow.material.opacity=.28+.1*Math.sin(T*2.4);
   if(G.wall){G.wall.rows.forEach(function(r){if(r.sel&&r.sel.glow)r.sel.glow.material.opacity=.7+.25*Math.sin(T*6)})}OLG.pulse=.86+.14*Math.sin(T*2.6);updateBeam();updateBeams(dt);updateShowcase(dt);if(G.on&&!G.paused)updateFreeze(dt);else if(!G.on)frostShow(false);updatePearls(dt);updateShark(dt);updateClown(dt);updateTurn(dt);kick=Math.max(0,kick-dt*7);barrelIn.position.z=-kick*.3;barrel.quaternion.slerp(qT,1-Math.exp(-dt*16));gunG.position.set(0,Math.sin(T*1.3)*.02,-kick*.3);gunG.rotation.z=Math.sin(T*1.7)*.02;
