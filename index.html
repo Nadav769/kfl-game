@@ -854,7 +854,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
   </div>
   <div class="hint" id="privacy"></div>
   <div dir="ltr" style="font:400 9px Rubik,sans-serif;color:#cfefff;opacity:.55;text-align:center;margin-top:6px">Dolphin model: &quot;Model 61A - Bottlenose Dolphin&quot; by DigitalLife3D, CC BY-NC 4.0 · &quot;School Of Fish&quot; by Titanas YT, CC BY 4.0 · &quot;Fan Coral Med&quot; by Valery.Li, CC BY 4.0 · &quot;Animated Crab rigged FREE&quot; by TwilightFox · &quot;Ice Gun&quot; by Andrey Gulev, CC BY 4.0 · &quot;Note book&quot; by Skreater, CC BY 4.0</div>
-  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 20.12 · 10:30</div>
+  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 20.12 · 11:00</div>
 </div></div>
 
 <!-- REGISTER -->
@@ -887,7 +887,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
 <!-- MENU -->
 <div id="menu" class="screen"><div class="wrap mhome">
   <h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1>
-  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 20.12 · 10:30</div>
+  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 20.12 · 11:00</div>
   <h3 class="sec" id="mGradeH">בחרו כיתה</h3>
   <div class="grades">
     <button class="grade g1" data-g="1" type="button"><i class="gl">א</i><div class="tx"><em>כיתה א'</em><span>כפולות 1, 2, 5, 10</span></div></button>
@@ -5938,8 +5938,8 @@ function buildStage(s,ahead){if(stageG[s])return stageG[s];ahead=ahead||0;
   [[-.9,3,1.05,.5],[.93,2,1.1,2.2],[.62,8.5,.8,3.3],[-.5,9,.85,1.1]].slice(0,oc?2:4).forEach(function(f,j){var name=FGN[(j+s)%4];if(!assets[name])name=pool[0];
     var inst=coralInst(S.g,variantOf(name,s),0,f[1]+zo,2,f[3],.22),rec={g:inst,a:assets[name],ndc:f[0],z:f[1],s:f[2],stage:s};fgCorals.push(rec);S.fg.push(rec)})}
   var rn=Math.round((6+2*sc6)*perf*ah*(oc?1.7:1));for(i=0;i<rn;i++){var rsd=R2()<.5?-1:1,rx0=R2(),rz=-3-R2()*52,r=(.6+R2()*1.6)*(1+.1*sc6)*(oc?1.35:1),rx=rsd*(r*1.3+6.5+rx0*26*XS),m=new THREE.Mesh(rockGeo,rockMat2),lz=rz+zo;
-    m.scale.set(r,r*.65,r*.9);m.rotation.y=R2()*6.28;m.position.set(rx,dune(rx,lz)-.35*r*.65,lz);(rz<-26?S.far:S.g).add(m)}
-  if(s>=1){var na=sc6>=4?2:1;for(i=0;i<na;i++){var ax=(i?1:-1)*(15+R2()*8),az=-40-R2()*14+zo,arch=new THREE.Mesh(rockArch(),rockMat);arch.position.set(ax,dune(ax,az)-1.2,az);arch.scale.setScalar(2+R2()*.6);S.far.add(arch)}}
+    m.scale.set(r,r*.65,r*.9);m.rotation.y=R2()*6.28;m.position.set(rx,dune(rx,lz)-.35*r*.65,lz);S.g.add(m)}
+  if(s>=1){var na=sc6>=4?2:1;for(i=0;i<na;i++){var ax=(i?1:-1)*(15+R2()*8),az=-40-R2()*14+zo,arch=new THREE.Mesh(rockArch(),rockMat);arch.position.set(ax,dune(ax,az)-1.2,az);arch.scale.setScalar(2+R2()*.6);S.g.add(arch)}}
   var rt=rockTpls.filter(Boolean);if(rt.length){var nl=2+(s%2)+(oc?2:0);for(i=0;i<nl;i++){var T0=rt[(s*2+i+Math.floor(R2()*3))%rt.length],D=(6+R2()*6+(i===0?2:0))*(oc?1.5:1),k=D/T0.md,hw=Math.max(T0.sx,T0.sz)*k*.5,lzr=-(25+hw+R2()*16),side=((s+i)%2?1:-1)*(R2()<.25?-1:1),lx=side*(hw+13+R2()*14),lz2=lzr+zo;
     var lw=T0.g.clone(true);lw.scale.setScalar(k);lw.rotation.y=R2()*6.28;lw.position.set(lx,dune(lx,lz2)-.04*T0.sy*k,lz2);S.far.add(lw)}}
   if(seaTpl){var n=Math.min(mobile?18:40,Math.round(22*lv*(oc?.45:1)));for(i=0;i<n;i++){var o=THREE.SkeletonUtils.clone(seaTpl.scene);o.traverse(function(m){if(m.isMesh){m.frustumCulled=false;m.material=seaMatFor(s)}});
@@ -6366,11 +6366,11 @@ var CREA=[
  {id:'manta',n:'מנטה ענק',sci:'Mobula birostris',k:'manta',f:['הבטאי הגדול בעולם: רוחבו עד 7 מטרים, ומשקלו כ-3 טונות.','יש לו המוח הגדול ביותר מכל הדגים.','הוא חייב לשחות כל הזמן כדי שמים יזרמו דרך הזימים.','הוא מבקר ב"תחנות ניקוי" בשונית, שבהן דגים קטנים מנקים את עורו.','אוכל יצורים זעירים כמו סרטנים קטנים וקריל.']},
  {id:'dolphin',n:'דולפינן מצוי',sci:'Tursiops truncatus',k:'dolphin',f:['יונק ימי באורך 2 עד 4 מטרים, שחי בכל האוקיינוסים החמים.','הוא "רואה" בעזרת קול: משמיע צלילים ומקשיב להד שלהם.','לכל דולפין יש שריקה משלו, כמו שם, והחברים קוראים לו בה.','חי בקבוצות שנקראות להקות, ולרוב יש בהן כ-15 דולפינים.','הוא זוכר שריקות של חברים גם אחרי יותר מ-20 שנה.']},
  {id:'whale',n:'לווייתן כחול',sci:'Balaenoptera musculus',k:'whale',f:['בעל החיים הגדול ביותר שחי אי פעם, גדול יותר מכל דינוזאור.','אורכו עד 30 מטרים ומשקלו עד כ-200 טונות.','הלב שלו שוקל כ-180 ק״ג, הלב הגדול ביותר בטבע.','גור שנולד אורכו 6 עד 7 מטרים, והוא עולה כ-90 ק״ג בכל יום.','אוכל כמעט רק קריל, עד כ-4 טונות ביום.']}];
-CREA.splice(3,0,{id:'idol',n:'אליל מורי',sci:'Zanclus cornutus',k:'idol',f:['אורכו עד כ-23 ס״מ, וסנפיר הגב שלו נמשך לחוט ארוך ודק.','חי בשוניות האלמוגים של האוקיינוס ההודי והאוקיינוס השקט, מחופי אפריקה ועד הוואי.','רוב המזון שלו הוא ספוגים, והוא אוכל גם אצות ובעלי חיים קטנים מקרקעית השונית.','מעל העיניים יש לו בליטות קטנות, ולכן שמו המדעי cornutus פירושו "בעל קרניים".','הוא דומה לנתחנים, אבל יש לו משפחה משלו.']});
+CREA.splice(3,0,{id:'idol',n:'מורי אלילי',sci:'Zanclus cornutus',k:'idol',f:['אורכו עד כ-23 ס״מ, וסנפיר הגב שלו נמשך לחוט ארוך ודק.','חי בשוניות האלמוגים של האוקיינוס ההודי והאוקיינוס השקט, מחופי אפריקה ועד הוואי.','רוב המזון שלו הוא ספוגים, והוא אוכל גם אצות ובעלי חיים קטנים מקרקעית השונית.','מעל העיניים יש לו בליטות קטנות, ולכן שמו המדעי cornutus פירושו "בעל קרניים".','הוא דומה לנתחנים, אבל יש לו משפחה משלו.']});
 var CREA_ORDER=['demasoni','herring','crab','manta','dolphin','whale','idol'];
 function creaById(id){return CREA.filter(function(c){return c.id===id})[0]}
 function bookOf(u){if(!u)return[];if(!Array.isArray(u.book))u.book=CREA.filter(function(c){return c.start}).map(function(c){return c.id});return u.book}
-function knows(id){return !!me&&bookOf(me).indexOf(id)>=0}
+function knows(id){return !!me&&(me.admin||bookOf(me).indexOf(id)>=0)}
 
 /* ---------- gun colours ---------- */
 var SKINS={basic:[{k:'base',n:'המקורי',c:['#7a5cff','#ff3fb0','#22c3e6'],p:0},{k:'fire',n:'כתום-אדום-צהוב',c:['#ff8a1e','#e8202a','#ffd21f'],p:40,h:[28,356,50]},{k:'sea',n:'כחול-תכלת-טורקיז',c:['#1f5fe6','#22c3e6','#19d3b4'],p:40,h:[222,192,170]},{k:'night',n:'סגול-שחור-צהוב',c:['#7a2fe0','#1a1a22','#ffd21f'],p:40,h:[275,-1,50]},{k:'rose',n:'ורוד-סגול-אדום',c:['#ff4fb6','#8a3be6','#e8202a'],p:40,h:[325,275,356]}],
@@ -6864,6 +6864,10 @@ window.__kfl={gm:function(){return gunModels},au:function(){return {keys:Object.
   var rel=o.getWorldQuaternion(_fq1).invert().multiply(F.f.getWorldQuaternion(_fq2));
   o.quaternion.copy(F.q0).multiply(F.rel0.clone().multiply(rel.invert()));if(F.ex)o.quaternion.premultiply(F.ex);o.updateMatrixWorld(true);
   F.f.getWorldPosition(_fv);F.inner.worldToLocal(_fv);o.position.copy(_fv).negate().sub(F.off0)}
+ /* level a fish whose long dorsal fin tips the side-on view: turn it so the line from tail to snout is horizontal */
+ function levelFish(F){var m=/^([A-Za-z_]+?\d+)/.exec(F.f&&F.f.name||'');if(!m)return;var hd=null,tl=null;F.o.traverse(function(b){if(!b.isBone)return;if(!hd&&b.name.indexOf(m[1]+'head_End')===0)hd=b;if(!tl&&b.name.indexOf(m[1]+'Tail')===0)tl=b});if(!hd||!tl)return;
+  F.inner.updateMatrixWorld(true);var a=hd.getWorldPosition(new THREE.Vector3()),b=tl.getWorldPosition(new THREE.Vector3()),dx=a.x-b.x,dy=a.y-b.y,ang=dx>=0?Math.atan2(dy,dx):Math.atan2(-dy,-dx);
+  F.ex=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),-ang).multiply(F.ex);folApply(F)}
  function source(kind){
   var tk=window.__tplK&&window.__tplK[kind];if(kind!=='clown'&&tk&&THREE.SkeletonUtils){var o2=THREE.SkeletonUtils.clone(tk.scene);var fo=null;try{fo=prep(kind,o2)}catch(e){}return {o:o2,anim:tk.animations&&tk.animations[0],fish:true,follow:fo}}
   if(kind==='clown'){var t=window.__clownTpl;if(!t||!THREE.SkeletonUtils)return null;var o=THREE.SkeletonUtils.clone(t.scene);return {o:o,anim:t.animations&&t.animations[0],fish:true}}
@@ -6887,7 +6891,7 @@ window.__kfl={gm:function(){return gunModels},au:function(){return {keys:Object.
   var piv=new THREE.Group(),inner=new THREE.Group();inner.add(s.o);piv.add(inner);scn.add(piv);
 
   var mx=null;if(s.anim){mx=new THREE.AnimationMixer(s.o);var a=mx.clipAction(s.anim);a.play();a.timeScale=1.4;mx.update(.01)}
-  var F=null;if(s.follow){try{inner.updateMatrixWorld(true);F={f:s.follow,o:s.o,inner:inner,q0:s.o.quaternion.clone(),off0:new THREE.Vector3()};F.rel0=s.o.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(s.follow.getWorldQuaternion(new THREE.Quaternion()));folApply(F);F.ex=sideOn(s.o);folApply(F)}catch(e){F=null}}
+  var F=null;if(s.follow){try{inner.updateMatrixWorld(true);F={f:s.follow,o:s.o,inner:inner,q0:s.o.quaternion.clone(),off0:new THREE.Vector3()};F.rel0=s.o.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(s.follow.getWorldQuaternion(new THREE.Quaternion()));folApply(F);F.ex=sideOn(s.o);folApply(F);if(kind==='idol')levelFish(F)}catch(e){F=null}}
   var b=skinBox(s.o),sz=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3()),md=Math.max(sz.x,sz.y,sz.z)||1;
   if(F){F.off0.copy(c);folApply(F)}else s.o.position.sub(c);inner.scale.setScalar(2/md);
   var yaw0=0;if(s.fish){yaw0=(kind==='crab'||kind==='manta')?0:(sz.x>=sz.z?0:Math.PI/2)+Math.PI}else{yaw0=-Math.PI/2}
