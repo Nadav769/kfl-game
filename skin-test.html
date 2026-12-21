@@ -1,0 +1,37 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>בדיקת סקין לדג המלמד</title>
+<style>html,body{margin:0;height:100%;background:#0b3b63;font-family:system-ui,sans-serif;color:#fff;overflow:hidden}
+#ui{position:fixed;top:10px;left:0;right:0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;z-index:2}
+#ui button{border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.18);color:#fff;border-radius:18px;padding:8px 14px;font-size:15px;backdrop-filter:blur(6px)}
+#ui button.on{background:rgba(255,210,60,.85);color:#2a1a00}
+#hint{position:fixed;bottom:12px;left:0;right:0;text-align:center;font-size:13px;opacity:.8}</style></head><body>
+<div id="ui"><button data-s="yellow" class="on">צהוב (חדש)</button><button data-s="black">שושנון שחור לבן</button><button data-s="base">כתום (מקורי)</button><button id="rot">סיבוב: פועל</button></div>
+<div id="hint">גרירה מסובבת את הדג, צביטה או גלגלת מגדילות</div>
+<script src="https://unpkg.com/three@0.128.0/build/three.min.js"></script>
+<script src="https://unpkg.com/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+var R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.setSize(innerWidth,innerHeight);R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.NoToneMapping;document.body.appendChild(R.domElement);
+var S=new THREE.Scene();S.background=new THREE.Color(0x0e4a7a);
+var C=new THREE.PerspectiveCamera(35,innerWidth/innerHeight,.1,100);C.position.set(0,.2,3.2);
+var O=new THREE.OrbitControls(C,R.domElement);O.enableDamping=true;O.autoRotate=true;O.autoRotateSpeed=1.6;
+S.add(new THREE.HemisphereLight(0xbdf3ff,0x2a4a66,1.0));var d1=new THREE.DirectionalLight(0xfff1cf,1.1);d1.position.set(2,3,2);S.add(d1);var d2=new THREE.DirectionalLight(0x7fd8ff,.5);d2.position.set(-2,1,-2);S.add(d2);
+var TL=new THREE.TextureLoader(),maxA=R.capabilities.getMaxAnisotropy();
+function tex(u,srgb){var t=TL.load(u);t.flipY=false;if(srgb)t.encoding=THREE.sRGBEncoding;t.anisotropy=maxA;return t}
+var skins={yellow:{map:tex('assets/skin/clown_yellow.jpg',1),normalMap:tex('assets/skin/clown_yellow_n.png'),roughnessMap:tex('assets/skin/clown_yellow_mr.png')},black:{map:tex('assets/skin/clown_black.jpg',1)}};
+var mats=[],orig=[],mixer,fish;
+function weld(g){var P=g.attributes.position,N=g.attributes.normal;if(!N)return;var m={};for(var i=0;i<P.count;i++){var k=P.getX(i).toFixed(4)+','+P.getY(i).toFixed(4)+','+P.getZ(i).toFixed(4);(m[k]=m[k]||[]).push(i)}for(var k in m){var a=m[k];if(a.length<2)continue;var x=0,y=0,z=0;a.forEach(function(i){x+=N.getX(i);y+=N.getY(i);z+=N.getZ(i)});var l=Math.hypot(x,y,z)||1;a.forEach(function(i){N.setXYZ(i,x/l,y/l,z/l)})}N.needsUpdate=true}
+function use(k){mats.forEach(function(m,i){var o=orig[i];m.map=o.map;m.normalMap=o.normalMap;m.roughnessMap=o.roughnessMap;m.metalnessMap=o.metalnessMap;m.roughness=o.roughness;m.metalness=o.metalness;
+ if(skins[k]){var s=skins[k];m.map=s.map;if(s.normalMap)m.normalMap=s.normalMap;if(s.roughnessMap){m.roughnessMap=s.roughnessMap;m.metalnessMap=null;m.roughness=1;m.metalness=0}else{m.roughness=Math.max(.35,o.roughness||.5);m.metalness=0}}
+ if(m.map)m.map.anisotropy=maxA;m.needsUpdate=true});
+ document.querySelectorAll('#ui [data-s]').forEach(function(b){b.classList.toggle('on',b.dataset.s===k)})}
+fetch('assets/clown.json').then(function(r){return r.json()}).then(function(j){var b=atob(j.b),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+ new THREE.GLTFLoader().parse(u.buffer,'',function(g){fish=g.scene;var box=new THREE.Box3().setFromObject(fish),sz=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3());var s=1.8/Math.max(sz.x,sz.y,sz.z);fish.scale.setScalar(s);fish.position.copy(c).multiplyScalar(-s);var p=new THREE.Group();p.add(fish);S.add(p);
+  fish.traverse(function(o){if(o.isMesh){weld(o.geometry);var m=o.material.clone();orig.push(o.material);mats.push(m);o.material=m}});
+  if(g.animations&&g.animations.length){mixer=new THREE.AnimationMixer(fish);mixer.clipAction(g.animations[0]).play()}
+  use('yellow')})});
+document.querySelectorAll('#ui [data-s]').forEach(function(b){b.onclick=function(){use(b.dataset.s)}});
+document.getElementById('rot').onclick=function(){O.autoRotate=!O.autoRotate;this.textContent='סיבוב: '+(O.autoRotate?'פועל':'עצור')};
+var clk=new THREE.Clock();(function loop(){requestAnimationFrame(loop);var dt=clk.getDelta();if(mixer)mixer.update(dt);O.update();R.render(S,C)})();
+addEventListener('resize',function(){C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)});
+</script></body></html>
