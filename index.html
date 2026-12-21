@@ -854,7 +854,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
   </div>
   <div class="hint" id="privacy"></div>
   <div dir="ltr" style="font:400 9px Rubik,sans-serif;color:#cfefff;opacity:.55;text-align:center;margin-top:6px">Dolphin model: &quot;Model 61A - Bottlenose Dolphin&quot; by DigitalLife3D, CC BY-NC 4.0 · &quot;School Of Fish&quot; by Titanas YT, CC BY 4.0 · &quot;Fan Coral Med&quot; by Valery.Li, CC BY 4.0 · &quot;Animated Crab rigged FREE&quot; by TwilightFox · &quot;Ice Gun&quot; by Andrey Gulev, CC BY 4.0 · &quot;Note book&quot; by Skreater, CC BY 4.0</div>
-  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 21.12 · 01:55</div>
+  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 21.12 · 11:30</div>
 </div></div>
 
 <!-- REGISTER -->
@@ -887,7 +887,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
 <!-- MENU -->
 <div id="menu" class="screen"><div class="wrap mhome">
   <h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1>
-  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 21.12 · 01:55</div>
+  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 21.12 · 11:30</div>
   <h3 class="sec" id="mGradeH">בחרו כיתה</h3>
   <div class="grades">
     <button class="grade g1" data-g="1" type="button"><i class="gl">א</i><div class="tx"><em>כיתה א'</em><span>כפולות 1, 2, 5, 10</span></div></button>
@@ -5911,8 +5911,8 @@ function placeFG(){var tw0=clamp(PF.spacing*.95,1.9,4.4);fgCorals.forEach(functi
 /* ===== אזורי שונית: ככל שמתקדמים, ה-POV נע קדימה בשונית ורואים עוד ויותר מגוון ===== */
 /* v39: the pale grey-white coral (coral_piece) is out; the fan coral cluster in its orange, violet, pink and yellow takes its place from the first level, and comes twice as often */
 /* v41: the 'red' coral (a scan with vertex colours only) showed as a white speckled cone; removed at the user's request */
-var POOL=[['rainbow',0],['aurora',0],['pocillopora',0],['pavona',0],['fan',0],['fan',1]];
-var SZ={rainbow:[2.4,5.6],aurora:[2.4,5.6],pocillopora:[2.6,5.2],pavona:[2.4,4.8],coral_piece:[2.2,4],fan:[1.8,3.6],red:[2,4],curacao:[3.5,8]};
+var POOL=[['rainbow',0],['aurora',0],['pocillopora',0],['pavona',0],['fan',0],['fan',0]],FANS=[];
+var SZ={rainbow:[2.4,5.6],aurora:[2.4,5.6],pocillopora:[2.6,5.2],pavona:[2.4,4.8],coral_piece:[2.2,4],fan:[1.7,3.4],red:[2,4],curacao:[3.5,8]};
 var SINK={rainbow:.22,aurora:.22,pocillopora:.18,pavona:.22,coral_piece:.08,fan:.1,red:.2,curacao:.15};
 var stageG={},curStage=-1,wantStage=0,travel=null,assetsReady=false,farHidden=false,fishRoot=new THREE.Group(),seaTpl=null,kelpTpl=null,rockTpls=[],variantCache={},seaMats={};
 world.add(fishRoot);
@@ -5940,15 +5940,28 @@ function buildStage(s,ahead){if(stageG[s])return stageG[s];ahead=ahead||0;
   var R2=rng(1000+s*97+7),zo=-s*STAGE_D,ah=ahead>=2?.4:ahead===1?.6:1,sc6=Math.min(s,6),lv=perf*(1+.14*sc6)*ah,grow=1+.05*sc6,XS=clamp(innerWidth/innerHeight/1.78,.3,1);
   var pool=POOL.filter(function(p){return p[1]<=s&&assets[p[0]]}).map(function(p){return p[0]});if(!pool.length)return S;
   function pick(){return pool[Math.floor(R2()*pool.length)]}
-  function put(par,name,x,z,mult){var sz=SZ[name],tw=(sz[0]+R2()*(sz[1]-sz[0]))*(mult||1)*grow;coralInst(par,variantOf(name,s),x,z+zo,tw,R2()*6.28,SINK[name])}
+  function put(par,name,x,z,mult){var sz=SZ[name],tw=(sz[0]+R2()*(sz[1]-sz[0]))*(mult||1)*grow,ry=R2()*6.28,nm=name;if(name==='fan'&&FANS.length)nm=FANS[Math.floor(R2()*FANS.length)];coralInst(par,variantOf(nm,s),x,z+zo,tw,ry,SINK[name]);return tw}
   /* v38: from level 3 the reef opens into the open-ocean zone where the whale and the dolphins live: only a few scattered corals, rocky outcrops and kelp beds on open sand, and deep clear water */
-  var oc=oceanZone(s),mid=Math.round(15*lv*(oc?.3:1)),far=Math.round(12*lv*(oc?.2:1)),i;
-  for(i=0;i<mid;i++){var side=i%2?1:-1;put(S.g,pick(),side*(4.6+R2()*14)*XS,-4-R2()*18,1)}
-  for(i=0;i<far;i++){put(S.far,pick(),(R2()-.5)*70*XS,-28-R2()*36,1.5)}
+  var oc=oceanZone(s),mid=Math.round(19*lv*(oc?.3:1)),far=Math.round(15*lv*(oc?.2:1)),i;
+  /* v60: corals grow in patches, the way a reef does: each patch is a few corals of mixed kinds packed together (bigger ones in the middle, smaller at the edges),
+     the patches sit at both sides and in the back, small rocks are set at their edges, and the lane in the middle stays open for the bubbles */
+  S.anch=[];var placed=[];
+  function patch(par,cx,cz,rad,n,mult){var tries=0,got=0;while(got<n&&tries<n*8){tries++;var a2=R2()*6.283,rr=Math.sqrt(R2())*rad,x=cx+Math.cos(a2)*rr,z=cz+Math.sin(a2)*rr*.8;
+      if(Math.abs(x)<4.3*XS&&z>-14)continue;var m2=mult*(1.12-.35*rr/rad),want=(SZ.rainbow[0]+SZ.rainbow[1])/2*.32*m2,ok=true;
+      for(var q=0;q<placed.length;q++){var P=placed[q];if(Math.hypot(P[0]-x,P[1]-z)<(P[2]+want)*.5){ok=false;break}}if(!ok)continue;
+      var tw=put(par,pick(),x,z,m2);placed.push([x,z,tw*.5]);got++}
+    S.anch.push([cx,cz,rad])}
+  /* patches are spread evenly (both sides, front to back) with a little jitter, so the reef reads as one even bed and not as random clumps; the total number of corals stays as before */
+  var np=Math.max(4,Math.round(mid/3)),per=Math.max(3,Math.ceil(mid/np)),j;
+  for(j=0;j<np;j++){var sd=j%2?1:-1,row=Math.floor(j/2),rows=Math.ceil(np/2),fz=(row+.5)/rows;patch(S.g,sd*(6.2+((row*.618)%1)*12+R2()*2.5)*XS,-4-fz*21+(R2()-.5)*3,2.4+R2()*1.6,per,1)}
+  var nf=Math.max(3,Math.round(far/3)),pf=Math.max(3,Math.ceil(far/nf));
+  for(j=0;j<nf;j++){var fx=(j+.5)/nf;patch(S.far,(fx-.5)*68*XS+(R2()-.5)*5,-31-((j*.618)%1)*26-R2()*4,3.2+R2()*2,pf,1.45)}
+  /* a few lone corals between the patches so the reef does not look stamped */
+  for(i=0;i<Math.round(mid*.2);i++){var sd2=R2()<.5?-1:1,lx2=sd2*(5+R2()*16)*XS,lz3=-4-R2()*20;if(Math.abs(lx2)<4.3*XS&&lz3>-14)continue;put(S.g,pick(),lx2,lz3,.85)}
   if(ahead<=1){var FGN=['rainbow','aurora','pocillopora','pavona'];
   [[-.9,3,1.05,.5],[.93,2,1.1,2.2],[.62,8.5,.8,3.3],[-.5,9,.85,1.1]].slice(0,oc?2:4).forEach(function(f,j){var name=FGN[(j+s)%4];if(!assets[name])name=pool[0];
     var inst=coralInst(S.g,variantOf(name,s),0,f[1]+zo,2,f[3],.22),rec={g:inst,a:assets[name],ndc:f[0],z:f[1],s:f[2],stage:s};fgCorals.push(rec);S.fg.push(rec)})}
-  var rn=Math.round((6+2*sc6)*perf*ah*(oc?1.7:1));for(i=0;i<rn;i++){var rsd=R2()<.5?-1:1,rx0=R2(),rz=-3-R2()*52,r=(.6+R2()*1.6)*(1+.1*sc6)*(oc?1.35:1),rx=rsd*(r*1.3+6.5+rx0*26*XS),m=new THREE.Mesh(rockGeo,rockMat2),lz=rz+zo;
+  var rn=Math.round((6+2*sc6)*perf*ah*(oc?1.7:1));for(i=0;i<rn;i++){var rsd=R2()<.5?-1:1,rx0=R2(),rz=-3-R2()*52,r=(.6+R2()*1.6)*(1+.1*sc6)*(oc?1.35:1),rx=rsd*(r*1.3+6.5+rx0*26*XS),m=new THREE.Mesh(rockGeo,rockMat2);if(S.anch&&S.anch.length&&i%2===0){var A=S.anch[i/2%S.anch.length|0],aa=R2()*6.283;rx=A[0]+Math.cos(aa)*(A[2]+r*.6);rz=A[1]+Math.sin(aa)*(A[2]*.8+r*.5);if(Math.abs(rx)<4.3*XS+r&&rz>-14)rx=(rx<0?-1:1)*(4.3*XS+r*1.2)}var lz=rz+zo;
     m.scale.set(r,r*.65,r*.9);m.rotation.y=R2()*6.28;m.position.set(rx,dune(rx,lz)-.35*r*.65,lz);S.g.add(m);S.obs.push({x:rx,z:lz,r:r*1.25,top:m.position.y+r*.65*1.3})}
   if(s>=1){var na=sc6>=4?2:1;for(i=0;i<na;i++){var ax=(i?1:-1)*(15+R2()*8),az=-40-R2()*14+zo,arch=new THREE.Mesh(rockArch(),rockMat);arch.position.set(ax,dune(ax,az)-1.2,az);arch.scale.setScalar(2+R2()*.6);S.g.add(arch);obsBox(S,arch)}}
   var rt=rockTpls.filter(Boolean);if(rt.length){var nl=2+(s%2)+(oc?2:0);for(i=0;i<nl;i++){var T0=rt[(s*2+i+Math.floor(R2()*3))%rt.length],D=(6+R2()*6+(i===0?2:0))*(oc?1.5:1),k=D/T0.md,hw=Math.max(T0.sx,T0.sz)*k*.5,lzr=-(25+hw+R2()*16),side=((s+i)%2?1:-1)*(R2()<.25?-1:1),lx=side*(hw+13+R2()*14),lz2=lzr+zo;
@@ -5981,6 +5994,9 @@ function loadAssets(){
   function ready(){var n=Object.keys(assets).length;if(n){procGroup.visible=false;if(grassMesh&&seaTpl)grassMesh.visible=false;assetsReady=true;curStage=-1;setStage(wantStage,false);try{window.__kflReady=1}catch(e){}}}
   POOL.filter(function(p,i){return POOL.findIndex(function(q){return q[0]===p[0]})===i}).forEach(function(p){go(p[0],function(g){var a=prepCoral(g),n=p[0];
     if(n==='fan'){var FC={Orange:0xff8a40,Violet:0xb565f0,White:0xff6f96,Yellow:0xffcf4a};a.scene.traverse(function(m){if(m.isMesh){var mt=m.material,key=Object.keys(FC).filter(function(k){return(mt.name||'').indexOf(k)>=0})[0]||'Orange';m.material=new THREE.MeshStandardMaterial({color:C(FC[key]),map:mt.map||null,normalMap:mt.normalMap||null,roughness:.8,metalness:0,side:THREE.DoubleSide,envMapIntensity:.3});if(m.geometry&&m.geometry.attributes.color)m.geometry.deleteAttribute('color')}})}
+      /* v60: the fan-coral file holds four separate sea fans side by side. Each one becomes its own coral, placed and sized on its own */
+      if(n==='fan'){a.scene.updateMatrixWorld(true);var fk=0;a.scene.traverse(function(m){if(!m.isMesh)return;var geo=m.geometry.clone();geo.applyMatrix4(m.matrixWorld);geo.computeBoundingBox();var bb=geo.boundingBox,sz=bb.getSize(new THREE.Vector3());
+        var sc=new THREE.Group(),mm=new THREE.Mesh(geo,m.material);mm.frustumCulled=true;sc.add(mm);var nm='fan'+(fk++);assets[nm]={scene:sc,box:bb,w:Math.max(sz.x,sz.z),h:sz.y,minY:bb.min.y,cx:(bb.min.x+bb.max.x)/2,cz:(bb.min.z+bb.max.z)/2};FANS.push(nm)})}
     if(n==='curacao'){/* pillar coral: its photo texture is pale blue-white and read as an untextured white coral. Keep its detail as grey shading and give it a warm coral colour */var cmap=null,cdone=new Map();a.scene.traverse(function(m){if(m.isMesh){var mt=m.material;if(!cdone.has(mt)){var src=mt.map,tx=src;try{if(src&&src.image){if(!cmap){var im=src.image,cw=Math.min(512,im.width||512),ch=Math.min(512,im.height||512),cv=document.createElement('canvas');cv.width=cw;cv.height=ch;var cx=cv.getContext('2d');cx.drawImage(im,0,0,cw,ch);var d=cx.getImageData(0,0,cw,ch),px=d.data,i,sum=0,nn=px.length/4;for(i=0;i<px.length;i+=4)sum+=.3*px[i]+.59*px[i+1]+.11*px[i+2];var mean=sum/nn;for(i=0;i<px.length;i+=4){var l=.3*px[i]+.59*px[i+1]+.11*px[i+2],v=Math.max(60,Math.min(255,205+(l-mean)*1.5));px[i]=px[i+1]=px[i+2]=v}cx.putImageData(d,0,0);cmap=new THREE.CanvasTexture(cv);cmap.flipY=src.flipY;cmap.encoding=src.encoding;cmap.wrapS=src.wrapS;cmap.wrapT=src.wrapT;cmap.anisotropy=src.anisotropy}tx=cmap}}catch(e){console.warn(e)}cdone.set(mt,new THREE.MeshStandardMaterial({color:C(0xe8956b),map:tx||null,roughness:.85,metalness:0,side:THREE.DoubleSide,envMapIntensity:.2}))}m.material=cdone.get(mt)}})}
     assets[n]=a},true)});
   ['rock_a','rock_b','rock_c'].forEach(function(nm,ix){go(nm,function(g){var o=g.scene,b=new THREE.Box3().setFromObject(o),sz=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3());
