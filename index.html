@@ -854,7 +854,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
   </div>
   <div class="hint" id="privacy"></div>
   <div dir="ltr" style="font:400 9px Rubik,sans-serif;color:#cfefff;opacity:.55;text-align:center;margin-top:6px">Dolphin model: &quot;Model 61A - Bottlenose Dolphin&quot; by DigitalLife3D, CC BY-NC 4.0 · &quot;School Of Fish&quot; by Titanas YT, CC BY 4.0 · &quot;Fan Coral Med&quot; by Valery.Li, CC BY 4.0 · &quot;Animated Crab rigged FREE&quot; by TwilightFox · &quot;Ice Gun&quot; by Andrey Gulev, CC BY 4.0 · &quot;Note book&quot; by Skreater, CC BY 4.0</div>
-  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 21.12 · 11:40</div>
+  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 21.12 · 11:50</div>
 </div></div>
 
 <!-- REGISTER -->
@@ -887,7 +887,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
 <!-- MENU -->
 <div id="menu" class="screen"><div class="wrap mhome">
   <h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1>
-  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 21.12 · 11:40</div>
+  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 21.12 · 11:50</div>
   <h3 class="sec" id="mGradeH">בחרו כיתה</h3>
   <div class="grades">
     <button class="grade g1" data-g="1" type="button"><i class="gl">א</i><div class="tx"><em>כיתה א'</em><span>כפולות 1, 2, 5, 10</span></div></button>
@@ -7045,16 +7045,17 @@ var L=Object.keys(set),n=L.length,d=0;if(!n)end();
 L.forEach(function(u){var im=new Image();try{im.fetchPriority='high'}catch(e){}im.onload=im.onerror=function(){if(++d>=n)end()};im.src=u});
 setTimeout(end,3000)})();</script>
 <style>
-/* v61: glass swap badge with depth, see-through body and a shine that passes over it */
-#tools .sw{overflow:hidden;background:
-  radial-gradient(circle at 30% 22%,rgba(255,255,255,.95) 0 7%,rgba(200,248,255,.5) 15%,rgba(255,255,255,0) 32%),
-  radial-gradient(circle at 50% 118%,rgba(130,235,255,.8),rgba(130,235,255,0) 58%),
-  linear-gradient(160deg,rgba(120,220,255,.5),rgba(25,120,205,.6) 55%,rgba(10,62,150,.8));
-  -webkit-backdrop-filter:blur(6px) saturate(1.5);backdrop-filter:blur(6px) saturate(1.5);
-  border:1.5px solid rgba(255,255,255,.88);
-  box-shadow:inset 0 2px 4px rgba(255,255,255,.8),inset 0 -5px 9px rgba(0,40,110,.5),inset 0 0 0 1px rgba(120,220,255,.35),0 4px 10px rgba(0,30,80,.45),0 0 12px rgba(120,220,255,.35)}
-#tools .sw::after{content:'';position:absolute;top:-40%;left:-80%;width:45%;height:180%;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.55),rgba(255,255,255,0));transform:rotate(25deg);animation:swshine 4.2s ease-in-out infinite;pointer-events:none}
-#tools .sw svg{position:relative;z-index:1;filter:drop-shadow(0 1px 1px rgba(0,40,90,.65)) drop-shadow(0 0 3px rgba(180,245,255,.6))}
+/* v61/v62: glass swap badge, on the right corner on every screen, deep blue and see-through, with depth and a passing shine */
+#tools .sw{left:auto!important;right:-14px;overflow:hidden;background:
+  radial-gradient(circle at 70% 22%,rgba(255,255,255,.9) 0 6%,rgba(200,240,255,.38) 14%,rgba(255,255,255,0) 30%),
+  radial-gradient(circle at 50% 120%,rgba(60,170,255,.42),rgba(60,170,255,0) 58%),
+  linear-gradient(200deg,rgba(40,120,235,.16),rgba(8,60,170,.3) 55%,rgba(2,24,90,.5));
+  -webkit-backdrop-filter:blur(5px) saturate(1.6);backdrop-filter:blur(5px) saturate(1.6);
+  border:1.5px solid rgba(190,230,255,.85);
+  box-shadow:inset 0 2px 4px rgba(255,255,255,.6),inset 0 -6px 10px rgba(0,18,80,.55),inset 0 0 0 1px rgba(90,170,255,.35),0 4px 10px rgba(0,20,70,.45),0 0 12px rgba(60,150,255,.35)}
+@media (min-width:621px){#tools .sw{right:-16px}}
+#tools .sw::after{content:'';position:absolute;top:-40%;left:-80%;width:45%;height:180%;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.45),rgba(255,255,255,0));transform:rotate(-25deg);animation:swshine 4.2s ease-in-out infinite;pointer-events:none}
+#tools .sw svg{position:relative;z-index:1;filter:drop-shadow(0 1px 1px rgba(0,20,70,.7)) drop-shadow(0 0 3px rgba(150,210,255,.55))}
 #tools .sw.spin svg{animation:swspin .6s cubic-bezier(.3,1.35,.5,1)}
 @keyframes swspin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
 @keyframes swshine{0%,62%{left:-80%}100%{left:140%}}
