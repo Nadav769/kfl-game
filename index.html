@@ -854,7 +854,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
   </div>
   <div class="hint" id="privacy"></div>
   <div dir="ltr" style="font:400 9px Rubik,sans-serif;color:#cfefff;opacity:.55;text-align:center;margin-top:6px">Dolphin model: &quot;Model 61A - Bottlenose Dolphin&quot; by DigitalLife3D, CC BY-NC 4.0 · &quot;School Of Fish&quot; by Titanas YT, CC BY 4.0 · &quot;Fan Coral Med&quot; by Valery.Li, CC BY 4.0 · &quot;Animated Crab rigged FREE&quot; by TwilightFox · &quot;Ice Gun&quot; by Andrey Gulev, CC BY 4.0 · &quot;Note book&quot; by Skreater, CC BY 4.0</div>
-  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 21.12 · 11:50</div>
+  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 21.12 · 14:20</div>
 </div></div>
 
 <!-- REGISTER -->
@@ -887,7 +887,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
 <!-- MENU -->
 <div id="menu" class="screen"><div class="wrap mhome">
   <h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1>
-  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 21.12 · 11:50</div>
+  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 21.12 · 14:20</div>
   <h3 class="sec" id="mGradeH">בחרו כיתה</h3>
   <div class="grades">
     <button class="grade g1" data-g="1" type="button"><i class="gl">א</i><div class="tx"><em>כיתה א'</em><span>כפולות 1, 2, 5, 10</span></div></button>
@@ -6415,11 +6415,22 @@ var SKINS={basic:[{k:'base',n:'המקורי',c:['#7a5cff','#ff3fb0','#22c3e6'],p
  gold:[{k:'base',n:'זהב',c:['#ffd24a'],p:0},{k:'plat',n:'פלטינה',c:['#dfe5ee'],p:150},{k:'dia',n:'יהלום',c:['#bff3ff'],p:250}]};
 SKINS.teach=SKINS.basic;
 /* v59: colours for the teaching clownfish. 'black' is the black ocellaris from the user's photo, painted onto the same model (assets/skin/clown_black.jpg) */
-SKINS.fish=[{k:'base',n:'כתום (המקורי)',c:['#ff7a1e','#ffffff','#1a1a1a'],p:0},{k:'black',n:'שושנון שחור לבן',c:['#120c14','#eceeff','#8e9bff'],p:200}];
-var fishBlackTex=null,fishMatCache=new Map();
-function fishSkinMat(mt){if(fishMatCache.has(mt))return fishMatCache.get(mt);if(!fishBlackTex){fishBlackTex=new THREE.TextureLoader().load('assets/skin/clown_black.jpg');fishBlackTex.flipY=false;fishBlackTex.encoding=THREE.sRGBEncoding}
-  var c=mt.clone();c.map=fishBlackTex;if(c.color)c.color.setRGB(1,1,1);c.roughness=Math.min(1,Math.max(.35,c.roughness||.5));c.metalness=0;c.needsUpdate=true;fishMatCache.set(mt,c);return c}
-function skinFish(o){if(skinOf('fish')!=='black')return o;o.traverse(function(m){if(!m.isMesh)return;m.material=Array.isArray(m.material)?m.material.map(fishSkinMat):fishSkinMat(m.material)});return o}
+SKINS.fish=[{k:'base',n:'כתום (המקורי)',c:['#ff7a1e','#ffffff','#1a1a1a'],p:0},{k:'black',n:'שושנון שחור לבן',c:['#120c14','#eceeff','#8e9bff'],p:200},{k:'choc',n:'שושנון קלארקי',c:['#3b2810','#f2c900','#f4f8ff'],p:500}];
+/* v63: each fish skin has its own colour map; the chocolate one also has its own bump and gloss maps */
+var FISH_TEX={black:{map:'assets/skin/clown_black.jpg'},choc:{map:'assets/skin/clown_choc.jpg',normal:'assets/skin/clown_choc_n.jpg',rough:'assets/skin/clown_choc_mr.jpg'}};
+var fishTexCache={},fishMatCache=new Map(),fishGeoCache=new Map();
+function fishTex(url,srgb){if(fishTexCache[url])return fishTexCache[url];var t=new THREE.TextureLoader().load(url);t.flipY=false;if(srgb)t.encoding=THREE.sRGBEncoding;try{t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())}catch(e){t.anisotropy=4}fishTexCache[url]=t;return t}
+function fishSkinMat(mt,k){var key=k+'|'+mt.uuid;if(fishMatCache.has(key))return fishMatCache.get(key);var d=FISH_TEX[k];
+  var c=mt.clone();c.map=fishTex(d.map,true);if(c.color)c.color.setRGB(1,1,1);c.metalness=0;
+  if(d.normal){c.normalMap=fishTex(d.normal,false)}
+  if(d.rough){c.roughnessMap=fishTex(d.rough,false);c.metalnessMap=null;c.roughness=1}else{c.roughness=Math.min(1,Math.max(.35,c.roughness||.5))}
+  c.needsUpdate=true;fishMatCache.set(key,c);return c}
+/* smooth shading across the model's texture seams, so the skin shows no hard lines */
+function fishWeld(g){if(fishGeoCache.has(g))return fishGeoCache.get(g);var n=g.clone(),P=n.attributes.position,N=n.attributes.normal;if(!N){fishGeoCache.set(g,g);return g}
+  var acc={},i,k,v;for(i=0;i<P.count;i++){k=P.getX(i).toFixed(3)+','+P.getY(i).toFixed(3)+','+P.getZ(i).toFixed(3);v=acc[k]||(acc[k]=[0,0,0]);v[0]+=N.getX(i);v[1]+=N.getY(i);v[2]+=N.getZ(i)}
+  for(i=0;i<P.count;i++){k=P.getX(i).toFixed(3)+','+P.getY(i).toFixed(3)+','+P.getZ(i).toFixed(3);v=acc[k];var l=Math.hypot(v[0],v[1],v[2])||1;N.setXYZ(i,v[0]/l,v[1]/l,v[2]/l)}
+  N.needsUpdate=true;fishGeoCache.set(g,n);return n}
+function skinFish(o){var k=skinOf('fish');if(!FISH_TEX[k])return o;o.traverse(function(m){if(!m.isMesh)return;if(k==='choc'&&m.geometry)m.geometry=fishWeld(m.geometry);m.material=Array.isArray(m.material)?m.material.map(function(x){return fishSkinMat(x,k)}):fishSkinMat(m.material,k)});return o}
 window.__skinFish=function(o){try{return skinFish(o)}catch(e){return o}};
 SKINS.ice=[{k:'base',n:'המקורי',c:['#ffb21e','#e8502a','#8a3be6'],p:0},{k:'sea',n:'כחול-תכלת-טורקיז',c:['#2f7ae6','#22c3e6','#19d3b4'],p:40,h:[212,190,168]},{k:'night',n:'סגול-שחור-צהוב',c:['#7a2fe0','#1a1a22','#ffd21f'],p:40,h:[275,-1,50]},{k:'rose',n:'ורוד-סגול-אדום',c:['#ff4fb6','#8a3be6','#e8202a'],p:40,h:[325,275,356]},{k:'mint',n:'ירוק-טורקיז-כחול',c:['#2fd47a','#19c9c0','#2f6fe6'],p:40,h:[145,175,222]}];
 window.__skinOf=function(g){return skinOf(g)};
