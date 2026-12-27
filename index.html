@@ -831,8 +831,39 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
 .schpick{font:500 14px Rubik,sans-serif;margin:2px 4px 6px;color:#eaf8ff}
 .schpick b{color:#ffe27a}
 .schrow{display:flex;gap:6px}
-.schrow #rtSchQ{flex:1.6;min-width:0;margin:0}
-.schrow #rtSchCity{flex:1;min-width:0;margin:0}
+.schrow .sq{flex:1.6;min-width:0;margin:0}
+.schrow .scb{flex:1;min-width:0;margin:0;cursor:pointer;font:700 14px Rubik,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(4,22,42,.42)!important;border:1px solid rgba(190,240,255,.4)!important;border-radius:18px!important;text-shadow:var(--tc);box-shadow:inset 0 3px 6px rgba(0,15,35,.4),inset 0 -1px 0 rgba(255,255,255,.12)!important;-webkit-appearance:none;appearance:none}
+.schrow .scb.on{background:rgba(30,150,100,.55)!important}
+.schrow select{flex:1;min-width:0;margin:0}
+.ced .schrow{margin-top:6px}.ced .btn{margin-top:6px}
+.schcity{margin-top:6px;padding:6px;border-radius:12px;background:rgba(0,30,60,.45)}
+.schcity .scq{margin:0 0 6px}
+.schcity .schlist{margin-top:0;max-height:190px}
+.clock{display:flex;align-items:center;gap:10px;margin:8px 0;padding:10px 12px;border-radius:14px;background:rgba(0,40,80,.42);border:1px solid rgba(215,250,255,.4);text-align:right}
+.clock .lk{font-size:20px}
+.clock .ct{flex:1;min-width:0}
+.clock .ct b{display:block;color:#ffe27a;font-size:16px}
+.clock .ct small{display:block;color:#cfeeff;font-size:12.5px}
+.curcls{margin:4px 0 8px;font-size:15px}
+.ccode.sm{font-size:13px;letter-spacing:2px;padding:1px 6px}
+.atb td,.atb th{vertical-align:top;text-align:right}
+.atb tr.adet td{background:rgba(255,255,255,.05)}
+.mini.ok{background:linear-gradient(180deg,rgba(95,245,160,.6),rgba(30,150,100,.6))}
+.help h3.sec{margin:12px 0 4px}.help p{margin:4px 0}
+#pendBox{margin-top:6px}
+table.fit{min-width:0!important}table.fit th,table.fit td{white-space:normal;padding:7px 5px;font-size:13px}
+#tProf details.fold{border:1px solid rgba(200,240,255,.22);border-radius:14px;margin:8px 0;background:rgba(255,255,255,.05);text-align:right}
+#tProf details.fold>summary{cursor:pointer;padding:10px 12px;list-style:none;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#tProf details.fold>summary::-webkit-details-marker{display:none}
+#tProf details.fold>summary:before{content:"◂";display:inline-block;transition:transform .2s;opacity:.8}
+#tProf details.fold[open]>summary:before{transform:rotate(-90deg)}
+#tProf details.fold .fin{padding:0 12px 10px}
+#tProf details.fold.t{background:rgba(0,30,60,.25)}
+#tProf .crow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:7px 8px;margin:5px 0;border-radius:10px;background:rgba(255,255,255,.06)}
+#tProf .cname{font-weight:800}
+#tProf .ccode{direction:ltr;font-family:ui-monospace,Menlo,monospace;font-weight:900;font-size:17px;letter-spacing:3px;color:#ffe27a;background:rgba(0,0,0,.25);padding:2px 8px;border-radius:8px}
+#tProf .cmeta{font-size:12.5px;opacity:.85}
+#tProf .acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
 .schlist{max-height:210px;overflow-y:auto;margin-top:6px;border-radius:12px;background:rgba(0,30,60,.35);-webkit-overflow-scrolling:touch}
 .schlist button{display:block;width:100%;text-align:right;padding:8px 10px;border:0;border-bottom:1px solid rgba(255,255,255,.1);background:none;color:#fff;font:500 14px Rubik,sans-serif;cursor:pointer}
 .schlist button small{display:block;color:#a9dcf5;font-size:12px;font-weight:400}
@@ -855,6 +886,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
     <div class="tabs" id="lTabs"><button class="tab on" data-lt="s" type="button">תלמיד</button><button class="tab" data-lt="t" type="button">מורה</button><button class="tab" data-lt="m" type="button">מנהל</button></div>
     <input class="f" id="uName" maxlength="20" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="כינוי (למשל: דולפין7)">
     <input class="f" id="uPass" type="password" maxlength="32" autocomplete="current-password" placeholder="סיסמה">
+    <input class="f" id="uCode" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="קוד כיתה" style="display:none;direction:ltr;text-align:center;letter-spacing:3px">
     <div id="aSetupRow" style="display:none">
       <input class="f" id="aPass2" type="password" maxlength="32" autocomplete="new-password" placeholder="אימות סיסמה">
       <input class="f" id="aCode" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="קוד התקנה של המערכת">
@@ -865,10 +897,12 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
     <button class="btn alt" id="bGuest" type="button">המשך כאורח</button>
     <div class="hint" id="lHint"></div>
     <div class="err" id="authErr"></div>
+    <div id="pendBox"></div>
+    <button class="linkbtn" id="tHelpA" type="button" style="display:none">עזרה למורה: איך נרשמים ונכנסים</button>
   </div>
   <div class="hint" id="privacy"></div>
   <div dir="ltr" style="font:400 9px Rubik,sans-serif;color:#cfefff;opacity:.55;text-align:center;margin-top:6px">Dolphin model: &quot;Model 61A - Bottlenose Dolphin&quot; by DigitalLife3D, CC BY-NC 4.0 · &quot;School Of Fish&quot; by Titanas YT, CC BY 4.0 · &quot;Fan Coral Med&quot; by Valery.Li, CC BY 4.0 · &quot;Animated Crab rigged FREE&quot; by TwilightFox · &quot;Ice Gun&quot; by Andrey Gulev, CC BY 4.0 · &quot;Note book&quot; by Skreater, CC BY 4.0 · &quot;Pitted Puddled Beach Sand&quot; by -Arthur-, CC BY 4.0 (puddles removed)</div>
-  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 28.12 · 00:00</div>
+  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 28.12 · 00:30</div>
 </div></div>
 
 <!-- REGISTER -->
@@ -883,14 +917,10 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
       <input class="f" id="rsCode" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="קוד כיתה מהמורה (אם יש)" style="letter-spacing:3px;direction:ltr">
     </div>
     <div id="rTea" style="display:none">
+      <button class="linkbtn" id="tHelpR" type="button">עזרה למורה: איך זה עובד</button>
       <input class="f" id="rtName" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="שם מורה (שם המשתמש שלכם)">
-      <input type="hidden" id="rtSchool">
-      <div class="schbox" id="rtSchBox">
-        <div class="schpick" id="rtSchPick">בית הספר: <b>עדיין לא נבחר</b></div>
-        <div class="schrow"><input class="f" id="rtSchQ" maxlength="40" autocomplete="off" spellcheck="false" placeholder="חיפוש בית ספר לפי שם או סמל מוסד"><select class="f" id="rtSchCity" aria-label="מיון לפי עיר"><option value="">מיון לפי עיר</option></select></div>
-        <div class="schlist" id="rtSchList" role="listbox"></div>
-      </div>
-      <select class="f" id="rtGrade" aria-label="כיתה"><option value="1">כיתה א'</option><option value="2">כיתה ב'</option><option value="3">כיתה ג'</option><option value="4">כיתה ד'</option><option value="5">כיתה ה'</option><option value="6">כיתה ו'</option></select>
+      <div class="cmeta" style="text-align:right;margin:4px 4px 2px">הכיתה שלכם: בחרו בית ספר, שכבה ומספר כיתה, ולחצו "שמירת הכיתה"</div>
+      <div id="rtClsBox"></div>
       <input class="f" id="rtMail" type="email" maxlength="80" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="אימייל (לקבלת הודעת האישור)" style="direction:ltr">
       <input class="f" id="rtPass" type="password" maxlength="32" autocomplete="new-password" placeholder="סיסמה (לפחות 4 תווים)">
       <input class="f" id="rtPass2" type="password" maxlength="32" autocomplete="new-password" placeholder="אימות סיסמה">
@@ -906,7 +936,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
 <!-- MENU -->
 <div id="menu" class="screen"><div class="wrap mhome">
   <h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1>
-  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 28.12 · 00:00</div>
+  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 28.12 · 00:30</div>
   <h3 class="sec" id="mGradeH">בחרו כיתה</h3>
   <div class="grades">
     <button class="grade g1" data-g="1" type="button"><i class="gl">א</i><div class="tx"><em>כיתה א'</em><span>כפולות 1, 2, 5, 10</span></div></button>
@@ -5154,18 +5184,18 @@ function checkStaff(st,pw){var k=staffKey(st.name);
 function genCode(){var c,i=0;do{c='';for(var j=0;j<5;j++)c+=CODE_AL.charAt(Math.floor(Math.random()*CODE_AL.length));i++}while(DB.classes[c]&&i<300);return c}
 function normCode(s){return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
 function addClass(tk,g,label){var c=genCode();DB.classes[c]={code:c,t:tk,g:g,n:label||'',created:Date.now(),v:Date.now()};return c}
-function classesOf(tk){return Object.keys(DB.classes).map(function(c){return DB.classes[c]}).filter(function(c){return c.t===tk}).sort(function(a,b){return a.created-b.created})}
-function className(c){return "כיתה "+GR[c.g]+"'"+(c.n?' · '+c.n:'')}
+function classesOf(tk){return Object.keys(DB.classes).map(function(c){return DB.classes[c]}).filter(function(c){return c&&c.t===tk&&clsStatus(c)==='approved'&&c.code}).sort(function(a,b){return a.created-b.created})}
+function className(c){return "כיתה "+GR[c.g]+"'"+(+c.num?c.num:'')+(c.n?' · '+c.n:'')}
 function adminExists(){return Object.keys(DB.staff).some(function(k){return DB.staff[k].role==='admin'})}
 function setErr(t,good){$('authErr').textContent=t||'';$('authErr').style.color=good?'#5ff5a0':''}
 function setRErr(t,good){$('regErr').textContent=t||'';$('regErr').style.color=good?'#5ff5a0':''}
 function busy(btn,on){btn.disabled=!!on;btn.style.opacity=on?.6:''}
-function ltab(m){lt=m;clearInterval(pendTimer);setErr('');$('uPass').value='';
+function ltab(m){lt=m;clearInterval(pendTimer);setErr('');$('uPass').value='';$('uCode').style.display=m==='t'?'':'none';$('tHelpA').style.display=m==='t'?'':'none';$('pendBox').innerHTML='';
   Array.prototype.forEach.call(document.querySelectorAll('#lTabs .tab'),function(b){b.classList.toggle('on',b.dataset.lt===m)});
   $('uName').placeholder=m==='s'?'כינוי (למשל: דולפין7)':m==='t'?'שם המורה (שם המשתמש)':'שם משתמש של המנהל';
   var setup=m==='m'&&!adminExists(),link=m==='m'&&!setup&&adminNeedsLink();$('aSetupRow').style.display=setup||link?'block':'none';$('aPass2').style.display=link?'none':'';
   $('bLogin').textContent=setup?'יצירת חשבון מנהל וכניסה':'כניסה';$('bReg').style.display=m==='m'?'none':'';
-  $('lHint').textContent=m==='s'?'בחרו כינוי ולא שם מלא. אל תשתמשו בסיסמה שיש לכם במקום אחר.':m==='t'?'מורה חדש? לחצו "הרשמה חדשה" ובחרו "מורה". אפשר להיכנס רק אחרי שהמנהל אישר.':(setup?'פעם ראשונה: יצירת חשבון המנהל דורשת את קוד ההתקנה של המערכת.':link?'חיבור חשבון המנהל לענן: הזינו פעם אחת את קוד ההתקנה.':'כניסה למנהל המערכת.')}
+  $('lHint').textContent=m==='s'?'בחרו כינוי ולא שם מלא. אל תשתמשו בסיסמה שיש לכם במקום אחר.':m==='t'?'מורים נכנסים עם שם משתמש, סיסמה וקוד כיתה. מורה חדש? לחצו "הרשמה חדשה" ובחרו "מורה".':(setup?'פעם ראשונה: יצירת חשבון המנהל דורשת את קוד ההתקנה של המערכת.':link?'חיבור חשבון המנהל לענן: הזינו פעם אחת את קוד ההתקנה.':'כניסה למנהל המערכת.')}
 $('lTabs').addEventListener('click',function(e){var b=e.target.closest('[data-lt]');if(b)ltab(b.dataset.lt)});
 $('uShow').onchange=function(){var t=$('uShow').checked?'text':'password';$('uPass').type=t;$('aPass2').type=t};
 function readCreds(){var n=$('uName').value.trim().replace(/\s+/g,' '),p=$('uPass').value,max=lt==='s'?16:20;
@@ -5178,13 +5208,16 @@ $('bLogin').onclick=function(){setErr('');var c=readCreds();if(!c)return;busy($(
 function loginStudent(c){var u=DB.users[c.k];
   if(!u||u.guest||u.admin){setErr('לא נמצא משתמש בשם הזה. אפשר ללחוץ על "הרשמה חדשה"');return}
   hashPwAny(c.n,c.p,u.hash).then(function(h){if(h!==u.hash){setErr('הסיסמה שגויה');return}stuAuth={k:c.k,p:String(c.p)};u.visits++;u.last=Date.now();u.device=device();me=u;saveSoon();enterMenu()},function(){setErr('הדפדפן לא מצליח לבדוק סיסמה (נדרש חיבור מאובטח)')})}
-function loginTeacher(c){var k=staffKey(c.n),st=DB.staff[k];
+function loginTeacher(c){var k=staffKey(c.n),st=DB.staff[k];$('pendBox').innerHTML='';
   if(!st||st.role!=='teacher'){setErr('לא נמצא מורה בשם הזה. אפשר להירשם כמורה דרך "הרשמה חדשה"');return}
   checkStaff(st,c.p).then(function(ok){if(!ok){setErr('שם משתמש או סיסמה שגויים');return}
-    if(st.status==='pending'){setErr('הבקשה שלכם ממתינה לאישור המנהל. המסך יתעדכן אוטומטית כשהיא תאושר.');
-      clearInterval(pendTimer);if(SYNC)pendTimer=setInterval(function(){pullNow().then(function(){var s=DB.staff[k];if(s&&s.status==='approved'){clearInterval(pendTimer);setErr('הבקשה אושרה! לחצו "כניסה" כדי להיכנס.',true)}else if(s&&s.status!=='pending'){clearInterval(pendTimer);setErr('הבקשה נדחתה. פנו למנהל.')}},function(){})},7000);return}
+    if(st.status==='pending'){setErr('הבקשה שלכם ממתינה לאישור המנהל. עד האישור אפשר לתקן כאן את פרטי הכיתה עם ✏️.',true);pendBox(k);
+      clearInterval(pendTimer);if(SYNC)pendTimer=setInterval(function(){pullNow().then(function(){var s=DB.staff[k];if(s&&s.status==='approved'){clearInterval(pendTimer);$('pendBox').innerHTML='';var cs=classesOf(k);setErr('הבקשה אושרה!'+(cs.length?' קוד הכיתה שלכם: '+cs[0].code+'. הזינו אותו בשדה "קוד כיתה" ולחצו "כניסה".':' לחצו "כניסה".'),true);if(cs.length)$('uCode').value=cs[0].code}else if(s&&s.status!=='pending'){clearInterval(pendTimer);$('pendBox').innerHTML='';setErr('הבקשה נדחתה. פנו למנהל.')}},function(){})},7000);return}
     if(st.status!=='approved'){setErr('הבקשה נדחתה או שהחשבון הושעה. פנו למנהל');return}
-    st.last=Date.now();st.v=Date.now();saveSoon();openTeacher(st,k)},function(){setErr('הדפדפן לא תומך בהצפנה במצב הזה')})}
+    var code=normCode($('uCode').value),cl=code&&DB.classes[code];
+    if(!code){setErr('הזינו גם את קוד הכיתה. כל כיתה שלכם מקבלת קוד משלה, והוא מופיע באימייל האישור ובפרופיל.');return}
+    if(!cl||cl.t!==k||clsStatus(cl)!=='approved'){setErr('קוד הכיתה לא שייך לחשבון שלכם. בדקו את הקוד ונסו שוב.');return}
+    st.last=Date.now();st.v=Date.now();saveSoon();curCls=code;openTeacher(st,k)},function(){setErr('הדפדפן לא תומך בהצפנה במצב הזה')})}
 function loginAdmin(c){var k=staffKey(c.n),setup=!adminExists();
   if(c.p.length<6){setErr('סיסמת מנהל: לפחות 6 תווים');return}
   if(setup){if(c.p!==$('aPass2').value){setErr('האימות לא תואם לסיסמה');return}
@@ -5195,7 +5228,7 @@ function loginAdmin(c){var k=staffKey(c.n),setup=!adminExists();
     if(!adminNeedsLink()){st.last=Date.now();enterAsAdmin(st,k);return}
     var code=$('aCode').value;return setupOk(code).then(function(ok2){if(!ok2){sessAuth=null;setErr('כדי לחבר את חשבון המנהל לענן צריך את קוד ההתקנה');return}setupCode=normSetup(code);$('aCode').value='';st.last=Date.now();enterAsAdmin(st,k);syncSoon()})}).catch(function(){setErr('הדפדפן לא תומך בהצפנה במצב הזה')})}
 function enterAsAdmin(st,k){var uk='@'+k,u=DB.users[uk];if(!u){u=newUser(st.name,'',false);u.admin=true;DB.users[uk]=u}u.admin=true;u.staffKey=k;u.last=Date.now();me=u;saveNow();enterMenu()}
-['uName','uPass','aPass2','aCode'].forEach(function(id){$(id).addEventListener('keydown',function(e){if(e.key==='Enter')$('bLogin').click()})});
+['uName','uPass','uCode','aPass2','aCode'].forEach(function(id){$(id).addEventListener('keydown',function(e){if(e.key==='Enter')$('bLogin').click()})});
 $('bGuest').onclick=function(){setErr('');var k,n,i=0;do{n='אורח '+rnd(1000,9999);k=n.toLowerCase();i++}while(DB.users[k]&&i<50);
   var u=newUser(n,'',true);DB.users[k]=u;me=u;pruneGuests();saveNow();enterMenu()};
 function pruneGuests(){var g=Object.keys(DB.users).filter(function(k){return DB.users[k].guest}).sort(function(a,b){return DB.users[a].last-DB.users[b].last});while(g.length>60){delete DB.users[g.shift()]}}
@@ -5203,12 +5236,15 @@ function logout(){flushSession(true);try{if(SYNC){clearTimeout(saveT);try{localS
 
 /* ----- הרשמה ----- */
 function rtab(m){rgm=m;setRErr('');Array.prototype.forEach.call(document.querySelectorAll('#rTabs .tab'),function(b){b.classList.toggle('on',b.dataset.rt===m)});
-  $('rStu').style.display=m==='s'?'block':'none';$('rTea').style.display=m==='t'?'block':'none';if(m==='t')schLoad();
+  $('rStu').style.display=m==='s'?'block':'none';$('rTea').style.display=m==='t'?'block':'none';if(m==='t'&&!regInit)regClsInit();
   $('bRegGo').textContent=m==='s'?'הרשמה והתחלה':'שליחת בקשת הרשמה למנהל';
   $('rHint').textContent=m==='s'?'יש לכם קוד כיתה מהמורה? הזינו אותו, ותשובצו לכיתה ולמורה שלכם. בלי קוד אפשר להירשם בלי כיתה.':'הבקשה נשלחת למנהל. אחרי שיאשר אותה תקבלו הודעה באפליקציה ובאימייל, ובפרופיל יופיע קוד הכיתה שתמסרו לתלמידים.'}
 $('rTabs').addEventListener('click',function(e){var b=e.target.closest('[data-rt]');if(b)rtab(b.dataset.rt)});
-$('bReg').onclick=function(){['rsName','rsPass','rsCode','rtName','rtMail','rtPass','rtPass2'].forEach(function(i){$(i).value=''});$('rShow').checked=false;$('rShow').onchange();rtab(lt==='t'?'t':'s');show('reg')};
+$('bReg').onclick=function(){['rsName','rsPass','rsCode','rtName','rtMail','rtPass','rtPass2'].forEach(function(i){$(i).value=''});$('rShow').checked=false;$('rShow').onchange();regInit=false;rtab(lt==='t'?'t':'s');show('reg')};
 $('rBack').onclick=function(){show('auth')};
+$('uCode').addEventListener('input',function(){this.value=this.value.toUpperCase()});
+$('tHelpA').onclick=function(){openTeacherHelp(function(){show('auth')})};
+$('tHelpR').onclick=function(){openTeacherHelp(function(){show('reg')})};
 $('rShow').onchange=function(){var t=$('rShow').checked?'text':'password';['rsPass','rtPass','rtPass2'].forEach(function(i){$(i).type=t})};
 $('bRegGo').onclick=function(){setRErr('');if(rgm==='s')regStudent();else regTeacher()};
 function regStudent(){var n=$('rsName').value.trim().replace(/\s+/g,' '),p=$('rsPass').value,code=normCode($('rsCode').value),k=n.toLowerCase();
@@ -5218,40 +5254,97 @@ function regStudent(){var n=$('rsName').value.trim().replace(/\s+/g,' '),p=$('rs
   busy($('bRegGo'),true);
   ensureFresh(function(){busy($('bRegGo'),false);
     if(DB.users[k]){setRErr('הכינוי כבר תפוס. בחרו כינוי אחר');return}
-    var cls=null;if(code){cls=DB.classes[code];if(!cls){setRErr('קוד הכיתה לא נמצא. בדקו מול המורה');return}
+    var cls=null;if(code){cls=DB.classes[code];if(cls&&(clsStatus(cls)!=='approved'||cls.code!==code))cls=null;if(!cls){setRErr('קוד הכיתה לא נמצא. בדקו מול המורה');return}
       var st=DB.staff[cls.t];if(!st||st.status!=='approved'){setRErr('המורה של הכיתה הזו עדיין לא אושר על ידי המנהל');return}}
     hashPw(n,p).then(function(h){var u=newUser(n,h,false);if(cls){u.grade=cls.g;u.teacher=cls.t;u.code=cls.code}u.v=Date.now();DB.users[k]=u;me=u;stuAuth={k:k,p:String(p)};saveNow();enterMenu()},function(){setRErr('הדפדפן לא תומך בהצפנה במצב הזה')})})}
-/* v66: elementary schools from the Ministry of Education list (assets/schools.json: [code, name, city, kind]).
-   The teacher searches by name or institution code; the city button narrows the list to one city, and then only that city's schools are found */
-var SCH=null,schPick=null,schLoading=false;
+/* v67: school picker (search by name or institution number; a city button with its own search), the class editor, class requests */
+var SCH=null,schLoading=false,schWait=[];
 function schNorm(t){return String(t||'').replace(/["'״׳`\-–.,()]/g,'').replace(/\s+/g,' ').trim().toLowerCase()}
-function schLoad(){if(SCH||schLoading)return;schLoading=true;$('rtSchList').innerHTML='<div class="schn">טוען את רשימת בתי הספר…</div>';
+function schFlush(ok){var w=schWait;schWait=[];w.forEach(function(f){try{f(ok)}catch(e){}})}
+function schLoad(cb){if(cb)schWait.push(cb);if(SCH){schFlush(true);return}if(schLoading)return;schLoading=true;
   fetch('assets/schools.json').then(function(r){return r.json()}).then(function(a){SCH=a.map(function(x){return{c:String(x[0]),n:x[1],t:x[2],k:x[3]||'',q:schNorm(x[1])}});
-    var cs={};SCH.forEach(function(x){cs[x.t]=1});var sel=$('rtSchCity');Object.keys(cs).sort(function(a,b){return a.localeCompare(b,'he')}).forEach(function(c){var o=document.createElement('option');o.value=c;o.textContent=c;sel.appendChild(o)});schRender()},
-   function(){schLoading=false;$('rtSchList').innerHTML='<div class="schn">לא הצלחנו לטעון את רשימת בתי הספר. בדקו את החיבור ונסו שוב.</div>'})}
-function schRender(){var L=$('rtSchList');if(!SCH)return;var q=schNorm($('rtSchQ').value),city=$('rtSchCity').value,dig=/^\d+$/.test(q);
-  var res=SCH.filter(function(x){if(city&&x.t!==city)return false;if(!q)return true;return dig?x.c.indexOf(q)===0:(x.q.indexOf(q)>=0)});
-  var MAX=city?400:120,h=res.slice(0,MAX).map(function(x){return '<button type="button" role="option" data-sc="'+x.c+'"'+(schPick&&schPick.c===x.c?' class="on"':'')+'>'+esc(x.n)+'<small>'+esc(x.t)+' · סמל מוסד '+x.c+(x.k?' · '+esc(x.k):'')+'</small></button>'}).join('');
-  if(!res.length)h='<div class="schn">'+(city?'לא נמצא בית ספר כזה ב'+esc(city)+'. בדקו את העיר שנבחרה.':'לא נמצא בית ספר יסודי בשם או בסמל הזה.')+'</div>';
-  else if(res.length>MAX)h+='<div class="schn">ועוד '+(res.length-MAX)+' בתי ספר. כתבו עוד כמה אותיות או בחרו עיר.</div>';
-  L.innerHTML=h}
-$('rtSchQ').addEventListener('focus',schLoad);$('rtSchQ').addEventListener('input',schRender);$('rtSchCity').addEventListener('focus',schLoad);$('rtSchCity').addEventListener('change',function(){schLoad();schRender()});
-$('rtSchList').addEventListener('click',function(e){var b=e.target.closest('[data-sc]');if(!b||!SCH)return;var c=b.dataset.sc;schPick=SCH.filter(function(x){return x.c===c})[0]||null;if(!schPick)return;
-  $('rtSchool').value=schPick.n;$('rtSchPick').innerHTML='בית הספר: <b>'+esc(schPick.n)+'</b> · '+esc(schPick.t)+' · סמל '+schPick.c;schRender();tone(880,'sine',.08,.03)});
-function regTeacher(){var n=$('rtName').value.trim().replace(/\s+/g,' '),k=staffKey(n),p=$('rtPass').value,g=+$('rtGrade').value,mail=$('rtMail').value.trim(),school=$('rtSchool').value.trim().replace(/\s+/g,' ');
+    var cs={};SCH.forEach(function(x){cs[x.t]=1});SCH.cities=Object.keys(cs).sort(function(a,b){return a.localeCompare(b,'he')});schFlush(true)},
+   function(){schLoading=false;schFlush(false)})}
+function schPicker(host,init,onPick){var st={pick:init&&init.c?init:null,city:init&&init.c&&init.t?init.t:''};
+  host.innerHTML='<div class="schbox"><div class="schpick"></div><div class="schrow"><input class="f sq" maxlength="40" autocomplete="off" spellcheck="false" placeholder="🔍 חיפוש בית ספר לפי שם או סמל מוסד"><button class="f scb" type="button">מיון לפי עיר ▾</button></div>'
+   +'<div class="schcity" style="display:none"><input class="f scq" maxlength="30" autocomplete="off" spellcheck="false" placeholder="🔍 חיפוש יישוב לפי שם"><div class="schlist scl"></div></div>'
+   +'<div class="schlist srl" role="listbox"><div class="schn">טוען את רשימת בתי הספר…</div></div></div>';
+  var P=host.querySelector('.schpick'),Q=host.querySelector('.sq'),CB=host.querySelector('.scb'),CP=host.querySelector('.schcity'),CQ=host.querySelector('.scq'),CL=host.querySelector('.scl'),RL=host.querySelector('.srl');
+  function lab(){P.innerHTML=st.pick?'בית הספר: <b>'+esc(st.pick.n)+'</b> · '+esc(st.pick.t||'')+' · סמל מוסד '+esc(st.pick.c):'בית הספר: <b>עדיין לא נבחר</b>';CB.textContent=(st.city||'מיון לפי עיר')+' ▾';CB.classList.toggle('on',!!st.city)}
+  function cities(){if(!SCH)return;var q=schNorm(CQ.value),L=SCH.cities.filter(function(c){return !q||schNorm(c).indexOf(q)>=0});
+    CL.innerHTML=(q?'':'<button type="button" data-cy="">כל הערים</button>')+L.map(function(c){return '<button type="button" data-cy="'+esc(c)+'"'+(c===st.city?' class="on"':'')+'>'+esc(c)+'</button>'}).join('')+(L.length?'':'<div class="schn">לא נמצא יישוב בשם הזה.</div>')}
+  function res(){if(!SCH)return;var q=schNorm(Q.value),city=st.city,dig=/^\d+$/.test(q);
+    var r=SCH.filter(function(x){if(city&&x.t!==city)return false;if(!q)return true;return dig?x.c.indexOf(q)===0:(x.q.indexOf(q)>=0)});
+    var MAX=city?400:120,h=r.slice(0,MAX).map(function(x){return '<button type="button" role="option" data-sc="'+x.c+'"'+(st.pick&&st.pick.c===x.c?' class="on"':'')+'>'+esc(x.n)+'<small>'+esc(x.t)+' · סמל מוסד '+x.c+(x.k?' · '+esc(x.k):'')+'</small></button>'}).join('');
+    if(!r.length)h='<div class="schn">'+(city?'לא נמצא בית ספר כזה ב'+esc(city)+'. בדקו את העיר שנבחרה.':'לא נמצא בית ספר יסודי בשם או בסמל הזה.')+'</div>';
+    else if(r.length>MAX)h+='<div class="schn">ועוד '+(r.length-MAX)+' בתי ספר. כתבו עוד כמה אותיות או בחרו עיר.</div>';
+    RL.innerHTML=h}
+  Q.addEventListener('input',res);Q.addEventListener('focus',function(){CP.style.display='none'});
+  CB.onclick=function(){var open=CP.style.display==='none';CP.style.display=open?'':'none';if(open){CQ.value='';cities();setTimeout(function(){try{CQ.focus()}catch(e){}},30)}};
+  CQ.addEventListener('input',cities);
+  CL.addEventListener('click',function(e){var b=e.target.closest('[data-cy]');if(!b)return;st.city=b.dataset.cy;CP.style.display='none';lab();res()});
+  RL.addEventListener('click',function(e){var b=e.target.closest('[data-sc]');if(!b||!SCH)return;var c=b.dataset.sc;st.pick=SCH.filter(function(x){return x.c===c})[0]||null;lab();res();tone(880,'sine',.08,.03);if(onPick)onPick(st.pick)});
+  lab();schLoad(function(ok){if(!ok){RL.innerHTML='<div class="schn">לא הצלחנו לטעון את רשימת בתי הספר. בדקו את החיבור ונסו שוב.</div>';return}res()});
+  return{get:function(){return st.pick}}}
+var NUMOPTS=(function(){var h='<option value="">מספר הכיתה</option>';for(var i=1;i<=15;i++)h+='<option value="'+i+'">'+i+'</option>';return h+'<option value="0">כיתה אחת בשכבה (בלי מספר)</option>'})();
+function gradeOpts(){var h='<option value="">שכבה</option>';for(var g=1;g<=6;g++)h+='<option value="'+g+'">כיתה '+GR[g]+"'</option>";return h}
+/* the editor: school + grade + class number, and a save button */
+function clsEditor(host,init,o){host.innerHTML='<div class="ced"><div class="cedsch"></div><div class="schrow"><select class="f cg" aria-label="שכבה">'+gradeOpts()+'</select><select class="f cn" aria-label="מספר הכיתה">'+NUMOPTS+'</select></div><div class="err cer"></div><button class="btn cbs" type="button">'+esc(o.btn)+'</button></div>';
+  var pk=schPicker(host.querySelector('.cedsch'),init&&init.schoolId?{c:String(init.schoolId),n:init.school||'',t:init.schoolCity||''}:null),G_=host.querySelector('.cg'),N_=host.querySelector('.cn'),E_=host.querySelector('.cer');
+  if(init){G_.value=init.g?String(init.g):'';N_.value=init.num!=null&&init.num!==''?String(init.num):''}
+  host.querySelector('.cbs').onclick=function(){var p=pk.get(),g=+G_.value,num=N_.value;E_.textContent='';
+    if(!p){E_.textContent='נא לבחור את בית הספר מהרשימה';return}if(!g){E_.textContent='נא לבחור שכבה';return}if(num===''){E_.textContent='נא לבחור את מספר הכיתה';return}
+    var r=o.onSave({school:p.n,schoolId:p.c,schoolCity:p.t,g:g,num:+num});if(r)E_.textContent=r}}
+/* a saved class shows as a locked card with an edit button */
+function clsLocked(host,v,onEdit){host.innerHTML='<div class="clock"><span class="lk">🔒</span><div class="ct"><b>'+esc(className(v))+'</b><small>'+esc(v.school||'')+(v.schoolCity?' · '+esc(v.schoolCity):'')+(v.schoolId?' · סמל מוסד '+esc(v.schoolId):'')+'</small></div>'+(onEdit?'<button class="mini cede" type="button">✏️ עריכה</button>':'')+'</div>';
+  if(onEdit)host.querySelector('.cede').onclick=onEdit}
+function clsStatus(c){return c&&c.status||'approved'}
+function reqsOf(tk){return Object.keys(DB.classes).filter(function(k){var c=DB.classes[k];return c&&c.t===tk&&clsStatus(c)!=='approved'}).map(function(k){var c=DB.classes[k];c.id=k;return c}).sort(function(a,b){return b.created-a.created})}
+function pendingReq(tk){return reqsOf(tk).filter(function(c){return clsStatus(c)==='pending'})[0]||null}
+function newReqKey(){var a='abcdefghijkmnpqrstuvwxyz23456789',k;do{k='P';for(var i=0;i<10;i++)k+=a.charAt(Math.floor(Math.random()*a.length))}while(DB.classes[k]);return k}
+function dupCls(tk,v,skip){return Object.keys(DB.classes).some(function(k){var c=DB.classes[k];return k!==skip&&c&&c.t===tk&&clsStatus(c)!=='rejected'&&String(c.schoolId||'')===String(v.schoolId)&&c.g===v.g&&(+c.num||0)===(+v.num||0)})}
+function requestClass(tk,v){if(pendingReq(tk))return 'כבר יש לכם בקשה שממתינה לאישור. אפשר לשלוח בקשה חדשה אחרי שהמנהל יאשר אותה.';if(dupCls(tk,v))return 'הכיתה הזו כבר קיימת אצלכם בבית הספר הזה';
+  var k=newReqKey(),now=Date.now();DB.classes[k]={id:k,code:'',t:tk,g:v.g,num:v.num,n:'',school:v.school,schoolId:v.schoolId,schoolCity:v.schoolCity,status:'pending',created:now,v:now};saveNow();return ''}
+function editReq(k,v){var c=DB.classes[k];if(!c||clsStatus(c)!=='pending')return 'אפשר לערוך רק בקשה שעדיין ממתינה לאישור';if(dupCls(c.t,v,k))return 'הכיתה הזו כבר קיימת אצלכם בבית הספר הזה';
+  c.g=v.g;c.num=v.num;c.school=v.school;c.schoolId=v.schoolId;c.schoolCity=v.schoolCity;c.v=Date.now();var st=DB.staff[c.t];if(st&&st.status==='pending'){st.school=v.school;st.schoolId=v.schoolId;st.schoolCity=v.schoolCity;st.v=Date.now()}saveNow();return ''}
+function approveReq(k){var r=DB.classes[k];if(!r||clsStatus(r)!=='pending')return '';var st=DB.staff[r.t];if(!st)return '';var code=genCode(),now=Date.now();
+  DB.classes[code]={code:code,t:r.t,g:r.g,num:r.num,n:r.n||'',school:r.school,schoolId:r.schoolId,schoolCity:r.schoolCity,status:'approved',created:r.created||now,approvedAt:now,v:now};
+  delRec('c',k);if(st.status!=='approved')setStaffStatus(r.t,'approved');else{saveNow();postApprove(st,r.t)}return code}
+function rejectReq(k){var r=DB.classes[k];if(!r)return;r.status='rejected';r.v=Date.now();var st=DB.staff[r.t];if(st&&st.status==='pending')setStaffStatus(r.t,'rejected');else saveNow()}
+/* sign-up: the class is saved first and shows locked, with an edit button */
+var regCls=null,regLocked=false,regInit=false;
+function regClsInit(){regCls=null;regLocked=false;regInit=true;regClsEdit()}
+function regClsEdit(){regLocked=false;clsEditor($('rtClsBox'),regCls,{btn:'שמירת הכיתה',onSave:function(v){regCls=v;regLocked=true;clsLocked($('rtClsBox'),regCls,regClsEdit);return ''}})}
+function regTeacher(){var n=$('rtName').value.trim().replace(/\s+/g,' '),k=staffKey(n),p=$('rtPass').value,mail=$('rtMail').value.trim();
   if(!okStaffName(n)){setRErr('שם המורה: 2 עד 20 תווים (אותיות, ספרות, רווח, מקף או קו תחתון)');return}
-  if(!schPick&&!SCH&&!schLoading){school=$('rtSchQ').value.trim().replace(/\s+/g,' ')}
-  if(schPick?school.length<2:(SCH||schLoading||school.length<2)){setRErr('נא לבחור את בית הספר מהרשימה');return}
+  if(!regCls||!regLocked){setRErr('בחרו בית ספר, שכבה ומספר כיתה, ולחצו "שמירת הכיתה"');return}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)){setRErr('נא להזין כתובת אימייל תקינה');return}
   if(p.length<4){setRErr('הסיסמה צריכה להיות לפחות 4 תווים');return}
   if(p!==$('rtPass2').value){setRErr('האימות לא תואם לסיסמה. אפשר לסמן "הצג סיסמה" ולבדוק');return}
   busy($('bRegGo'),true);
   ensureFresh(function(){busy($('bRegGo'),false);
     if(DB.staff[k]){setRErr('שם המורה כבר קיים. בחרו שם אחר או היכנסו');return}
-    mkStaff(n,'teacher',p,'pending',{email:mail,school:school,schoolId:schPick?schPick.c:'',schoolCity:schPick?schPick.t:'',notified:false}).then(function(st){DB.staff[k]=st;addClass(k,g,'');saveNow();
+    mkStaff(n,'teacher',p,'pending',{email:mail,school:regCls.school,schoolId:regCls.schoolId,schoolCity:regCls.schoolCity,notified:false}).then(function(st){DB.staff[k]=st;requestClass(k,regCls);saveNow();
       $('rTea').style.display='none';$('bRegGo').style.display='none';$('rHint').textContent='';
-      setRErr('הבקשה נשלחה למנהל. כשתאושר תקבלו הודעה באפליקציה ובאימייל, ובפרופיל המורה יופיע קוד הכיתה.',true);
+      setRErr('הבקשה נשלחה למנהל. עד שהיא תאושר אפשר לתקן את פרטי הכיתה: נכנסים כמורה עם שם המשתמש והסיסמה ולוחצים על ✏️. כשהבקשה תאושר תקבלו את קוד הכיתה באימייל ובאפליקציה.',true);
       $('rBack').textContent='← לכניסה כמורה';$('rBack').onclick=function(){$('rBack').textContent='← חזרה לכניסה';$('rBack').onclick=function(){show('auth')};$('bRegGo').style.display='';ltab('t');$('uName').value=n;show('auth')}},function(){setRErr('הדפדפן לא תומך בהצפנה במצב הזה')})})}
+/* the pending request of a teacher who is still waiting: shown on the sign-in screen, editable until it is approved */
+function pendBox(k){var h=$('pendBox'),r=reqsOf(k)[0];h.innerHTML='';if(!r)return;
+  if(clsStatus(r)==='rejected'){h.innerHTML='<div class="arow">הבקשה ל'+esc(className(r))+' נדחתה על ידי המנהל.</div>';return}
+  var w=document.createElement('div');h.appendChild(w);
+  var lock=function(){clsLocked(w,r,function(){clsEditor(w,r,{btn:'שמירת השינויים',onSave:function(v){var e=editReq(r.id,v);if(e)return e;lock();setErr('פרטי הכיתה עודכנו. הבקשה עדיין ממתינה לאישור המנהל.',true);return ''}})})};lock()}
+/* help for teachers and the admin */
+function teacherHelpHtml(){return '<h2>עזרה למורה</h2><div class="card help" style="text-align:right;line-height:1.75">'
+ +'<h3 class="sec">1. הרשמה (פעם אחת)</h3><p>במסך הכניסה לוחצים "הרשמה חדשה" ובוחרים "מורה". ממלאים שם משתמש, ובוחרים את בית הספר מהרשימה: אפשר לחפש לפי שם או לפי סמל מוסד, ואפשר ללחוץ על "מיון לפי עיר" ולחפש את העיר בזכוכית המגדלת. אחר כך בוחרים שכבה ומספר כיתה ולוחצים <b>"שמירת הכיתה"</b>.</p><p>הכיתה ננעלת 🔒. טעיתם בבית הספר או בכיתה? לוחצים על <b>✏️ עריכה</b>, מתקנים ושומרים שוב. בסוף ממלאים אימייל וסיסמה ולוחצים "שליחת בקשת הרשמה למנהל".</p>'
+ +'<h3 class="sec">2. עד שהמנהל מאשר</h3><p>אי אפשר עדיין להיכנס למשחק. אפשר להיכנס למסך הכניסה עם שם המשתמש והסיסמה, לראות את הבקשה, ולתקן את פרטי הכיתה עם ✏️, כל עוד היא לא אושרה.</p>'
+ +'<h3 class="sec">3. קוד הכיתה</h3><p>כשהמנהל מאשר, המערכת יוצרת לכיתה <b>קוד כיתה</b> של 5 תווים. הקוד נשלח לאימייל, מופיע בפרופיל שלכם וגם אצל המנהל. את הקוד מוסרים לתלמידים: הם מזינים אותו בהרשמה ומצטרפים לכיתה שלכם.</p>'
+ +'<h3 class="sec">4. כניסה</h3><p>בכניסה כמורה מזינים <b>שם משתמש, סיסמה וקוד כיתה</b>. הקוד קובע באיזו כיתה תעבדו: תראו רק את התלמידים והנתונים של הכיתה הזו.</p>'
+ +'<h3 class="sec">5. מעבר בין כיתות</h3><p>אפשר להתנתק ולהיכנס שוב עם קוד של כיתה אחרת, או בפרופיל ללחוץ "הצג כיתות", לבחור כיתה וללחוץ <b>🔄 החלפה</b>, ואז "אישור".</p>'
+ +'<h3 class="sec">6. כיתה נוספת או בית ספר נוסף</h3><p>בפרופיל לוחצים <b>"הוספת כיתה"</b>, בוחרים בית ספר (אפשר גם בית ספר אחר שבו אתם מלמדים), שכבה ומספר כיתה, ושולחים בקשה. אפשר לשלוח <b>בקשה אחת בכל פעם</b>: את הבקשה הבאה שולחים אחרי שהמנהל אישר את הקודמת. עד האישור אפשר לתקן אותה עם ✏️.</p>'
+ +'<h3 class="sec">7. "הצג כיתות"</h3><p>מופיעים בתי הספר שלכם עם סמל המוסד. לחיצה על בית ספר פותחת את הכיתות שלכם בו, וליד כל כיתה מופיע קוד הכיתה. הכפתור <b>👥 תלמידים</b> מציג את התלמידים בכיתה, את הנתונים שלהם ואת התרגילים שכדאי לחזק. לחיצה על תלמיד פותחת את כל הפרטים שלו.</p>'
+ +'<h3 class="sec">שאלות נפוצות</h3><p><b>שכחתי את קוד הכיתה:</b> הוא נמצא באימייל האישור, ואצל המנהל.<br><b>תלמיד לא מצליח להצטרף:</b> בדקו שהוא מזין את הקוד בדיוק, ושהכיתה כבר אושרה.<br><b>הבקשה נדחתה:</b> אפשר לשלוח בקשה חדשה עם הפרטים הנכונים, או לפנות למנהל.</p></div>'}
+function openTeacherHelp(back){$('gmBody').innerHTML=teacherHelpHtml()+'<div style="margin-top:6px"><button class="btn alt" id="gmClose" type="button" style="max-width:260px">הבנתי, חזרה</button></div>';show('gm');$('gmClose').onclick=back||function(){show(me?'menu':'auth')}}
+
 ['rsName','rsPass','rsCode','rtName','rtMail','rtPass','rtPass2'].forEach(function(id){$(id).addEventListener('keydown',function(e){if(e.key==='Enter')$('bRegGo').click()})});
 $('rsCode').addEventListener('input',function(){this.value=this.value.toUpperCase()});
 
@@ -5404,7 +5497,7 @@ $('menu').addEventListener('click',function(e){var g=e.target.closest('[data-g]'
 $('mLb').onclick=openAch;$('mProf').onclick=function(){openProfile()};$('mHelp').onclick=openHelp;
 
 function modal(html,back){$('gmBody').innerHTML=html+'<div style="margin-top:6px"><button class="btn alt" id="gmClose" type="button" style="max-width:260px">'+(back||'חזרה')+'</button></div>';show('gm');$('gmClose').onclick=function(){show(me?'menu':'auth')}}
-function openHelp(){modal('<h2>איך משחקים?</h2><div class="card" style="text-align:right;line-height:1.7"><p>1. בכל שאלה יורדות 4 בועות עם תשובות. לוחצים בבועה עם התשובה הנכונה כדי לירות אליה.</p><p>2. בועה שגויה לוקחת לב. אם הבועה הנכונה נופלת לקרקע, גם זה לוקח לב.</p><p>3. כל שלב הוא סדרת תרגילים (מתחילים ב-10, ובכל שלב יש יותר, מהר יותר וקשה יותר). בסוף השלב עונים על שאלה קשה ובוחרים לשחות שמאלה או ימינה. תשובה שגויה מזמנת כריש ולב פחות.</p><p>4. מקבלים 2 פנינים על כל תשובה נכונה, ו-4 על שלוש ברצף. בחנות אפשר לקנות רובה מים מלמד, רובה מים זהב ודג מלמד.</p></div>','הבנתי, לתפריט')}
+function openHelp(){modal((isAdminMe()?'<div style="margin-bottom:8px"><button class="pill gold" id="hTeaHelp" type="button">עזרה למורה</button></div>':'')+'<h2>איך משחקים?</h2><div class="card" style="text-align:right;line-height:1.7"><p>1. בכל שאלה יורדות 4 בועות עם תשובות. לוחצים בבועה עם התשובה הנכונה כדי לירות אליה.</p><p>2. בועה שגויה לוקחת לב. אם הבועה הנכונה נופלת לקרקע, גם זה לוקח לב.</p><p>3. כל שלב הוא סדרת תרגילים (מתחילים ב-10, ובכל שלב יש יותר, מהר יותר וקשה יותר). בסוף השלב עונים על שאלה קשה ובוחרים לשחות שמאלה או ימינה. תשובה שגויה מזמנת כריש ולב פחות.</p><p>4. מקבלים 2 פנינים על כל תשובה נכונה, ו-4 על שלוש ברצף. בחנות אפשר לקנות רובה מים מלמד, רובה מים זהב ודג מלמד.</p></div>','הבנתי, לתפריט');var hb=$('hTeaHelp');if(hb)hb.onclick=function(){openTeacherHelp(function(){openHelp()})}}
 function openLeaderboard(){var rows=Object.keys(DB.users).map(function(k){return DB.users[k]}).filter(function(u){return u.games>0&&!u.admin}).sort(function(a,b){return b.best-a.best}).slice(0,10);
   var h='<h2>טבלת השיאים</h2><div class="tbox"><table style="min-width:380px"><thead><tr><th>מקום</th><th>שחקן</th><th>משחקים</th><th>שיא</th><th>שלב</th></tr></thead><tbody>';
   if(!rows.length)h+='<tr><td colspan="5">עדיין אין נתונים. שחקו משחק ראשון!</td></tr>';
@@ -5427,17 +5520,13 @@ function adminHtml(){var us=Object.keys(DB.users).map(function(k){return DB.user
   var accOf=function(list){var c=0,t=0;list.forEach(function(u){c+=u.correct;t+=u.total});return t?acc(c,t)+'%':'-'};
   var classRow=function(c,k){var st=stuOf(c.code);return '<div class="crow"><span class="cname">'+esc(className(c))+'</span><span class="ccode">'+esc(c.code)+'</span><button class="mini" data-act="copy" data-c="'+esc(c.code)+'" type="button">העתקת קוד</button><span class="cmeta">'+st.length+' תלמידים · דיוק '+accOf(st)+'</span><button class="mini" data-act="cls" data-k="'+esc(k)+'" data-c="'+esc(c.code)+'" type="button">דוח הכיתה</button></div>'};
   var teacherFold=function(x){var cs=classesOf(x.k),n=0;cs.forEach(function(c){n+=stuOf(c.code).length});var ok=x.s.status==='approved';
-    return '<details class="fold t"><summary><b>'+esc(x.s.name)+'</b> <span class="badge '+(ok?'b-r':'b-g')+'">'+(ok?'מאושר':'מושעה')+'</span> <span class="cmeta">'+cs.length+' כיתות · '+n+' תלמידים</span></summary><div class="fin">'
+    return '<details class="fold t"><summary><b>'+esc(x.s.name)+'</b> <span class="badge '+(ok?'b-r':'b-g')+'">'+(ok?'מאושר':'מושעה')+'</span> <span class="cmeta">'+nCls(cs.length)+' · '+nStu(n)+'</span></summary><div class="fin">'
      +(x.s.email?'<div class="cmeta">אימייל: <span style="direction:ltr;display:inline-block">'+esc(x.s.email)+'</span></div>':'')
      +(cs.length?cs.map(function(c){return classRow(c,x.k)}).join(''):'<div class="cmeta">אין כיתות</div>')
      +'<div class="acts"><input class="f" maxlength="40" value="'+esc(x.s.school||'')+'" placeholder="שם בית הספר" style="max-width:200px;margin:0"><button class="mini" data-act="sch" data-k="'+esc(x.k)+'" type="button">שמירת בית ספר</button></div>'
      +'<div class="acts"><button class="mini" data-act="tdash" data-k="'+esc(x.k)+'" type="button">הדוח של המורה</button>'+(ok?'<button class="mini" data-act="no" data-k="'+esc(x.k)+'" type="button">השעיה</button>':'<button class="mini" data-act="ok" data-k="'+esc(x.k)+'" type="button">אישור מחדש</button>')+'<button class="mini" data-act="del" data-k="'+esc(x.k)+'" type="button">מחיקה</button>'+(x.s.last?'<span class="cmeta">כניסה אחרונה '+fmtDate(x.s.last)+'</span>':'')+'</div></div></details>'};
-  var h='<div class="card" style="text-align:right"><h3 class="sec" style="margin-top:0">בקשות של מורים שמחכות לאישור ('+pend.length+')</h3>';
-  h+=pend.length?pend.map(function(x){return '<div class="arow"><b>'+esc(x.s.name)+'</b> · '+esc(schoolOf(x))+' · <span style="direction:ltr;display:inline-block">'+esc(x.s.email||'')+'</span> · '+classesOf(x.k).map(function(c){return esc(className(c))}).join(', ')+' · נשלח '+fmtDate(x.s.created)+' <button class="mini" data-act="ok" data-k="'+esc(x.k)+'" type="button">אישור</button> <button class="mini" data-act="no" data-k="'+esc(x.k)+'" type="button">דחייה</button></div>'}).join(''):'<div>אין בקשות ממתינות</div>';
-  h+='</div><div class="card" style="text-align:right;margin-top:10px"><h3 class="sec" style="margin-top:0">בתי ספר, מורים וכיתות</h3><div class="cmeta" style="margin-bottom:6px">לחיצה על בית ספר פותחת את המורים שלו, ולחיצה על מורה פותחת את הכיתות וקודי ההצטרפות.</div>';
-  var sch={};oth.forEach(function(x){var n=schoolOf(x);(sch[n]=sch[n]||[]).push(x)});var names=Object.keys(sch).sort(function(a,b){return a===NOS?1:b===NOS?-1:a.localeCompare(b,'he')});
-  h+=names.length?names.map(function(nm){var ts=sch[nm],cc=0,sn=[];ts.forEach(function(x){classesOf(x.k).forEach(function(c){cc++;sn=sn.concat(stuOf(c.code))})});
-    return '<details class="fold s"><summary>🏫 <b>'+esc(nm)+'</b> <span class="cmeta">'+ts.length+' מורים · '+cc+' כיתות · '+sn.length+' תלמידים · דיוק '+accOf(sn)+'</span></summary><div class="fin">'+ts.sort(function(a,b){return a.s.name.localeCompare(b.s.name,'he')}).map(teacherFold).join('')+'</div></details>'}).join(''):'<div>עדיין אין מורים מאושרים</div>';
+  var rqn=Object.keys(DB.classes).filter(function(c){var x=DB.classes[c];return x&&clsStatus(x)==='pending'&&DB.staff[x.t]}).length+pend.filter(function(x){return !pendingReq(x.k)}).length;
+  var h='<div class="card" style="text-align:right"><button class="btn" data-act="teachers" type="button" style="max-width:360px">👩‍🏫 מורים'+(rqn?' · '+rqn+' בקשות ממתינות':'')+'</button><div class="cmeta" style="margin-top:6px">'+staff.length+' מורים · '+Object.keys(DB.classes).filter(function(c){var x=DB.classes[c];return x&&x.code&&clsStatus(x)==='approved'}).length+' כיתות. חיפוש לפי שם, סמל מוסד או קוד כיתה, ואישור בקשות לכיתות.</div>';
   var free=us.filter(function(u){return !u.guest&&!u.code}).length;
   h+='<div class="cmeta" style="margin-top:6px">תלמידים רשומים בלי כיתה: <b>'+free+'</b> · אורחים: <b>'+gu+'</b></div></div>';
   var day={},now=Date.now();DB.games.forEach(function(g){var d=Math.floor((now-g.t)/864e5);if(d<7)day[d]=(day[d]||0)+1});var days='';for(var i=6;i>=0;i--)days+='<div style="margin:3px 0">'+(i===0?'היום':'לפני '+i+' ימים')+': <b>'+(day[i]||0)+'</b> משחקים</div>';
@@ -5453,6 +5542,34 @@ function adminHtml(){var us=Object.keys(DB.users).map(function(k){return DB.user
    +'<div><button class="pill" data-act="imp" type="button">שחזור או איחוד מגיבוי</button> טוען קובץ גיבוי ומוסיף אותו לנתונים שכאן.</div>'
    +'<div><button class="pill red" data-act="wipe" type="button">מחיקת כל נתוני התלמידים</button> מוחק תלמידים ומשחקים. מורים וכיתות נשארים.</div>'
    +'</div></details>';return h}
+/* v67: the admin's "Teachers" view: a teachers table with search (name, institution number or class code), and the class requests waiting for approval */
+var LAST_OK=[];
+function tSchoolsOf(k){var st=DB.staff[k],m={};classesOf(k).concat(reqsOf(k)).forEach(function(c){var id=String(c.schoolId||'');if(c.school)m[id||c.school]={n:c.school,id:id,city:c.schoolCity||''}});
+  if(!Object.keys(m).length&&st&&st.school)m[st.schoolId||st.school]={n:st.school,id:String(st.schoolId||''),city:st.schoolCity||''};return Object.keys(m).map(function(x){return m[x]})}
+function teachersListHtml(q){q=String(q||'').trim();var qq=q.toLowerCase(),qc=normCode(q),dig=/^\d+$/.test(q);
+  var list=Object.keys(DB.staff).filter(function(k){var s=DB.staff[k];return s&&s.role==='teacher'}).filter(function(k){if(!q)return true;var s=DB.staff[k];
+    if(s.name.toLowerCase().indexOf(qq)>=0)return true;if(dig&&tSchoolsOf(k).some(function(x){return x.id.indexOf(q)===0}))return true;
+    return qc.length>=2&&classesOf(k).some(function(c){return c.code.indexOf(qc)===0})}).sort(function(a,b){return DB.staff[a].name.localeCompare(DB.staff[b].name,'he')});
+  if(!list.length)return '<div class="cmeta" style="padding:8px">'+(q?'לא נמצא מורה לפי החיפוש הזה.':'עדיין אין מורים במערכת.')+'</div>';
+  var us=Object.keys(DB.users).map(function(k){return DB.users[k]});
+  return '<div class="tbox"><table class="atb fit"><thead><tr><th>מורה</th><th>סטטוס</th><th>בתי ספר</th><th>כיתות וקודים</th></tr></thead><tbody>'+list.map(function(k){var s=DB.staff[k],cs=classesOf(k),ok=s.status==='approved',pd=s.status==='pending';
+    var sc=tSchoolsOf(k).map(function(x){return esc(x.n)+(x.id?' <span class="cmeta">(סמל '+esc(x.id)+')</span>':'')}).join('<br>');
+    var cl=cs.map(function(c){return esc(className(c))+' <span class="ccode sm">'+esc(c.code)+'</span>'}).join('<br>')||'<span class="cmeta">אין עדיין</span>';
+    var det='<tr class="adet" style="display:none"><td colspan="4">'+(s.email?'<div class="cmeta">אימייל: <span style="direction:ltr;display:inline-block">'+esc(s.email)+'</span></div>':'')
+      +(cs.length?cs.map(function(c){var st=us.filter(function(u){return u.code===c.code});return '<div class="crow"><span class="cname">'+esc(className(c))+' · '+esc(c.school||s.school||'')+'</span><span class="ccode">'+esc(c.code)+'</span><button class="mini" data-act="copy" data-c="'+esc(c.code)+'" type="button">העתקת קוד</button><span class="cmeta">'+st.length+' תלמידים</span><button class="mini" data-act="cls" data-k="'+esc(k)+'" data-c="'+esc(c.code)+'" type="button">דוח הכיתה</button></div>'}).join(''):'')
+      +'<div class="acts">'+(cs.length?'<button class="mini" data-act="tdash" data-k="'+esc(k)+'" type="button">הדוח של המורה</button>':'')+(pd?'':(ok?'<button class="mini" data-act="no" data-k="'+esc(k)+'" type="button">השעיה</button>':'<button class="mini" data-act="ok" data-k="'+esc(k)+'" type="button">אישור מחדש</button>'))+'<button class="mini" data-act="del" data-k="'+esc(k)+'" type="button">מחיקה</button>'+(s.last?'<span class="cmeta">כניסה אחרונה '+fmtDate(s.last)+'</span>':'')+'</div></td></tr>';
+    return '<tr><td><b>'+esc(s.name)+'</b><br><button class="mini" data-act="tx" type="button">פרטים</button></td><td><span class="badge '+(ok?'b-r':'b-g')+'">'+(ok?'מאושר':pd?'ממתין':'מושעה')+'</span></td><td>'+(sc||'-')+'</td><td>'+cl+'</td></tr>'+det}).join('')+'</tbody></table></div>'}
+function requestsHtml(){var rs=[];Object.keys(DB.classes).forEach(function(k){var c=DB.classes[k];if(c&&clsStatus(c)==='pending'&&DB.staff[c.t]){c.id=k;rs.push(c)}});rs.sort(function(a,b){return a.created-b.created});
+  var leg=Object.keys(DB.staff).filter(function(k){var s=DB.staff[k];return s.role==='teacher'&&s.status==='pending'&&!pendingReq(k)});
+  var h=LAST_OK.slice(0,5).map(function(x){return '<div class="arow" style="background:rgba(95,245,160,.18)">✅ אושרה '+esc(x.cls)+' של '+esc(x.name)+' · קוד הכיתה: <b class="ccode">'+esc(x.code)+'</b> <button class="mini" data-act="copy" data-c="'+esc(x.code)+'" type="button">העתקת קוד</button></div>'}).join('');
+  if(!rs.length&&!leg.length)return h+'<div class="cmeta" style="padding:8px">אין בקשות שממתינות לאישור.</div>';
+  return h+'<div class="tbox"><table class="atb fit"><thead><tr><th>מורה</th><th>כיתה</th><th>בית ספר</th><th>סוג</th></tr></thead><tbody>'
+   +rs.map(function(c){var s=DB.staff[c.t],nw=s.status!=='approved';return '<tr><td><b>'+esc(s.name)+'</b>'+(s.email?'<br><span class="cmeta" style="direction:ltr;display:inline-block">'+esc(s.email)+'</span>':'')+'<div class="acts" style="margin-top:4px"><button class="mini ok" data-act="rqok" data-p="'+esc(c.id)+'" type="button">אישור</button><button class="mini" data-act="rqno" data-p="'+esc(c.id)+'" type="button">דחייה</button></div></td><td><b>'+esc(className(c))+'</b><br><span class="cmeta">נשלחה '+fmtDate(c.created)+'</span></td><td>'+esc(c.school||'')+'<br><span class="cmeta">'+esc(c.schoolCity||'')+(c.schoolId?' · סמל '+esc(c.schoolId):'')+'</span></td><td><span class="badge '+(nw?'b-g':'b-r')+'">'+(nw?'מורה חדש':'כיתה נוספת')+'</span></td></tr>'}).join('')
+   +leg.map(function(k){var s=DB.staff[k];return '<tr><td><b>'+esc(s.name)+'</b><div class="acts" style="margin-top:4px"><button class="mini ok" data-act="ok" data-k="'+esc(k)+'" type="button">אישור</button><button class="mini" data-act="no" data-k="'+esc(k)+'" type="button">דחייה</button></div></td><td class="cmeta">בלי בקשת כיתה<br>נשלחה '+fmtDate(s.created)+'</td><td>'+esc(s.school||'')+'</td><td><span class="badge b-g">מורה חדש</span></td></tr>'}).join('')+'</tbody></table></div>'}
+var tvQ='';
+function teachersView(){var q=tvQ;$('gmBody').innerHTML='<h2>👩‍🏫 מורים</h2><input class="f" id="aTq" maxlength="30" autocomplete="off" spellcheck="false" placeholder="🔍 חיפוש לפי שם מורה, סמל מוסד או קוד כיתה" value="'+esc(q)+'" style="text-align:right"><div id="aTl">'+teachersListHtml(q)+'</div>'
+  +'<h3 class="sec">בקשות לאישור כיתות</h3><div id="aRq">'+requestsHtml()+'</div><div style="margin-top:6px"><button class="btn alt" id="gmClose" type="button" style="max-width:260px">חזרה לניהול</button></div>';show('gm');
+  $('gmClose').onclick=function(){openProfile('admin')};$('aTq').oninput=function(){tvQ=this.value;$('aTl').innerHTML=teachersListHtml(tvQ)}}
 function openProfile(tab){var u=me,adm=isAdminMe();tab=adm&&tab==='admin'?'admin':'me';
   var tabs=adm?'<div class="chips" style="margin:0 0 8px"><button class="pill'+(tab==='me'?' gold':'')+'" data-tab="me" type="button">הפרופיל שלי</button><button class="pill'+(tab==='admin'?' gold':'')+'" data-tab="admin" type="button">אדמין</button></div>':'';
   modal('<h2>'+(tab==='admin'?'אדמין · ניהול':'הפרופיל של '+esc(u.name))+'</h2>'+tabs+(tab==='admin'?adminHtml():profileHtml(u)))}
@@ -5461,9 +5578,14 @@ $('gmBody').addEventListener('click',function(e){var t=e.target.closest('[data-t
   if(t.id==='pfOut'){logout();return}
   if(t.dataset.tab){openProfile(t.dataset.tab);return}
   if(!isAdminMe())return;var a=t.dataset.act,k=t.dataset.k,st=k&&DB.staff[k];
-  if(a==='ok'&&st){setStaffStatus(k,'approved');openProfile('admin')}
-  else if(a==='no'&&st){setStaffStatus(k,'rejected');openProfile('admin')}
-  else if(a==='del'&&st){Object.keys(DB.classes).forEach(function(c){if(DB.classes[c].t===k)delRec('c',c)});delRec('s',k);saveNow();openProfile('admin')}
+  var back=function(){if($('aTq'))teachersView();else openProfile('admin')};
+  if(a==='teachers'){tvQ='';teachersView()}
+  else if(a==='tx'){var tr=t.closest('tr'),nx=tr&&tr.nextElementSibling;if(nx&&nx.classList.contains('adet')){var op=nx.style.display==='none';nx.style.display=op?'':'none';t.textContent=op?'סגירה':'פרטים'}}
+  else if(a==='rqok'){var pk=t.dataset.p,r0=DB.classes[pk],tn0=r0&&DB.staff[r0.t],cn0=r0?className(r0)+' · '+(r0.school||''):'',code=approveReq(pk);if(code)LAST_OK.unshift({name:tn0?tn0.name:'',cls:cn0,code:code});teachersView()}
+  else if(a==='rqno'){rejectReq(t.dataset.p);teachersView()}
+  else if(a==='ok'&&st){setStaffStatus(k,'approved');back()}
+  else if(a==='no'&&st){setStaffStatus(k,'rejected');back()}
+  else if(a==='del'&&st){Object.keys(DB.classes).forEach(function(c){if(DB.classes[c]&&DB.classes[c].t===k)delRec('c',c)});delRec('s',k);saveNow();back()}
   else if(a==='dash'){curCls='';openTeacher(null,'')}
   else if(a==='cls'){curCls=t.dataset.c||'';openTeacher(st||null,st?k:'')}
   else if(a==='tdash'&&st){curCls='';openTeacher(st,k)}
@@ -6818,20 +6940,65 @@ document.addEventListener('visibilitychange',function(){if(document.hidden){if(G
 addEventListener('pagehide',function(){flushSession(false);saveNow()});
 
 /* ====== ממשק מורה ====== */
-function openTeacher(st,k){curTeacher=st||null;curTK=k||'';show('teacher');$('tScope').textContent=SYNC?'הנתונים מתעדכנים אוטומטית מהענן, בכל המכשירים של התלמידים שלכם.':'הנתונים כאן הם של המכשיר והדפדפן הזה בלבד. כדי לראות תלמידים ממכשירים אחרים יש להפעיל סנכרון ענן (ראו הוראות הפריסה).';renderTProf();renderTeacher()}
+function openTeacher(st,k){curTeacher=st||null;curTK=k||'';show('teacher');$('tScope').textContent=(teacherMode()&&curCls&&DB.classes[curCls]?'מוצגים התלמידים של '+className(DB.classes[curCls])+'. ':'')+(SYNC?'הנתונים מתעדכנים אוטומטית מהענן, בכל המכשירים של התלמידים שלכם.':'הנתונים כאן הם של המכשיר והדפדפן הזה בלבד. כדי לראות תלמידים ממכשירים אחרים יש להפעיל סנכרון ענן (ראו הוראות הפריסה).');renderTProf();renderTeacher()}
+/* v67: the teacher works in one class at a time (the class code entered at sign-in). Profile: schools and classes, students, more classes by request */
+function teacherMode(){return !!curTeacher&&!isAdminMe()}
+function tBack(){openTeacher(curTeacher,curTK)}
+function tModal(html,backLabel){$('gmBody').innerHTML=html+'<div style="margin-top:6px"><button class="btn alt" id="gmClose" type="button" style="max-width:260px">'+(backLabel||'חזרה')+'</button></div>';show('gm');$('gmClose').onclick=tBack}
+function stuOfCls(code){return Object.keys(DB.users).filter(function(k){var u=DB.users[k];return u&&!u.admin&&u.code===code})}
+function schoolKeyOf(c){return String(c.schoolId||'')||('n:'+(c.school||(curTeacher&&curTeacher.school)||''))}
 function renderTProf(){var el=$('tProf');if(!curTeacher){el.innerHTML='<b>מצב מנהל</b> · מוצגים כל התלמידים בכל הכיתות. העמודה "כיתה" מציגה את שיוך התלמיד.';return}
-  var cs=classesOf(curTK),note='';if(curTeacher.status==='approved'&&curTeacher.notified===false){note='<div class="arow" style="background:rgba(95,245,160,.18)">🎉 הבקשה שלכם אושרה על ידי המנהל. ברוכים הבאים! קודי הכיתה מופיעים כאן למטה, מסרו אותם לתלמידים בהרשמה.</div>';curTeacher.notified=true;curTeacher.v=Date.now();saveNow()}
-  var opts='';for(var g=1;g<=6;g++)opts+='<option value="'+g+'">כיתה '+GR[g]+"'</option>";
-  el.innerHTML=note+'<h3 class="sec" style="margin-top:0">הפרופיל של '+esc(curTeacher.name)+(curTeacher.school?' · '+esc(curTeacher.school):'')+'</h3><div style="margin-bottom:6px">הכיתות שלי וקודי ההצטרפות:</div>'+(cs.length?cs.map(function(c){var n=Object.keys(DB.users).filter(function(u){return DB.users[u].code===c.code}).length;return '<span class="cls">'+esc(className(c))+' <b>'+c.code+'</b> <span style="font-size:12px">'+n+' תלמידים</span></span>'}).join(''):'<div>אין כיתות עדיין</div>')
-   +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center"><select class="f" id="tcG" style="max-width:150px;margin:0">'+opts+'</select><input class="f" id="tcN" maxlength="14" placeholder="שם לכיתה (לא חובה)" style="max-width:200px;margin:0"><button class="pill gold" id="tcAdd" type="button">הוספת כיתה</button></div>'}
-$('tProf').addEventListener('click',function(e){if(e.target.id==='tcAdd'&&curTeacher){addClass(curTK,+$('tcG').value,$('tcN').value.trim());saveNow();renderTProf()}});
+  var cs=classesOf(curTK),cur=curCls&&DB.classes[curCls],note='',mine=teacherMode();
+  if(mine&&curTeacher.status==='approved'&&curTeacher.notified===false){note='<div class="arow" style="background:rgba(95,245,160,.18)">🎉 הבקשה שלכם אושרה על ידי המנהל. ברוכים הבאים! את קוד הכיתה מוסרים לתלמידים, והם מזינים אותו בהרשמה.</div>';curTeacher.notified=true;curTeacher.v=Date.now();saveNow()}
+  if(mine)cs.forEach(function(c){if(c.approvedAt&&!c.seen&&c.code!==curCls){note+='<div class="arow" style="background:rgba(95,245,160,.18)">🎉 הכיתה '+esc(className(c))+' ('+esc(c.school||'')+') אושרה. קוד הכיתה: <b class="ccode">'+esc(c.code)+'</b></div>';c.seen=1;c.v=Date.now();saveNow()}else if(c.approvedAt&&!c.seen){c.seen=1;c.v=Date.now();saveNow()}});
+  var rq=reqsOf(curTK)[0],rqh='';
+  if(rq)rqh=clsStatus(rq)==='pending'?'<div class="arow">⏳ בקשה לכיתה נוספת ממתינה לאישור המנהל: <b>'+esc(className(rq))+'</b> · '+esc(rq.school||'')+(mine?' <button class="mini" data-tact="redit" type="button">✏️ עריכה</button>':'')+'</div>'
+    :'<div class="arow">הבקשה ל'+esc(className(rq))+' ('+esc(rq.school||'')+') נדחתה על ידי המנהל. אפשר לשלוח בקשה חדשה.'+(mine?' <button class="mini" data-tact="rdis" type="button">הבנתי</button>':'')+'</div>';
+  el.innerHTML=note+'<h3 class="sec" style="margin-top:0">הפרופיל של '+esc(curTeacher.name)+'</h3>'
+   +(cur?'<div class="curcls">הכיתה הנוכחית: <b>'+esc(className(cur))+'</b> · '+esc(cur.school||curTeacher.school||'')+' · קוד <b class="ccode">'+esc(cur.code)+'</b></div>':'')+rqh
+   +'<div class="acts"><button class="pill gold" data-tact="show" type="button">הצג כיתות ('+cs.length+')</button>'+(mine?'<button class="pill gold" data-tact="add" type="button">הוספת כיתה</button>':'')+'<button class="pill" data-tact="help" type="button">עזרה למורה</button></div><div id="tClsList" style="display:none"></div>'}
+function tClassList(){var cs=classesOf(curTK),by={},ord=[];
+  cs.forEach(function(c){var k=schoolKeyOf(c);if(!by[k]){by[k]={n:c.school||curTeacher.school||'בית ספר',id:c.schoolId||'',city:c.schoolCity||'',l:[]};ord.push(k)}by[k].l.push(c)});
+  if(!ord.length)return '<div class="cmeta">עדיין אין כיתות מאושרות</div>';
+  return ord.map(function(k){var s=by[k];s.l.sort(function(a,b){return a.g-b.g||(+a.num||0)-(+b.num||0)});
+    return '<details class="fold s"'+(ord.length===1?' open':'')+'><summary>🏫 <b>'+esc(s.n)+'</b> <span class="cmeta">'+(s.id?'סמל מוסד '+esc(s.id)+' · ':'')+(s.city?esc(s.city)+' · ':'')+nCls(s.l.length)+'</span></summary><div class="fin">'
+     +s.l.map(function(c){return '<div class="crow"><span class="cname">'+esc(className(c))+'</span><span class="ccode">'+esc(c.code)+'</span><span class="cmeta">'+nStu(stuOfCls(c.code).length)+'</span><button class="mini" data-tact="stu" data-c="'+esc(c.code)+'" type="button">👥 תלמידים</button>'
+       +(c.code===curCls?'<span class="badge b-r">הכיתה הנוכחית</span>':(teacherMode()?'<button class="mini" data-tact="sw" data-c="'+esc(c.code)+'" type="button">🔄 החלפה</button>':''))+'</div>'}).join('')+'</div></details>'}).join('')}
+function nStu(n){return n===1?'תלמיד אחד':n+' תלמידים'}function nCls(n){return n===1?'כיתה אחת':n+' כיתות'}
+function tStudents(code){var c=DB.classes[code];if(!c)return;var ks=stuOfCls(code).sort(function(a,b){return DB.users[a].name.localeCompare(DB.users[b].name,'he')}),agg={};
+  ks.forEach(function(k){var u=DB.users[k];Object.keys(u.facts||{}).forEach(function(f){var x=u.facts[f],a=agg[f]||(agg[f]=[0,0]);a[0]+=x[0];a[1]+=x[1]})});
+  var cw=weakFacts(agg,3).slice(0,6);
+  var h='<h2>👥 התלמידים ב'+esc(className(c))+'</h2><div class="cmeta" style="margin-bottom:8px">'+esc(c.school||'')+' · קוד הכיתה <b class="ccode">'+esc(code)+'</b> · '+nStu(ks.length)+'</div>';
+  h+='<div class="card" style="text-align:right"><h3 class="sec" style="margin-top:0">תרגילים שכדאי לחזק בכיתה</h3>'+(cw.length?cw.map(function(f){return '<span class="chip" style="direction:ltr">'+esc(f.k)+' · '+Math.round(f.r*100)+'%</span>'}).join(' '):'אין עדיין מספיק נתונים')+'</div>';
+  h+='<div class="tbox"><table class="fit"><thead><tr><th>תלמיד</th><th>משחקים</th><th>שלב שיא</th><th>דיוק</th><th>כדאי לחזק</th></tr></thead><tbody>'+(ks.length?ks.map(function(k){var u=DB.users[k],w=weakFacts(u.facts||{},2).slice(0,3);
+    return '<tr class="click" data-tact="sdet" data-c="'+esc(k)+'"><td><b>'+esc(u.name)+'</b></td><td>'+u.games+'</td><td>'+bestLvl(u)+'</td><td>'+acc(u.correct,u.total)+'%</td><td style="direction:ltr;text-align:right">'+(w.length?w.map(function(f){return esc(f.k)}).join(' · '):'<span class="cmeta">אין עדיין נתונים</span>')+'</td></tr>'}).join(''):'<tr><td colspan="5">עדיין אין תלמידים בכיתה. מסרו להם את קוד הכיתה.</td></tr>')+'</tbody></table></div><div class="cmeta">לחיצה על תלמיד פותחת את כל הנתונים שלו.</div>';
+  tModal(h,'חזרה לכיתה')}
+function tAddClass(){if(pendingReq(curTK)){tModal('<h2>הוספת כיתה</h2><div class="card" style="text-align:right">כבר יש לכם בקשה שממתינה לאישור. אפשר לשלוח בקשה אחת בכל פעם, ואת הבקשה הבאה שולחים אחרי שהמנהל אישר את הקודמת.</div>');return}
+  tModal('<h2>הוספת כיתה</h2><div class="card" style="text-align:right"><div class="cmeta" style="margin-bottom:6px">בחרו את בית הספר (אפשר גם בית ספר אחר שבו אתם מלמדים), את השכבה ואת מספר הכיתה. הבקשה תישלח למנהל, ואחרי האישור תקבלו קוד כיתה.</div><div id="tAddBox"></div></div>');
+  clsEditor($('tAddBox'),{school:curTeacher.school,schoolId:curTeacher.schoolId,schoolCity:curTeacher.schoolCity},{btn:'שליחת בקשה למנהל',onSave:function(v){var e=requestClass(curTK,v);if(e)return e;
+    tModal('<h2>הבקשה נשלחה</h2><div class="card" style="text-align:right">הבקשה ל'+esc(className(v))+' ('+esc(v.school)+') נשלחה למנהל. עד האישור אפשר לתקן אותה בפרופיל עם ✏️. כשהיא תאושר, קוד הכיתה יופיע בפרופיל.</div>');return ''}})}
+function tEditReq(){var r=pendingReq(curTK);if(!r){tBack();return}
+  tModal('<h2>עריכת הבקשה</h2><div class="card" style="text-align:right"><div id="tEdBox"></div></div>');
+  clsEditor($('tEdBox'),r,{btn:'שמירת השינויים',onSave:function(v){var e=editReq(r.id,v);if(e)return e;tBack();return ''}})}
+function tAct(a,c){if(!curTeacher)return;
+  if(a==='show'){var L=$('tClsList');if(!L)return;var op=L.style.display==='none';L.style.display=op?'':'none';if(op)L.innerHTML=tClassList()}
+  else if(a==='add'&&teacherMode())tAddClass();
+  else if(a==='redit'&&teacherMode())tEditReq();
+  else if(a==='rdis'&&teacherMode()){var r=reqsOf(curTK)[0];if(r&&clsStatus(r)==='rejected'){delRec('c',r.id);saveNow()}renderTProf()}
+  else if(a==='help')openTeacherHelp(tBack);
+  else if(a==='stu')tStudents(c);
+  else if(a==='sdet'){var u=DB.users[c];if(u)teacherDetail(c,u)}
+  else if(a==='sw'&&teacherMode()){var cl=DB.classes[c];if(!cl)return;tModal('<h2>החלפת כיתה</h2><div class="card" style="text-align:right;font-size:17px">בטוח/ה שברצונך להחליף כיתה?<div class="cmeta" style="margin-top:6px">תעברו ל'+esc(className(cl))+' ('+esc(cl.school||'')+'), ותראו את נתוני התלמידים של הכיתה הזו.</div><div class="acts"><button class="pill gold" data-tact="swok" data-c="'+esc(c)+'" type="button">אישור</button></div></div>','ביטול')}
+  else if(a==='swok'&&teacherMode()){var cl2=DB.classes[c];if(cl2&&cl2.t===curTK&&clsStatus(cl2)==='approved'){curCls=c;tBack()}}}
+$('tProf').addEventListener('click',function(e){var b=e.target.closest('[data-tact]');if(b)tAct(b.dataset.tact,b.dataset.c||'')});
+$('gmBody').addEventListener('click',function(e){var b=e.target.closest('[data-tact]');if(b&&curTeacher)tAct(b.dataset.tact,b.dataset.c||'')});
 var curCls='';
-function scopeClasses(){return Object.keys(DB.classes).map(function(c){return DB.classes[c]}).filter(function(c){return !curTeacher||c.t===curTK}).sort(function(a,b){return a.g-b.g||String(a.n||'').localeCompare(String(b.n||''),'he')})}
+function scopeClasses(){return Object.keys(DB.classes).map(function(c){return DB.classes[c]}).filter(function(c){return c&&c.code&&clsStatus(c)==='approved'&&(!curTeacher||c.t===curTK)}).sort(function(a,b){return a.g-b.g||String(a.n||'').localeCompare(String(b.n||''),'he')})}
 function scopeUsers(){return Object.keys(DB.users).filter(function(k){var u=DB.users[k];return !u.admin&&(!curTeacher||u.teacher===curTK)&&(!curCls||u.code===curCls)})}
 function scopeGames(){var set={};scopeUsers().forEach(function(k){set[k]=1});return DB.games.filter(function(g){return set[String(g.u).toLowerCase()]})}
 var sortK='best',sortD=-1,COLS=[['name','כינוי'],['cls','כיתה'],['type','סוג'],['device','מכשיר'],['games','משחקים'],['best','שיא'],['acc','דיוק'],['done','שלב'],['sec','זמן'],['last','ביקור אחרון']];
 function rows(){return scopeUsers().map(function(k){var u=DB.users[k];return{u:u,cls:u.code&&DB.classes[u.code]?className(DB.classes[u.code]):'',name:u.name,type:u.guest?0:1,device:u.device,games:u.games,best:u.best,acc:acc(u.correct,u.total),done:userDone(u),sec:u.sec,last:u.last}})}
-function clsOptions(){var sel=$('tCls');if(!sel)return;var cs=scopeClasses();if(curCls&&!cs.some(function(c){return c.code===curCls}))curCls='';
+function clsOptions(){var sel=$('tCls');if(!sel)return;sel.style.display=teacherMode()?'none':'';var cs=scopeClasses();if(curCls&&!cs.some(function(c){return c.code===curCls}))curCls='';
   var h='<option value="">'+(curTeacher?'כל הכיתות שלי':'כל הכיתות בכל בתי הספר')+'</option>'+cs.map(function(c){var st=DB.staff[c.t];return '<option value="'+esc(c.code)+'">'+esc(className(c))+' · '+esc(c.code)+(!curTeacher&&st?' · '+esc(st.name):'')+'</option>'}).join('');
   if(sel.__h!==h){sel.__h=h;sel.innerHTML=h}sel.value=curCls}
 function renderTeacher(){clsOptions();var all=rows(),q=$('tSearch').value.trim().toLowerCase(),list=all.filter(function(r){return !q||r.name.toLowerCase().indexOf(q)>=0});
