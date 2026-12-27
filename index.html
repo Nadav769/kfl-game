@@ -867,8 +867,8 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
     <div class="err" id="authErr"></div>
   </div>
   <div class="hint" id="privacy"></div>
-  <div dir="ltr" style="font:400 9px Rubik,sans-serif;color:#cfefff;opacity:.55;text-align:center;margin-top:6px">Dolphin model: &quot;Model 61A - Bottlenose Dolphin&quot; by DigitalLife3D, CC BY-NC 4.0 · &quot;School Of Fish&quot; by Titanas YT, CC BY 4.0 · &quot;Fan Coral Med&quot; by Valery.Li, CC BY 4.0 · &quot;Animated Crab rigged FREE&quot; by TwilightFox · &quot;Ice Gun&quot; by Andrey Gulev, CC BY 4.0 · &quot;Note book&quot; by Skreater, CC BY 4.0</div>
-  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 27.12 · 23:55</div>
+  <div dir="ltr" style="font:400 9px Rubik,sans-serif;color:#cfefff;opacity:.55;text-align:center;margin-top:6px">Dolphin model: &quot;Model 61A - Bottlenose Dolphin&quot; by DigitalLife3D, CC BY-NC 4.0 · &quot;School Of Fish&quot; by Titanas YT, CC BY 4.0 · &quot;Fan Coral Med&quot; by Valery.Li, CC BY 4.0 · &quot;Animated Crab rigged FREE&quot; by TwilightFox · &quot;Ice Gun&quot; by Andrey Gulev, CC BY 4.0 · &quot;Note book&quot; by Skreater, CC BY 4.0 · &quot;Pitted Puddled Beach Sand&quot; by -Arthur-, CC BY 4.0 (puddles removed)</div>
+  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 28.12 · 00:00</div>
 </div></div>
 
 <!-- REGISTER -->
@@ -906,7 +906,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
 <!-- MENU -->
 <div id="menu" class="screen"><div class="wrap mhome">
   <h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1>
-  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 27.12 · 23:55</div>
+  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 28.12 · 00:00</div>
   <h3 class="sec" id="mGradeH">בחרו כיתה</h3>
   <div class="grades">
     <button class="grade g1" data-g="1" type="button"><i class="gl">א</i><div class="tx"><em>כיתה א'</em><span>כפולות 1, 2, 5, 10</span></div></button>
@@ -5618,14 +5618,15 @@ var sandMat=new THREE.ShaderMaterial({uniforms:THREE.UniformsUtils.merge([U,FOGU
   defines:{LAYERS:mobile?1:2},
   vertexShader:'uniform vec3 uOff;varying vec3 vW;varying float vD;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz-uOff;vec4 mv=viewMatrix*w;vD=-mv.z;gl_Position=projectionMatrix*mv;}',
   fragmentShader:[
-  'uniform float t;uniform vec3 uFog;uniform float uFogD;varying vec3 vW;varying float vD;',
+  'uniform float t;uniform vec3 uFog;uniform float uFogD;uniform sampler2D tSC;uniform sampler2D tSN;uniform float uSL;varying vec3 vW;varying float vD;',
   'float h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
   'float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+vec2(1.,1.)),f.x),f.y);}',
   'float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p*=2.03;a*=.5;}return s;}',
   'float H(vec2 p){float w=fbm(p*.22)*5.;float r=sin(p.x*1.15+p.y*.5+w*2.)*.5+.5;r=1.-abs(r*2.-1.);return r*.8+.3*vn(p*3.7)+.12*vn(p*13.);}',
   'float caus(vec2 uv,float tm){vec2 p=mod(uv*6.28318,6.28318)-250.;vec2 i=p;float c=1.;float inten=.005;for(int n=0;n<4;n++){float tt=tm*(1.-(3.5/float(n+1)));i=p+vec2(cos(tt-i.x)+sin(tt+i.y),sin(tt-i.y)+cos(tt+i.x));c+=1./length(vec2(p.x/(sin(i.x+tt)/inten),p.y/(cos(i.y+tt)/inten)));}c/=4.;c=1.17-pow(c,1.4);return pow(abs(c),8.);}',
   'void main(){vec2 p=vW.xz;float e=.045;float h0=H(p);float hx=H(p+vec2(e,0.));float hz=H(p+vec2(0.,e));',
-  ' float k=mix(2.6,.35,smoothstep(8.,70.,vD));vec3 n=normalize(vec3(-(hx-h0)/e*.16*k,1.,-(hz-h0)/e*.16*k));',
+  ' float k=mix(2.6,.35,smoothstep(8.,70.,vD));vec2 tuv=vec2(p.x,-p.y)*.25;vec3 tn=texture2D(tSN,tuv).xyz*2.-1.;float ts=clamp(k/1.4,.35,1.6)*2.4*uSL;',
+  ' vec3 n=normalize(vec3(-(hx-h0)/e*.16*k+tn.x*ts,1.,-(hz-h0)/e*.16*k-tn.y*ts));',
   ' vec3 L=normalize(vec3(-.35,1.,.3));float diff=clamp(dot(n,L),0.,1.);',
   ' float low=fbm(p*.12);vec3 c=mix(vec3(.96,.88,.70),vec3(.76,.63,.45),low);',
   ' c=mix(c,vec3(.55,.62,.55),smoothstep(.62,.9,fbm(p*.07+9.))*.35);',
@@ -5633,11 +5634,15 @@ var sandMat=new THREE.ShaderMaterial({uniforms:THREE.UniformsUtils.merge([U,FOGU
   ' float gr=h21(floor(p*80.));c+=(gr-.5)*.10*(1.-smoothstep(4.,22.,vD));',
   ' float sp=step(.988,h21(floor(p*38.)+7.));c=mix(c,vec3(.95,.92,.85),sp*.55*(1.-smoothstep(5.,30.,vD)));',
   ' float sp2=step(.993,h21(floor(p*26.)+3.));c=mix(c,vec3(.45,.33,.25),sp2*.6*(1.-smoothstep(5.,30.,vD)));',
+  ' vec3 tm0=vec3(.618,.552,.438);vec3 tc=tm0+(texture2D(tSC,tuv).rgb-tm0)*1.7;tc*=mix(vec3(1.5,1.45,1.4),vec3(1.3,1.18,1.08),low);',
+  ' tc=mix(tc,vec3(.55,.62,.55),smoothstep(.62,.9,fbm(p*.07+9.))*.35);tc*=.80+.30*ridge;c=mix(c,tc,uSL);',
   ' vec3 col=c*(.42+.78*diff);col*=vec3(.82,.97,1.);',
   ' float cs=0.;for(int j=0;j<LAYERS;j++){float s=j==0?.065:.11;cs+=caus(p*s+vec2(.3*float(j)),t*(.55+.25*float(j)));}',
   ' cs*=.9;col+=vec3(.85,1.,.95)*cs*.62*(.6+.4*diff);col*=1.+cs*.35;',
   ' float f=1.-exp(-pow(vD*uFogD,2.));col=mix(col,uFog,f);gl_FragColor=vec4(col,1.);}'].join('\n')});
-sandMat.uniforms.uOff={value:new THREE.Vector3()};var sand=new THREE.Mesh(sandGeo,sandMat);sand.position.z=-130;world.add(sand);
+sandMat.uniforms.uOff={value:new THREE.Vector3()};
+/* v67: sand photo texture (puddles painted out) over the dune ripples; old look until it loads */
+(function(){var n=0,U2=sandMat.uniforms;U2.uSL={value:0};function ld(u,k){var x=new THREE.TextureLoader().load(u,function(){if(++n===2)U2.uSL.value=1});x.wrapS=x.wrapT=THREE.RepeatWrapping;try{x.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())}catch(e){x.anisotropy=4}U2[k]={value:x}}ld('assets/sand_c.jpg','tSC');ld('assets/sand_n.jpg','tSN')})();var sand=new THREE.Mesh(sandGeo,sandMat);sand.position.z=-130;world.add(sand);
 sandMat.uniforms.t=U.t;
 
 /* ----- קרני אור ----- */
