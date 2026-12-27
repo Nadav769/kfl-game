@@ -6957,7 +6957,7 @@ addEventListener('pagehide',function(){flushSession(false);saveNow()});
 function openTeacher(st,k){curTeacher=st||null;curTK=k||'';show('teacher');$('tScope').textContent=(teacherMode()&&curCls&&DB.classes[curCls]?'מוצגים התלמידים של '+className(DB.classes[curCls])+'. ':'')+(SYNC?'הנתונים מתעדכנים אוטומטית מהענן, בכל המכשירים של התלמידים שלכם.':'הנתונים כאן הם של המכשיר והדפדפן הזה בלבד. כדי לראות תלמידים ממכשירים אחרים יש להפעיל סנכרון ענן (ראו הוראות הפריסה).');renderTProf();renderTeacher()}
 /* v67: the teacher works in one class at a time (the class code entered at sign-in). Profile: schools and classes, students, more classes by request */
 function teacherMode(){return !!curTeacher&&!isAdminMe()}
-function tBack(){show('teacher');renderTProf();renderTeacher()}
+function tBack(){openTeacher(curTeacher,curTK)}
 function tModal(html,backLabel){$('gmBody').innerHTML=html+'<div style="margin-top:6px"><button class="btn alt" id="gmClose" type="button" style="max-width:260px">'+(backLabel||'חזרה')+'</button></div>';show('gm');$('gmClose').onclick=tBack}
 function stuOfCls(code){return Object.keys(DB.users).filter(function(k){var u=DB.users[k];return u&&!u.admin&&u.code===code})}
 function schoolKeyOf(c){return String(c.schoolId||'')||('n:'+(c.school||(curTeacher&&curTeacher.school)||''))}
