@@ -5340,6 +5340,21 @@ function postApprove(st,k){if(!CONFIG.APPROVE_HOOK_URL)return;try{var cl=classes
   fetch(CONFIG.APPROVE_HOOK_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:p.toString()}).catch(function(){})}catch(e){}}
 function setStaffStatus(k,status){var st=DB.staff[k];if(!st)return;st.status=status;st.v=Date.now();if(status==='approved'){st.notified=false;st.approvedAt=Date.now()}saveNow();if(status==='approved'||status==='rejected')postApprove(st,k)}
 ltab('s');rtab('s');
+/* TEST ONLY: ?s=pend | admin | teacher seeds records without passwords and opens the screen */
+setTimeout(function(){var S=(location.search.match(/[?&]s=(\w+)/)||[])[1];if(!S)return;var now=Date.now();
+  function T(k,name,status,sch){DB.staff[k]={name:name,role:'teacher',salt:'x',hash:'x',alg:'s',status:status,created:now-86400000,last:0,v:now,email:k.replace(/\s/g,'')+'@example.com',school:sch.n,schoolId:sch.c,schoolCity:sch.t,notified:status==='approved'}}
+  var A={n:'יצחק בן צבי',c:'212357',t:'שלומי'},B={n:'אלון',c:'313767',t:'חיפה'};
+  function U(k,code,tk,g,facts){var u=newUser(k,'x',false);u.code=code;u.teacher=tk;u.grade=g;u.games=5;u.total=40;u.correct=31;u.facts=facts;DB.users[k.toLowerCase()]=u}
+  if(S==='pend'){T('מורה בדיקה','מורה בדיקה','pending',A);if(!reqsOf('מורה בדיקה').length)requestClass('מורה בדיקה',{school:A.n,schoolId:A.c,schoolCity:A.t,g:3,num:2});saveNow();
+    show('auth');ltab('t');$('uName').value='מורה בדיקה';setErr('הבקשה שלכם ממתינה לאישור המנהל. עד האישור אפשר לתקן כאן את פרטי הכיתה עם ✏️.');pendBox('מורה בדיקה')}
+  if(S==='admin'||S==='teacher'){T('מורה בדיקה','מורה בדיקה','pending',A);if(!reqsOf('מורה בדיקה').length)requestClass('מורה בדיקה',{school:A.n,schoolId:A.c,schoolCity:A.t,g:3,num:2});
+    T('דנה','דנה','approved',B);if(!DB.classes.TSTAA)DB.classes.TSTAA={code:'TSTAA',t:'דנה',g:4,num:1,school:B.n,schoolId:B.c,schoolCity:B.t,status:'approved',created:now-5e6,approvedAt:now-4e6,seen:1,v:now};
+    if(!DB.classes.TSTBB)DB.classes.TSTBB={code:'TSTBB',t:'דנה',g:2,num:3,school:A.n,schoolId:A.c,schoolCity:A.t,status:'approved',created:now-3e6,approvedAt:now-2e6,seen:1,v:now};
+    U('נועה','TSTAA','דנה',4,{'7×8':[2,4],'6×7':[3,2],'9×4':[5,0]});U('איתי','TSTAA','דנה',4,{'7×8':[1,3],'8×6':[2,3]});U('מאיה','TSTBB','דנה',2,{'3×4':[1,2]});
+    if(!pendingReq('דנה'))requestClass('דנה',{school:A.n,schoolId:A.c,schoolCity:A.t,g:5,num:1});saveNow()}
+  if(S==='admin'){DB.staff.boss={name:'boss',role:'admin',salt:'x',hash:'x',alg:'s',status:'approved',created:now,v:now};enterAsAdmin(DB.staff.boss,'boss');openProfile('admin')}
+  if(S==='teacher'){curCls='TSTAA';openTeacher(DB.staff['דנה'],'דנה')}
+},2500);
 
 /* ====== סנכרון ענן (Google Sheet דרך Apps Script) ====== */
 var SYNC='',sent={},seq=0,syncT=0,syncBusy=false,lastErr='';
