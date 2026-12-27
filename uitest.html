@@ -851,6 +851,7 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
 .mini.ok{background:linear-gradient(180deg,rgba(95,245,160,.6),rgba(30,150,100,.6))}
 .help h3.sec{margin:12px 0 4px}.help p{margin:4px 0}
 #pendBox{margin-top:6px}
+table.fit{min-width:0!important}table.fit th,table.fit td{white-space:normal;padding:7px 5px;font-size:13px}
 #tProf details.fold{border:1px solid rgba(200,240,255,.22);border-radius:14px;margin:8px 0;background:rgba(255,255,255,.05);text-align:right}
 #tProf details.fold>summary{cursor:pointer;padding:10px 12px;list-style:none;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 #tProf details.fold>summary::-webkit-details-marker{display:none}
@@ -5533,7 +5534,7 @@ function adminHtml(){var us=Object.keys(DB.users).map(function(k){return DB.user
   var accOf=function(list){var c=0,t=0;list.forEach(function(u){c+=u.correct;t+=u.total});return t?acc(c,t)+'%':'-'};
   var classRow=function(c,k){var st=stuOf(c.code);return '<div class="crow"><span class="cname">'+esc(className(c))+'</span><span class="ccode">'+esc(c.code)+'</span><button class="mini" data-act="copy" data-c="'+esc(c.code)+'" type="button">העתקת קוד</button><span class="cmeta">'+st.length+' תלמידים · דיוק '+accOf(st)+'</span><button class="mini" data-act="cls" data-k="'+esc(k)+'" data-c="'+esc(c.code)+'" type="button">דוח הכיתה</button></div>'};
   var teacherFold=function(x){var cs=classesOf(x.k),n=0;cs.forEach(function(c){n+=stuOf(c.code).length});var ok=x.s.status==='approved';
-    return '<details class="fold t"><summary><b>'+esc(x.s.name)+'</b> <span class="badge '+(ok?'b-r':'b-g')+'">'+(ok?'מאושר':'מושעה')+'</span> <span class="cmeta">'+cs.length+' כיתות · '+n+' תלמידים</span></summary><div class="fin">'
+    return '<details class="fold t"><summary><b>'+esc(x.s.name)+'</b> <span class="badge '+(ok?'b-r':'b-g')+'">'+(ok?'מאושר':'מושעה')+'</span> <span class="cmeta">'+nCls(cs.length)+' · '+nStu(n)+'</span></summary><div class="fin">'
      +(x.s.email?'<div class="cmeta">אימייל: <span style="direction:ltr;display:inline-block">'+esc(x.s.email)+'</span></div>':'')
      +(cs.length?cs.map(function(c){return classRow(c,x.k)}).join(''):'<div class="cmeta">אין כיתות</div>')
      +'<div class="acts"><input class="f" maxlength="40" value="'+esc(x.s.school||'')+'" placeholder="שם בית הספר" style="max-width:200px;margin:0"><button class="mini" data-act="sch" data-k="'+esc(x.k)+'" type="button">שמירת בית ספר</button></div>'
@@ -5565,7 +5566,7 @@ function teachersListHtml(q){q=String(q||'').trim();var qq=q.toLowerCase(),qc=no
     return qc.length>=2&&classesOf(k).some(function(c){return c.code.indexOf(qc)===0})}).sort(function(a,b){return DB.staff[a].name.localeCompare(DB.staff[b].name,'he')});
   if(!list.length)return '<div class="cmeta" style="padding:8px">'+(q?'לא נמצא מורה לפי החיפוש הזה.':'עדיין אין מורים במערכת.')+'</div>';
   var us=Object.keys(DB.users).map(function(k){return DB.users[k]});
-  return '<div class="tbox"><table class="atb"><thead><tr><th>מורה</th><th>סטטוס</th><th>בתי ספר</th><th>כיתות וקודים</th></tr></thead><tbody>'+list.map(function(k){var s=DB.staff[k],cs=classesOf(k),ok=s.status==='approved',pd=s.status==='pending';
+  return '<div class="tbox"><table class="atb fit"><thead><tr><th>מורה</th><th>סטטוס</th><th>בתי ספר</th><th>כיתות וקודים</th></tr></thead><tbody>'+list.map(function(k){var s=DB.staff[k],cs=classesOf(k),ok=s.status==='approved',pd=s.status==='pending';
     var sc=tSchoolsOf(k).map(function(x){return esc(x.n)+(x.id?' <span class="cmeta">(סמל '+esc(x.id)+')</span>':'')}).join('<br>');
     var cl=cs.map(function(c){return esc(className(c))+' <span class="ccode sm">'+esc(c.code)+'</span>'}).join('<br>')||'<span class="cmeta">אין עדיין</span>';
     var det='<tr class="adet" style="display:none"><td colspan="4">'+(s.email?'<div class="cmeta">אימייל: <span style="direction:ltr;display:inline-block">'+esc(s.email)+'</span></div>':'')
@@ -5576,7 +5577,7 @@ function requestsHtml(){var rs=[];Object.keys(DB.classes).forEach(function(k){va
   var leg=Object.keys(DB.staff).filter(function(k){var s=DB.staff[k];return s.role==='teacher'&&s.status==='pending'&&!pendingReq(k)});
   var h=LAST_OK.slice(0,5).map(function(x){return '<div class="arow" style="background:rgba(95,245,160,.18)">✅ אושרה '+esc(x.cls)+' של '+esc(x.name)+' · קוד הכיתה: <b class="ccode">'+esc(x.code)+'</b> <button class="mini" data-act="copy" data-c="'+esc(x.code)+'" type="button">העתקת קוד</button></div>'}).join('');
   if(!rs.length&&!leg.length)return h+'<div class="cmeta" style="padding:8px">אין בקשות שממתינות לאישור.</div>';
-  return h+'<div class="tbox"><table class="atb"><thead><tr><th>מורה</th><th>כיתה</th><th>בית ספר</th><th>סוג</th></tr></thead><tbody>'
+  return h+'<div class="tbox"><table class="atb fit"><thead><tr><th>מורה</th><th>כיתה</th><th>בית ספר</th><th>סוג</th></tr></thead><tbody>'
    +rs.map(function(c){var s=DB.staff[c.t],nw=s.status!=='approved';return '<tr><td><b>'+esc(s.name)+'</b>'+(s.email?'<br><span class="cmeta" style="direction:ltr;display:inline-block">'+esc(s.email)+'</span>':'')+'<div class="acts" style="margin-top:4px"><button class="mini ok" data-act="rqok" data-p="'+esc(c.id)+'" type="button">אישור</button><button class="mini" data-act="rqno" data-p="'+esc(c.id)+'" type="button">דחייה</button></div></td><td><b>'+esc(className(c))+'</b><br><span class="cmeta">נשלחה '+fmtDate(c.created)+'</span></td><td>'+esc(c.school||'')+'<br><span class="cmeta">'+esc(c.schoolCity||'')+(c.schoolId?' · סמל '+esc(c.schoolId):'')+'</span></td><td><span class="badge '+(nw?'b-g':'b-r')+'">'+(nw?'מורה חדש':'כיתה נוספת')+'</span></td></tr>'}).join('')
    +leg.map(function(k){var s=DB.staff[k];return '<tr><td><b>'+esc(s.name)+'</b><div class="acts" style="margin-top:4px"><button class="mini ok" data-act="ok" data-k="'+esc(k)+'" type="button">אישור</button><button class="mini" data-act="no" data-k="'+esc(k)+'" type="button">דחייה</button></div></td><td class="cmeta">בלי בקשת כיתה<br>נשלחה '+fmtDate(s.created)+'</td><td>'+esc(s.school||'')+'</td><td><span class="badge b-g">מורה חדש</span></td></tr>'}).join('')+'</tbody></table></div>'}
 var tvQ='';
@@ -6974,15 +6975,16 @@ function tClassList(){var cs=classesOf(curTK),by={},ord=[];
   cs.forEach(function(c){var k=schoolKeyOf(c);if(!by[k]){by[k]={n:c.school||curTeacher.school||'בית ספר',id:c.schoolId||'',city:c.schoolCity||'',l:[]};ord.push(k)}by[k].l.push(c)});
   if(!ord.length)return '<div class="cmeta">עדיין אין כיתות מאושרות</div>';
   return ord.map(function(k){var s=by[k];s.l.sort(function(a,b){return a.g-b.g||(+a.num||0)-(+b.num||0)});
-    return '<details class="fold s"'+(ord.length===1?' open':'')+'><summary>🏫 <b>'+esc(s.n)+'</b> <span class="cmeta">'+(s.id?'סמל מוסד '+esc(s.id)+' · ':'')+(s.city?esc(s.city)+' · ':'')+s.l.length+' כיתות</span></summary><div class="fin">'
-     +s.l.map(function(c){return '<div class="crow"><span class="cname">'+esc(className(c))+'</span><span class="ccode">'+esc(c.code)+'</span><span class="cmeta">'+stuOfCls(c.code).length+' תלמידים</span><button class="mini" data-tact="stu" data-c="'+esc(c.code)+'" type="button">👥 תלמידים</button>'
+    return '<details class="fold s"'+(ord.length===1?' open':'')+'><summary>🏫 <b>'+esc(s.n)+'</b> <span class="cmeta">'+(s.id?'סמל מוסד '+esc(s.id)+' · ':'')+(s.city?esc(s.city)+' · ':'')+nCls(s.l.length)+'</span></summary><div class="fin">'
+     +s.l.map(function(c){return '<div class="crow"><span class="cname">'+esc(className(c))+'</span><span class="ccode">'+esc(c.code)+'</span><span class="cmeta">'+nStu(stuOfCls(c.code).length)+'</span><button class="mini" data-tact="stu" data-c="'+esc(c.code)+'" type="button">👥 תלמידים</button>'
        +(c.code===curCls?'<span class="badge b-r">הכיתה הנוכחית</span>':(teacherMode()?'<button class="mini" data-tact="sw" data-c="'+esc(c.code)+'" type="button">🔄 החלפה</button>':''))+'</div>'}).join('')+'</div></details>'}).join('')}
+function nStu(n){return n===1?'תלמיד אחד':n+' תלמידים'}function nCls(n){return n===1?'כיתה אחת':n+' כיתות'}
 function tStudents(code){var c=DB.classes[code];if(!c)return;var ks=stuOfCls(code).sort(function(a,b){return DB.users[a].name.localeCompare(DB.users[b].name,'he')}),agg={};
   ks.forEach(function(k){var u=DB.users[k];Object.keys(u.facts||{}).forEach(function(f){var x=u.facts[f],a=agg[f]||(agg[f]=[0,0]);a[0]+=x[0];a[1]+=x[1]})});
   var cw=weakFacts(agg,3).slice(0,6);
-  var h='<h2>👥 התלמידים בכיתה '+esc(className(c))+'</h2><div class="cmeta" style="margin-bottom:8px">'+esc(c.school||'')+' · קוד הכיתה <b class="ccode">'+esc(code)+'</b> · '+ks.length+' תלמידים</div>';
+  var h='<h2>👥 התלמידים ב'+esc(className(c))+'</h2><div class="cmeta" style="margin-bottom:8px">'+esc(c.school||'')+' · קוד הכיתה <b class="ccode">'+esc(code)+'</b> · '+nStu(ks.length)+'</div>';
   h+='<div class="card" style="text-align:right"><h3 class="sec" style="margin-top:0">תרגילים שכדאי לחזק בכיתה</h3>'+(cw.length?cw.map(function(f){return '<span class="chip" style="direction:ltr">'+esc(f.k)+' · '+Math.round(f.r*100)+'%</span>'}).join(' '):'אין עדיין מספיק נתונים')+'</div>';
-  h+='<div class="tbox"><table><thead><tr><th>תלמיד</th><th>משחקים</th><th>שלב שיא</th><th>דיוק</th><th>כדאי לחזק</th></tr></thead><tbody>'+(ks.length?ks.map(function(k){var u=DB.users[k],w=weakFacts(u.facts||{},2).slice(0,3);
+  h+='<div class="tbox"><table class="fit"><thead><tr><th>תלמיד</th><th>משחקים</th><th>שלב שיא</th><th>דיוק</th><th>כדאי לחזק</th></tr></thead><tbody>'+(ks.length?ks.map(function(k){var u=DB.users[k],w=weakFacts(u.facts||{},2).slice(0,3);
     return '<tr class="click" data-tact="sdet" data-c="'+esc(k)+'"><td><b>'+esc(u.name)+'</b></td><td>'+u.games+'</td><td>'+bestLvl(u)+'</td><td>'+acc(u.correct,u.total)+'%</td><td style="direction:ltr;text-align:right">'+(w.length?w.map(function(f){return esc(f.k)}).join(' · '):'<span class="cmeta">אין עדיין נתונים</span>')+'</td></tr>'}).join(''):'<tr><td colspan="5">עדיין אין תלמידים בכיתה. מסרו להם את קוד הכיתה.</td></tr>')+'</tbody></table></div><div class="cmeta">לחיצה על תלמיד פותחת את כל הנתונים שלו.</div>';
   tModal(h,'חזרה לכיתה')}
 function tAddClass(){if(pendingReq(curTK)){tModal('<h2>הוספת כיתה</h2><div class="card" style="text-align:right">כבר יש לכם בקשה שממתינה לאישור. אפשר לשלוח בקשה אחת בכל פעם, ואת הבקשה הבאה שולחים אחרי שהמנהל אישר את הקודמת.</div>');return}
