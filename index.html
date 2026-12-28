@@ -851,6 +851,12 @@ canvas.m3d{display:block;width:100%;height:100%;touch-action:none}
 .mini.ok{background:linear-gradient(180deg,rgba(95,245,160,.6),rgba(30,150,100,.6))}
 .help h3.sec{margin:12px 0 4px}.help p{margin:4px 0}
 #pendBox{margin-top:6px}
+.addcls{background:linear-gradient(180deg,rgba(10,60,105,.42),rgba(6,40,80,.5));border:1.5px solid rgba(190,245,255,.6);border-radius:18px;padding:12px 12px 8px;margin:10px 0;text-align:right;box-shadow:inset 0 2px 6px rgba(0,25,55,.45)}
+#reg .card .addcls h3.addh,#gmBody .addcls h3.addh,.addcls h3.addh{margin:0 0 6px;font-size:18px!important;font-weight:900;color:#ffe27a!important;text-shadow:0 2px 0 rgba(0,40,70,.7)!important}
+.addcls .addt{color:#e8f8ff;opacity:1;margin-bottom:8px;line-height:1.5}
+#reg .logo{color:#062a4a;-webkit-text-stroke:7px #062a4a;text-shadow:0 4px 0 #041d33,0 0 18px rgba(0,20,45,.55)}
+#reg .logo:before{color:#fff6cf;-webkit-text-stroke:3px #fff6cf}
+#reg .logo:after{background:linear-gradient(180deg,#fffbe0 0%,#ffe27a 40%,#ffb53a 75%,#ff9a1f 100%);-webkit-background-clip:text;background-clip:text}
 table.fit{min-width:0!important}table.fit th,table.fit td{white-space:normal;padding:7px 5px;font-size:13px}
 #tProf details.fold{border:1px solid rgba(200,240,255,.22);border-radius:14px;margin:8px 0;background:rgba(255,255,255,.05);text-align:right}
 #tProf details.fold>summary{cursor:pointer;padding:10px 12px;list-style:none;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -902,7 +908,7 @@ table.fit{min-width:0!important}table.fit th,table.fit td{white-space:normal;pad
   </div>
   <div class="hint" id="privacy"></div>
   <div dir="ltr" style="font:400 9px Rubik,sans-serif;color:#cfefff;opacity:.55;text-align:center;margin-top:6px">Dolphin model: &quot;Model 61A - Bottlenose Dolphin&quot; by DigitalLife3D, CC BY-NC 4.0 · &quot;School Of Fish&quot; by Titanas YT, CC BY 4.0 · &quot;Fan Coral Med&quot; by Valery.Li, CC BY 4.0 · &quot;Animated Crab rigged FREE&quot; by TwilightFox · &quot;Ice Gun&quot; by Andrey Gulev, CC BY 4.0 · &quot;Note book&quot; by Skreater, CC BY 4.0 · &quot;Pitted Puddled Beach Sand&quot; by -Arthur-, CC BY 4.0 (puddles removed)</div>
-  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 28.12 · 00:30</div>
+  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 29.12 · 00:45</div>
 </div></div>
 
 <!-- REGISTER -->
@@ -919,8 +925,7 @@ table.fit{min-width:0!important}table.fit th,table.fit td{white-space:normal;pad
     <div id="rTea" style="display:none">
       <button class="linkbtn" id="tHelpR" type="button">עזרה למורה: איך זה עובד</button>
       <input class="f" id="rtName" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="שם מורה (שם המשתמש שלכם)">
-      <div class="cmeta" style="text-align:right;margin:4px 4px 2px">הכיתה שלכם: בחרו בית ספר, שכבה ומספר כיתה, ולחצו "שמירת הכיתה"</div>
-      <div id="rtClsBox"></div>
+      <div class="addcls"><h3 class="addh">➕ הוספת כיתה</h3><div class="cmeta addt" id="rtClsTxt"></div><div id="rtClsBox"></div></div>
       <input class="f" id="rtMail" type="email" maxlength="80" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="אימייל (לקבלת הודעת האישור)" style="direction:ltr">
       <input class="f" id="rtPass" type="password" maxlength="32" autocomplete="new-password" placeholder="סיסמה (לפחות 4 תווים)">
       <input class="f" id="rtPass2" type="password" maxlength="32" autocomplete="new-password" placeholder="אימות סיסמה">
@@ -936,7 +941,7 @@ table.fit{min-width:0!important}table.fit th,table.fit td{white-space:normal;pad
 <!-- MENU -->
 <div id="menu" class="screen"><div class="wrap mhome">
   <h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1>
-  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 28.12 · 00:30</div>
+  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 29.12 · 00:45</div>
   <h3 class="sec" id="mGradeH">בחרו כיתה</h3>
   <div class="grades">
     <button class="grade g1" data-g="1" type="button"><i class="gl">א</i><div class="tx"><em>כיתה א'</em><span>כפולות 1, 2, 5, 10</span></div></button>
@@ -5313,7 +5318,8 @@ function approveReq(k){var r=DB.classes[k];if(!r||clsStatus(r)!=='pending')retur
 function rejectReq(k){var r=DB.classes[k];if(!r)return;r.status='rejected';r.v=Date.now();var st=DB.staff[r.t];if(st&&st.status==='pending')setStaffStatus(r.t,'rejected');else saveNow()}
 /* sign-up: the class is saved first and shows locked, with an edit button */
 var regCls=null,regLocked=false,regInit=false;
-function regClsInit(){regCls=null;regLocked=false;regInit=true;regClsEdit()}
+function addClsTxt(reg){return 'בחרו את בית הספר'+(reg?'':' (אפשר גם בית ספר אחר שבו אתם מלמדים)')+', את השכבה ואת מספר הכיתה, ולחצו "'+(reg?'שמירת הכיתה':'שליחת בקשה למנהל')+'". הבקשה תישלח למנהל'+(reg?' יחד עם ההרשמה':'')+', ואחרי האישור תקבלו קוד כיתה. עד האישור אפשר לתקן אותה עם ✏️.'}
+function regClsInit(){regCls=null;regLocked=false;regInit=true;$('rtClsTxt').textContent=addClsTxt(true);regClsEdit()}
 function regClsEdit(){regLocked=false;clsEditor($('rtClsBox'),regCls,{btn:'שמירת הכיתה',onSave:function(v){regCls=v;regLocked=true;clsLocked($('rtClsBox'),regCls,regClsEdit);return ''}})}
 function regTeacher(){var n=$('rtName').value.trim().replace(/\s+/g,' '),k=staffKey(n),p=$('rtPass').value,mail=$('rtMail').value.trim();
   if(!okStaffName(n)){setRErr('שם המורה: 2 עד 20 תווים (אותיות, ספרות, רווח, מקף או קו תחתון)');return}
@@ -6140,7 +6146,9 @@ function buildStage(s,ahead){if(stageG[s])return stageG[s];ahead=ahead||0;
   [[-.9,3,1.05,.5],[.93,2,1.1,2.2],[.62,8.5,.8,3.3],[-.5,9,.85,1.1]].slice(0,oc?2:4).forEach(function(f,j){var name=FGN[(j+s)%4];if(!assets[name])name=pool[0];
     var inst=coralInst(S.g,variantOf(name,s),0,f[1]+zo,2,f[3],.22),rec={g:inst,a:assets[name],ndc:f[0],z:f[1],s:f[2],stage:s};fgCorals.push(rec);S.fg.push(rec)})}
   var rn=Math.round((6+2*sc6)*perf*ah*(oc?1.7:1));for(i=0;i<rn;i++){var rsd=R2()<.5?-1:1,rx0=R2(),rz=-3-R2()*52,r=(.6+R2()*1.6)*(1+.1*sc6)*(oc?1.35:1),rx=rsd*(r*1.3+6.5+rx0*26*XS),m=new THREE.Mesh(rockGeo,rockMat2);if(S.anch&&S.anch.length&&i%2===0){var A=S.anch[i/2%S.anch.length|0],aa=R2()*6.283;rx=A[0]+Math.cos(aa)*(A[2]+r*.6);rz=A[1]+Math.sin(aa)*(A[2]*.8+r*.5);if(Math.abs(rx)<4.3*XS+r&&rz>-14)rx=(rx<0?-1:1)*(4.3*XS+r*1.2)}var lz=rz+zo;
-    m.scale.set(r,r*.65,r*.9);m.rotation.y=R2()*6.28;m.position.set(rx,dune(rx,lz)-.35*r*.65,lz);S.g.add(m);S.obs.push({x:rx,z:lz,r:r*1.25,top:m.position.y+r*.65*1.3})}
+    /* v69: the small rocks are the game's own textured rock models, made small, instead of a flat grey low-poly shape */
+    var RT=rockTpls.filter(Boolean);if(RT.length){var T1=RT[(i+s)%RT.length],k1=2.1*r/T1.md,rk=T1.g.clone(true);rk.scale.set(k1,k1*(.75+R2()*.3),k1);rk.rotation.y=R2()*6.28;rk.position.set(rx,dune(rx,lz)-.12*T1.sy*k1,lz);S.g.add(rk);S.obs.push({x:rx,z:lz,r:Math.max(T1.sx,T1.sz)*k1*.55,top:rk.position.y+T1.sy*k1})}
+    else{m.scale.set(r,r*.65,r*.9);m.rotation.y=R2()*6.28;m.position.set(rx,dune(rx,lz)-.35*r*.65,lz);S.g.add(m);S.obs.push({x:rx,z:lz,r:r*1.25,top:m.position.y+r*.65*1.3})}}
   if(s>=1){var na=sc6>=4?2:1;for(i=0;i<na;i++){var ax=(i?1:-1)*(15+R2()*8),az=-40-R2()*14+zo,arch=new THREE.Mesh(rockArch(),rockMat);arch.position.set(ax,dune(ax,az)-1.2,az);arch.scale.setScalar(2+R2()*.6);S.g.add(arch);obsBox(S,arch)}}
   var rt=rockTpls.filter(Boolean);if(rt.length){var nl=2+(s%2)+(oc?2:0);for(i=0;i<nl;i++){var T0=rt[(s*2+i+Math.floor(R2()*3))%rt.length],D=(6+R2()*6+(i===0?2:0))*(oc?1.5:1),k=D/T0.md,hw=Math.max(T0.sx,T0.sz)*k*.5,lzr=-(25+hw+R2()*16),side=((s+i)%2?1:-1)*(R2()<.25?-1:1),lx=side*(hw+13+R2()*14),lz2=lzr+zo;
     var lw=T0.g.clone(true);lw.scale.setScalar(k);lw.rotation.y=R2()*6.28;lw.position.set(lx,dune(lx,lz2)-.04*T0.sy*k,lz2);S.far.add(lw);S.obs.push({x:lx,z:lz2,r:Math.hypot(T0.sx,T0.sz)*k*.5,top:lw.position.y+T0.sy*k})}}
@@ -6273,20 +6281,43 @@ function updateGlbFish(t,dt){mixers.forEach(function(m){m.update(dt)});Object.ke
      space), so when the camera swims on, the reef and its fish pass by together instead of the fish travelling with the camera.
      A fish whose place has come up to the camera (or is far off after a jump) fades out and is placed again in the area of the
      stage the camera is going to, where it fades in */
+  /* v69: fish are never shrunk or switched off in view. Each fish gets its place from an even spread (golden-ratio steps) over the
+     whole width of the view and over the depth, more of them far back in the blue; a fish is moved to a new place only while the
+     camera cannot see it, and the new place is chosen out of view, so it swims in by itself. When the camera swims up to a fish's
+     place, the fish swims aside out of the picture before it is moved */
   var wz=world.position.z,dz0=travel?travel.to:wz;
+  _fm.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);_fr.setFromProjectionMatrix(_fm);
+  var first=!FQ.init;FQ.init=1;
   gFish.forEach(function(f){if(f.bs==null)f.bs=f.g.scale.x;
-    if(pf+1.2<(f.minStage||0)){f.g.visible=false;f.zl=null;f.fd=0;return}
-    var c0=f.school?f.z0:f.cz;if(f.zl==null){f.zl=c0-dz0;f.fd=0;f.out=0;f.lx=null;f.lsp=null;f.hd=null}
-    var zc=f.zl+wz;if(!f.out&&(zc>-4||zc<-75))f.out=1;
-    if(f.out){f.fd=Math.max(0,(f.fd||0)-dt*3);if(f.fd<=0){f.zl=c0-dz0;f.out=0;f.lx=null;f.lsp=null;f.hd=null}}else f.fd=Math.min(1,(f.fd||0)+dt*1.4);
-    var fe=f.fd*f.fd*(3-2*f.fd);f.g.visible=fe>.01;f.g.scale.setScalar(f.bs*Math.max(.001,fe));if(!f.g.visible)return;
-    if(f.school){avP.set((f.x0+Math.sin(t*.07+f.ph)*5)*fxs,f.y0+Math.sin(t*.2+f.ph)*.4,f.zl);avoidRocks(avP,2.0,f.lsp||null);f.lsp=f.lsp||{};f.lsp.x=avP.x;f.lsp.z=avP.z;f.g.position.set(avP.x,avP.y,avP.z+wz);return}
-    var an=f.a0+t*f.sp,x=(f.cx+Math.cos(an)*f.rx)*fxs,z=f.zl+Math.sin(an)*f.rz,y=f.cy+Math.sin(an*(f.pitch?f.yf:1.7)+f.ph)*(f.pitch?f.ya:.5);var vx=-Math.sin(an)*f.rx*fxs,vz=Math.cos(an)*f.rz;
+    if(pf+1.2<(f.minStage||0)){f.g.visible=false;f.zl=null;return}
+    if(f.zl==null){placeFish(f,dz0,wz,!first);f.g.scale.setScalar(f.bs)}
+    var zc=f.zl+wz;
+    if(zc>-3||zc<-85){var cp=f.g.position;if(!inViewF(cp.x,cp.y,cp.z,2.2+(f.manta?4:0)+(f.school?5:0))){placeFish(f,dz0,wz,true);zc=f.zl+wz}}
+    f.g.visible=true;
+    if(f.ent>0)f.ent=Math.max(0,f.ent-dt/7);var hw=fishHalfW(zc),esc=sstep(-3,6,zc),side=((f.school?f.x0:f.cx)<0?-1:1),ex=side*(esc*(hw+7)+sstep(0,1,f.ent||0)*(2*hw+8));
+    if(f.school){avP.set(f.x0+Math.sin(t*.07+f.ph)*Math.min(5,hw*.5)+ex,f.y0+Math.sin(t*.2+f.ph)*.4,f.zl);avoidRocks(avP,2.0,f.lsp||null);f.lsp=f.lsp||{};f.lsp.x=avP.x;f.lsp.z=avP.z;f.g.position.set(avP.x,avP.y,avP.z+wz);return}
+    var rxe=Math.min(f.rx*fxs,hw*.55+1),an=f.a0+t*f.sp,x=f.cx+Math.cos(an)*rxe+ex,z=f.zl+Math.sin(an)*f.rz,y=f.cy+Math.sin(an*(f.pitch?f.yf:1.7)+f.ph)*(f.pitch?f.ya:.5);var vx=-Math.sin(an)*rxe,vz=Math.cos(an)*f.rz;
+    if(z+wz>2)z=2-wz;
     var yy=f.pitch?y:y+(f.manta?0:.3*Math.sin(x*.13));avP.set(x,yy,z);if(f.lx!=null){var gx=x-f.lx,gz=z-f.lz;if(f.av>0||gx*gx+gz*gz>.25){var kf=Math.min(1,dt*3);avP.x=f.lx+gx*kf;avP.z=f.lz+gz*kf}}var hit=avoidRocks(avP,f.manta?2.5:.7,f.lx!=null?{x:f.lx,z:f.lz}:null),hd=Math.atan2(vx,vz);
-    if(hit||f.av>0){f.av=hit?.6:f.av-dt;if(f.lx!=null){var mdx=avP.x-f.lx,mdz=avP.z-f.lz;if(mdx*mdx+mdz*mdz>1e-7)hd=Math.atan2(mdx,mdz)}}
+    if(hit||f.av>0||esc>.02||f.ent>0){if(hit)f.av=.6;else if(f.av>0)f.av-=dt;if(f.lx!=null){var mdx=avP.x-f.lx,mdz=avP.z-f.lz;if(mdx*mdx+mdz*mdz>1e-7)hd=Math.atan2(mdx,mdz)}}
     if(f.hd==null)f.hd=hd;var dh=Math.atan2(Math.sin(hd-f.hd),Math.cos(hd-f.hd));f.hd+=dh*Math.min(1,dt*7);f.lx=avP.x;f.lz=avP.z;
     if(f.pitch){f.g.position.set(avP.x,avP.y,avP.z+wz);f.g.rotation.y=f.hd;f.g.rotation.x=-Math.atan2(Math.cos(an*f.yf+f.ph)*f.ya*f.yf,Math.hypot(vx,vz))*.85;return}
     f.g.position.set(avP.x,avP.y,avP.z+wz);f.g.rotation.y=f.hd}) }
+var FQ={i:0,init:0},_fr=new THREE.Frustum(),_fm=new THREE.Matrix4(),_fv=new THREE.Vector3(),_fsp=new THREE.Sphere();
+function fishHalfW(zc){return Math.max(2,BASEPOS.z-zc)*Math.tan(camera.fov*Math.PI/360)*camera.aspect}
+function inViewF(x,y,z,r){_fv.set(x,y,z);fishRoot.localToWorld(_fv);_fsp.center.copy(_fv);_fsp.radius=r;return _fr.intersectsSphere(_fsp)}
+function fishSeq(){var i=++FQ.i;return[(.31+i*.6180339887)%1,(.17+i*.7548776662)%1,(.53+i*.5698402910)%1]}
+var _fd=new THREE.Vector3(),_fo=new THREE.Vector3();
+/* a point on the screen (sx across, sy up, from -1 to 1) at depth zc in front of the bubbles, in the fish's space */
+function screenSpot(sx,sy,zc,h){_fd.set(sx,sy,.5).unproject(camera).sub(camera.position).normalize();_fo.copy(camera.position);
+  /* a ray that goes down meets the water at swimming height h above the sand: the fish is placed there, so low on the screen means near */
+  if(_fd.y<-1e-3){var th=(h-_fo.y)/_fd.y,zh=_fo.z+_fd.z*th;zc=Math.max(-58,Math.min(-9,Math.max(zc,zh)))}
+  var tt=(zc-_fo.z)/(_fd.z||-1e-6);_fv.copy(_fo).addScaledVector(_fd,tt);fishRoot.worldToLocal(_fv);_fv.z=zc;return _fv}
+/* a fish that is moved while the camera cannot see it comes back by swimming in from the edge of the screen (ent goes from 1 to 0) */
+function placeFish(f,dz0,wz,hidden){var q=fishSeq(),zc=f.manta?-28-q[2]*20:-10-45*Math.pow(q[2],.7),sx=(q[0]*2-1)*1.05,sy=-.32+q[1]*.8,
+    P=screenSpot(sx,sy,zc,.7+((q[2]*7.3)%1)*2.6),cx=P.x,cy=f.manta?f.cy:f.school?f.y0:Math.max(.55,Math.min(9,P.y));if(!f.manta)zc=Math.min(-9,P.z);
+  if(f.school){f.x0=cx;f.z0=zc}else{f.cx=cx;f.cy=cy}
+  f.ent=hidden?1:0;f.zl=zc-dz0;f.lx=null;f.lsp=null;f.hd=null;f.av=0}
 
 /* ====== משחק ====== */
 var bubbles=[],dying=[],shots=[];
@@ -6974,7 +7005,7 @@ function tStudents(code){var c=DB.classes[code];if(!c)return;var ks=stuOfCls(cod
     return '<tr class="click" data-tact="sdet" data-c="'+esc(k)+'"><td><b>'+esc(u.name)+'</b></td><td>'+u.games+'</td><td>'+bestLvl(u)+'</td><td>'+acc(u.correct,u.total)+'%</td><td style="direction:ltr;text-align:right">'+(w.length?w.map(function(f){return esc(f.k)}).join(' · '):'<span class="cmeta">אין עדיין נתונים</span>')+'</td></tr>'}).join(''):'<tr><td colspan="5">עדיין אין תלמידים בכיתה. מסרו להם את קוד הכיתה.</td></tr>')+'</tbody></table></div><div class="cmeta">לחיצה על תלמיד פותחת את כל הנתונים שלו.</div>';
   tModal(h,'חזרה לכיתה')}
 function tAddClass(){if(pendingReq(curTK)){tModal('<h2>הוספת כיתה</h2><div class="card" style="text-align:right">כבר יש לכם בקשה שממתינה לאישור. אפשר לשלוח בקשה אחת בכל פעם, ואת הבקשה הבאה שולחים אחרי שהמנהל אישר את הקודמת.</div>');return}
-  tModal('<h2>הוספת כיתה</h2><div class="card" style="text-align:right"><div class="cmeta" style="margin-bottom:6px">בחרו את בית הספר (אפשר גם בית ספר אחר שבו אתם מלמדים), את השכבה ואת מספר הכיתה. הבקשה תישלח למנהל, ואחרי האישור תקבלו קוד כיתה.</div><div id="tAddBox"></div></div>');
+  tModal('<div class="addcls"><h3 class="addh">➕ הוספת כיתה</h3><div class="cmeta addt">'+esc(addClsTxt(false))+'</div><div id="tAddBox"></div></div>');
   clsEditor($('tAddBox'),{school:curTeacher.school,schoolId:curTeacher.schoolId,schoolCity:curTeacher.schoolCity},{btn:'שליחת בקשה למנהל',onSave:function(v){var e=requestClass(curTK,v);if(e)return e;
     tModal('<h2>הבקשה נשלחה</h2><div class="card" style="text-align:right">הבקשה ל'+esc(className(v))+' ('+esc(v.school)+') נשלחה למנהל. עד האישור אפשר לתקן אותה בפרופיל עם ✏️. כשהיא תאושר, קוד הכיתה יופיע בפרופיל.</div>');return ''}})}
 function tEditReq(){var r=pendingReq(curTK);if(!r){tBack();return}
