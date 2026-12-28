@@ -5367,13 +5367,14 @@ setTimeout(function(){var S=(location.search.match(/[?&]s=(\w+)/)||[])[1];if(!S)
   if(S==='reg'){show('reg');rtab('t')}
   if(S==='pend'){T('מורה בדיקה','מורה בדיקה','pending',A);if(!reqsOf('מורה בדיקה').length)requestClass('מורה בדיקה',{school:A.n,schoolId:A.c,schoolCity:A.t,g:3,num:2});saveNow();
     show('auth');ltab('t');$('uName').value='מורה בדיקה';setErr('הבקשה שלכם ממתינה לאישור המנהל. עד האישור אפשר לתקן כאן את פרטי הכיתה עם ✏️.');pendBox('מורה בדיקה')}
+  if(S==='teacher2'){S='teacher';window.__noReq=1}
   if(S==='admin'||S==='teacher'){T('מורה בדיקה','מורה בדיקה','pending',A);if(!reqsOf('מורה בדיקה').length)requestClass('מורה בדיקה',{school:A.n,schoolId:A.c,schoolCity:A.t,g:3,num:2});
     T('דנה','דנה','approved',B);if(!DB.classes.TSTAA)DB.classes.TSTAA={code:'TSTAA',t:'דנה',g:4,num:1,school:B.n,schoolId:B.c,schoolCity:B.t,status:'approved',created:now-5e6,approvedAt:now-4e6,seen:1,v:now};
     if(!DB.classes.TSTBB)DB.classes.TSTBB={code:'TSTBB',t:'דנה',g:2,num:3,school:A.n,schoolId:A.c,schoolCity:A.t,status:'approved',created:now-3e6,approvedAt:now-2e6,seen:1,v:now};
     U('נועה','TSTAA','דנה',4,{'7×8':[2,4],'6×7':[3,2],'9×4':[5,0]});U('איתי','TSTAA','דנה',4,{'7×8':[1,3],'8×6':[2,3]});U('מאיה','TSTBB','דנה',2,{'3×4':[1,2]});
-    if(!pendingReq('דנה'))requestClass('דנה',{school:A.n,schoolId:A.c,schoolCity:A.t,g:5,num:1});saveNow()}
+    if(!window.__noReq&&!pendingReq('דנה'))requestClass('דנה',{school:A.n,schoolId:A.c,schoolCity:A.t,g:5,num:1});saveNow()}
   if(S==='admin'){DB.staff.boss={name:'boss',role:'admin',salt:'x',hash:'x',alg:'s',status:'approved',created:now,v:now};enterAsAdmin(DB.staff.boss,'boss');openProfile('admin')}
-  if(S==='teacher'){curCls='TSTAA';openTeacher(DB.staff['דנה'],'דנה')}
+  if(S==='teacher'){if(window.__noReq)Object.keys(DB.classes).forEach(function(k){var c=DB.classes[k];if(c&&c.t==='דנה'&&c.status!=='approved')delete DB.classes[k]});curCls='TSTAA';openTeacher(DB.staff['דנה'],'דנה')}
 },2500);
 
 /* ====== סנכרון ענן (Google Sheet דרך Apps Script) ====== */
