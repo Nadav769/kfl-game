@@ -908,7 +908,7 @@ table.fit{min-width:0!important}table.fit th,table.fit td{white-space:normal;pad
   </div>
   <div class="hint" id="privacy"></div>
   <div dir="ltr" style="font:400 9px Rubik,sans-serif;color:#cfefff;opacity:.55;text-align:center;margin-top:6px">Dolphin model: &quot;Model 61A - Bottlenose Dolphin&quot; by DigitalLife3D, CC BY-NC 4.0 · &quot;School Of Fish&quot; by Titanas YT, CC BY 4.0 · &quot;Fan Coral Med&quot; by Valery.Li, CC BY 4.0 · &quot;Animated Crab rigged FREE&quot; by TwilightFox · &quot;Ice Gun&quot; by Andrey Gulev, CC BY 4.0 · &quot;Note book&quot; by Skreater, CC BY 4.0 · &quot;Pitted Puddled Beach Sand&quot; by -Arthur-, CC BY 4.0 (puddles removed)</div>
-  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 29.12 · 00:45</div>
+  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 29.12 · 01:05</div>
 </div></div>
 
 <!-- REGISTER -->
@@ -925,7 +925,7 @@ table.fit{min-width:0!important}table.fit th,table.fit td{white-space:normal;pad
     <div id="rTea" style="display:none">
       <button class="linkbtn" id="tHelpR" type="button">עזרה למורה: איך זה עובד</button>
       <input class="f" id="rtName" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="שם מורה (שם המשתמש שלכם)">
-      <div class="addcls"><h3 class="addh">➕ הוספת כיתה</h3><div class="cmeta addt" id="rtClsTxt"></div><div id="rtClsBox"></div></div>
+      <div id="rtClsBox"></div>
       <input class="f" id="rtMail" type="email" maxlength="80" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="אימייל (לקבלת הודעת האישור)" style="direction:ltr">
       <input class="f" id="rtPass" type="password" maxlength="32" autocomplete="new-password" placeholder="סיסמה (לפחות 4 תווים)">
       <input class="f" id="rtPass2" type="password" maxlength="32" autocomplete="new-password" placeholder="אימות סיסמה">
@@ -941,7 +941,7 @@ table.fit{min-width:0!important}table.fit th,table.fit td{white-space:normal;pad
 <!-- MENU -->
 <div id="menu" class="screen"><div class="wrap mhome">
   <h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1>
-  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 29.12 · 00:45</div>
+  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 29.12 · 01:05</div>
   <h3 class="sec" id="mGradeH">בחרו כיתה</h3>
   <div class="grades">
     <button class="grade g1" data-g="1" type="button"><i class="gl">א</i><div class="tx"><em>כיתה א'</em><span>כפולות 1, 2, 5, 10</span></div></button>
@@ -5212,17 +5212,19 @@ $('bLogin').onclick=function(){setErr('');var c=readCreds();if(!c)return;busy($(
   ensureFresh(function(){busy($('bLogin'),false);if(lt==='m'&&(!adminExists())!==($('aSetupRow').style.display==='block')){ltab('m');setErr('המסך עודכן. הזינו שוב את הפרטים');return}if(lt==='s')loginStudent(c);else if(lt==='t')loginTeacher(c);else loginAdmin(c)})};
 function loginStudent(c){var u=DB.users[c.k];
   if(!u||u.guest||u.admin){setErr('לא נמצא משתמש בשם הזה. אפשר ללחוץ על "הרשמה חדשה"');return}
-  hashPwAny(c.n,c.p,u.hash).then(function(h){if(h!==u.hash){setErr('הסיסמה שגויה');return}stuAuth={k:c.k,p:String(c.p)};u.visits++;u.last=Date.now();u.device=device();me=u;saveSoon();enterMenu()},function(){setErr('הדפדפן לא מצליח לבדוק סיסמה (נדרש חיבור מאובטח)')})}
+  hashPwAny(c.n,c.p,u.hash).then(function(h){if(h!==u.hash){setErr('הסיסמה שגויה');return}stuAuth={k:c.k,p:String(c.p)};u.visits++;u.last=Date.now();u.device=device();me=u;saveSoon();viaBubbles(enterMenu)},function(){setErr('הדפדפן לא מצליח לבדוק סיסמה (נדרש חיבור מאובטח)')})}
 function loginTeacher(c){var k=staffKey(c.n),st=DB.staff[k];$('pendBox').innerHTML='';
   if(!st||st.role!=='teacher'){setErr('לא נמצא מורה בשם הזה. אפשר להירשם כמורה דרך "הרשמה חדשה"');return}
   checkStaff(st,c.p).then(function(ok){if(!ok){setErr('שם משתמש או סיסמה שגויים');return}
     if(st.status==='pending'){setErr('הבקשה שלכם ממתינה לאישור המנהל. עד האישור אפשר לתקן כאן את פרטי הכיתה עם ✏️.',true);pendBox(k);
       clearInterval(pendTimer);if(SYNC)pendTimer=setInterval(function(){pullNow().then(function(){var s=DB.staff[k];if(s&&s.status==='approved'){clearInterval(pendTimer);$('pendBox').innerHTML='';var cs=classesOf(k);setErr('הבקשה אושרה!'+(cs.length?' קוד הכיתה שלכם: '+cs[0].code+'. הזינו אותו בשדה "קוד כיתה" ולחצו "כניסה".':' לחצו "כניסה".'),true);if(cs.length)$('uCode').value=cs[0].code}else if(s&&s.status!=='pending'){clearInterval(pendTimer);$('pendBox').innerHTML='';setErr('הבקשה נדחתה. פנו למנהל.')}},function(){})},7000);return}
     if(st.status!=='approved'){setErr('הבקשה נדחתה או שהחשבון הושעה. פנו למנהל');return}
+    if(!classesOf(k).length){var pr=pendingReq(k);setErr(pr?'הבקשה לכיתה ממתינה לאישור המנהל. עד האישור אפשר לתקן אותה כאן עם ✏️. כשהיא תאושר יופיע כאן קוד הכיתה.':'אין לכם כרגע כיתה פעילה, ולכן אי אפשר להיכנס למשחק. לחצו "הוספת כיתה" ושלחו בקשה. כשהמנהל יאשר אותה תקבלו קוד כיתה ותוכלו להיכנס איתו.',true);pendBox(k);
+      clearInterval(pendTimer);if(SYNC)pendTimer=setInterval(function(){pullNow().then(function(){var cs=classesOf(k);if(cs.length){clearInterval(pendTimer);$('pendBox').innerHTML='';setErr('הכיתה אושרה! קוד הכיתה שלכם: '+cs[0].code+'. הוא כבר בשדה "קוד כיתה". לחצו "כניסה".',true);$('uCode').value=cs[0].code}},function(){})},7000);return}
     var code=normCode($('uCode').value),cl=code&&DB.classes[code];
     if(!code){setErr('הזינו גם את קוד הכיתה. כל כיתה שלכם מקבלת קוד משלה, והוא מופיע באימייל האישור ובפרופיל.');return}
     if(!cl||cl.t!==k||clsStatus(cl)!=='approved'){setErr('קוד הכיתה לא שייך לחשבון שלכם. בדקו את הקוד ונסו שוב.');return}
-    st.last=Date.now();st.v=Date.now();saveSoon();curCls=code;openTeacher(st,k)},function(){setErr('הדפדפן לא תומך בהצפנה במצב הזה')})}
+    st.last=Date.now();st.v=Date.now();saveSoon();curCls=code;viaBubbles(function(){openTeacher(st,k)})},function(){setErr('הדפדפן לא תומך בהצפנה במצב הזה')})}
 function loginAdmin(c){var k=staffKey(c.n),setup=!adminExists();
   if(c.p.length<6){setErr('סיסמת מנהל: לפחות 6 תווים');return}
   if(setup){if(c.p!==$('aPass2').value){setErr('האימות לא תואם לסיסמה');return}
@@ -5232,10 +5234,12 @@ function loginAdmin(c){var k=staffKey(c.n),setup=!adminExists();
   checkStaff(st,c.p).then(function(ok){if(!ok){setErr('שם משתמש או סיסמה שגויים');return}
     if(!adminNeedsLink()){st.last=Date.now();enterAsAdmin(st,k);return}
     var code=$('aCode').value;return setupOk(code).then(function(ok2){if(!ok2){sessAuth=null;setErr('כדי לחבר את חשבון המנהל לענן צריך את קוד ההתקנה');return}setupCode=normSetup(code);$('aCode').value='';st.last=Date.now();enterAsAdmin(st,k);syncSoon()})}).catch(function(){setErr('הדפדפן לא תומך בהצפנה במצב הזה')})}
-function enterAsAdmin(st,k){var uk='@'+k,u=DB.users[uk];if(!u){u=newUser(st.name,'',false);u.admin=true;DB.users[uk]=u}u.admin=true;u.staffKey=k;u.last=Date.now();me=u;saveNow();enterMenu()}
+function enterAsAdmin(st,k){var uk='@'+k,u=DB.users[uk];if(!u){u=newUser(st.name,'',false);u.admin=true;DB.users[uk]=u}u.admin=true;u.staffKey=k;u.last=Date.now();me=u;saveNow();viaBubbles(enterMenu)}
+/* v70: after a successful sign-in the screen fills with rising bubbles, as at the start of a level, while the next screen is built */
+function viaBubbles(fn){if(typeof bubbleTrans!=='function'||trBusy){fn();return}bubbleTrans(fn)}
 ['uName','uPass','uCode','aPass2','aCode'].forEach(function(id){$(id).addEventListener('keydown',function(e){if(e.key==='Enter')$('bLogin').click()})});
 $('bGuest').onclick=function(){setErr('');var k,n,i=0;do{n='אורח '+rnd(1000,9999);k=n.toLowerCase();i++}while(DB.users[k]&&i<50);
-  var u=newUser(n,'',true);DB.users[k]=u;me=u;pruneGuests();saveNow();enterMenu()};
+  var u=newUser(n,'',true);DB.users[k]=u;me=u;pruneGuests();saveNow();viaBubbles(enterMenu)};
 function pruneGuests(){var g=Object.keys(DB.users).filter(function(k){return DB.users[k].guest}).sort(function(a,b){return DB.users[a].last-DB.users[b].last});while(g.length>60){delete DB.users[g.shift()]}}
 function logout(){flushSession(true);try{if(SYNC){clearTimeout(saveT);try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}pushNow().catch(function(){})}}catch(e){}stuAuth=null;sessAuth=null;setupCode='';me=null;curTeacher=null;curTK='';G.on=false;G.paused=false;$('hud').classList.remove('on');$('tcard').classList.remove('on');$('uPass').value='';clearBubbles();ltab('s');show('auth');syncTrophy()}
 
@@ -5261,7 +5265,7 @@ function regStudent(){var n=$('rsName').value.trim().replace(/\s+/g,' '),p=$('rs
     if(DB.users[k]){setRErr('הכינוי כבר תפוס. בחרו כינוי אחר');return}
     var cls=null;if(code){cls=DB.classes[code];if(cls&&(clsStatus(cls)!=='approved'||cls.code!==code))cls=null;if(!cls){setRErr('קוד הכיתה לא נמצא. בדקו מול המורה');return}
       var st=DB.staff[cls.t];if(!st||st.status!=='approved'){setRErr('המורה של הכיתה הזו עדיין לא אושר על ידי המנהל');return}}
-    hashPw(n,p).then(function(h){var u=newUser(n,h,false);if(cls){u.grade=cls.g;u.teacher=cls.t;u.code=cls.code}u.v=Date.now();DB.users[k]=u;me=u;stuAuth={k:k,p:String(p)};saveNow();enterMenu()},function(){setRErr('הדפדפן לא תומך בהצפנה במצב הזה')})})}
+    hashPw(n,p).then(function(h){var u=newUser(n,h,false);if(cls){u.grade=cls.g;u.teacher=cls.t;u.code=cls.code}u.v=Date.now();DB.users[k]=u;me=u;stuAuth={k:k,p:String(p)};saveNow();viaBubbles(enterMenu)},function(){setRErr('הדפדפן לא תומך בהצפנה במצב הזה')})})}
 /* v67: school picker (search by name or institution number; a city button with its own search), the class editor, class requests */
 var SCH=null,schLoading=false,schWait=[];
 function schNorm(t){return String(t||'').replace(/["'״׳`\-–.,()]/g,'').replace(/\s+/g,' ').trim().toLowerCase()}
@@ -5319,11 +5323,16 @@ function rejectReq(k){var r=DB.classes[k];if(!r)return;r.status='rejected';r.v=D
 /* sign-up: the class is saved first and shows locked, with an edit button */
 var regCls=null,regLocked=false,regInit=false;
 function addClsTxt(reg){return 'בחרו את בית הספר'+(reg?'':' (אפשר גם בית ספר אחר שבו אתם מלמדים)')+', את השכבה ואת מספר הכיתה, ולחצו "'+(reg?'שמירת הכיתה':'שליחת בקשה למנהל')+'". הבקשה תישלח למנהל'+(reg?' יחד עם ההרשמה':'')+', ואחרי האישור תקבלו קוד כיתה. עד האישור אפשר לתקן אותה עם ✏️.'}
-function regClsInit(){regCls=null;regLocked=false;regInit=true;$('rtClsTxt').textContent=addClsTxt(true);regClsEdit()}
-function regClsEdit(){regLocked=false;clsEditor($('rtClsBox'),regCls,{btn:'שמירת הכיתה',onSave:function(v){regCls=v;regLocked=true;clsLocked($('rtClsBox'),regCls,regClsEdit);return ''}})}
+/* v70: the class details open in their own window, from the "הוספת כיתה" button, with the save button at the bottom of the window */
+function clsWin(init,btn,txt,onSave,onBack){$('gmBody').innerHTML='<div class="addcls"><h3 class="addh">➕ הוספת כיתה</h3><div class="cmeta addt">'+esc(txt)+'</div><div id="cwBox"></div></div><div style="margin-top:6px"><button class="btn alt" id="gmClose" type="button" style="max-width:260px">ביטול</button></div>';show('gm');
+  $('gmClose').onclick=onBack;clsEditor($('cwBox'),init,{btn:btn,onSave:onSave})}
+function regClsRender(){var h=$('rtClsBox');if(regCls&&regLocked){clsLocked(h,regCls,regClsEdit);return}
+  h.innerHTML='<button class="btn alt" id="rtAddCls" type="button">➕ הוספת כיתה</button>';$('rtAddCls').onclick=regClsEdit}
+function regClsInit(){regCls=null;regLocked=false;regInit=true;regClsRender()}
+function regClsEdit(){clsWin(regCls,'שמירת הכיתה',addClsTxt(true),function(v){regCls=v;regLocked=true;show('reg');regClsRender();setRErr('');return ''},function(){show('reg')})}
 function regTeacher(){var n=$('rtName').value.trim().replace(/\s+/g,' '),k=staffKey(n),p=$('rtPass').value,mail=$('rtMail').value.trim();
   if(!okStaffName(n)){setRErr('שם המורה: 2 עד 20 תווים (אותיות, ספרות, רווח, מקף או קו תחתון)');return}
-  if(!regCls||!regLocked){setRErr('בחרו בית ספר, שכבה ומספר כיתה, ולחצו "שמירת הכיתה"');return}
+  if(!regCls||!regLocked){setRErr('לחצו "הוספת כיתה", בחרו בית ספר, שכבה ומספר כיתה, ולחצו "שמירת הכיתה"');return}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)){setRErr('נא להזין כתובת אימייל תקינה');return}
   if(p.length<4){setRErr('הסיסמה צריכה להיות לפחות 4 תווים');return}
   if(p!==$('rtPass2').value){setRErr('האימות לא תואם לסיסמה. אפשר לסמן "הצג סיסמה" ולבדוק');return}
@@ -5335,20 +5344,22 @@ function regTeacher(){var n=$('rtName').value.trim().replace(/\s+/g,' '),k=staff
       setRErr('הבקשה נשלחה למנהל. עד שהיא תאושר אפשר לתקן את פרטי הכיתה: נכנסים כמורה עם שם המשתמש והסיסמה ולוחצים על ✏️. כשהבקשה תאושר תקבלו את קוד הכיתה באימייל ובאפליקציה.',true);
       $('rBack').textContent='← לכניסה כמורה';$('rBack').onclick=function(){$('rBack').textContent='← חזרה לכניסה';$('rBack').onclick=function(){show('auth')};$('bRegGo').style.display='';ltab('t');$('uName').value=n;show('auth')}},function(){setRErr('הדפדפן לא תומך בהצפנה במצב הזה')})})}
 /* the pending request of a teacher who is still waiting: shown on the sign-in screen, editable until it is approved */
-function pendBox(k){var h=$('pendBox'),r=reqsOf(k)[0];h.innerHTML='';if(!r)return;
-  if(clsStatus(r)==='rejected'){h.innerHTML='<div class="arow">הבקשה ל'+esc(className(r))+' נדחתה על ידי המנהל.</div>';return}
+function pendBox(k){var h=$('pendBox'),r=reqsOf(k).filter(function(x){return clsStatus(x)==='pending'})[0],rj=reqsOf(k).filter(function(x){return clsStatus(x)==='rejected'})[0];h.innerHTML='';
+  if(!r){var st=DB.staff[k]||{};h.innerHTML=(rj?'<div class="arow">הבקשה ל'+esc(className(rj))+' ('+esc(rj.school||'')+') נדחתה על ידי המנהל. אפשר לשלוח בקשה חדשה.</div>':'')+'<button class="btn alt" id="pbAdd" type="button">➕ הוספת כיתה</button>';
+    $('pbAdd').onclick=function(){clsWin(rj||{school:st.school,schoolId:st.schoolId,schoolCity:st.schoolCity},'שליחת בקשה למנהל',addClsTxt(false),function(v){if(rj){delRec('c',rj.id)}var e=requestClass(k,v);if(e)return e;
+      show('auth');pendBox(k);setErr('הבקשה ל'+className(v)+' נשלחה למנהל. כשהיא תאושר יופיע כאן קוד הכיתה, ותוכלו להיכנס איתו.',true);return ''},function(){show('auth')})};return}
   var w=document.createElement('div');h.appendChild(w);
-  var lock=function(){clsLocked(w,r,function(){clsEditor(w,r,{btn:'שמירת השינויים',onSave:function(v){var e=editReq(r.id,v);if(e)return e;lock();setErr('פרטי הכיתה עודכנו. הבקשה עדיין ממתינה לאישור המנהל.',true);return ''}})})};lock()}
+  var lock=function(){clsLocked(w,r,function(){clsWin(r,'שמירת השינויים',addClsTxt(false),function(v){var e=editReq(r.id,v);if(e)return e;show('auth');lock();setErr('פרטי הכיתה עודכנו. הבקשה עדיין ממתינה לאישור המנהל.',true);return ''},function(){show('auth')})})};lock()}
 /* help for teachers and the admin */
 function teacherHelpHtml(){return '<h2>עזרה למורה</h2><div class="card help" style="text-align:right;line-height:1.75">'
- +'<h3 class="sec">1. הרשמה (פעם אחת)</h3><p>במסך הכניסה לוחצים "הרשמה חדשה" ובוחרים "מורה". ממלאים שם משתמש, ובוחרים את בית הספר מהרשימה: אפשר לחפש לפי שם או לפי סמל מוסד, ואפשר ללחוץ על "מיון לפי עיר" ולחפש את העיר בזכוכית המגדלת. אחר כך בוחרים שכבה ומספר כיתה ולוחצים <b>"שמירת הכיתה"</b>.</p><p>הכיתה ננעלת 🔒. טעיתם בבית הספר או בכיתה? לוחצים על <b>✏️ עריכה</b>, מתקנים ושומרים שוב. בסוף ממלאים אימייל וסיסמה ולוחצים "שליחת בקשת הרשמה למנהל".</p>'
+ +'<h3 class="sec">1. הרשמה (פעם אחת)</h3><p>במסך הכניסה לוחצים "הרשמה חדשה" ובוחרים "מורה". ממלאים שם משתמש ולוחצים <b>"הוספת כיתה"</b>. נפתח חלון: בוחרים בו את בית הספר מהרשימה (אפשר לחפש לפי שם או לפי סמל מוסד, ואפשר ללחוץ על "מיון לפי עיר" ולחפש את העיר בזכוכית המגדלת), שכבה ומספר כיתה, ולוחצים <b>"שמירת הכיתה"</b> בתחתית החלון.</p><p>הכיתה ננעלת 🔒. טעיתם בבית הספר או בכיתה? לוחצים על <b>✏️ עריכה</b>, מתקנים ושומרים שוב. בסוף ממלאים אימייל וסיסמה ולוחצים "שליחת בקשת הרשמה למנהל".</p>'
  +'<h3 class="sec">2. עד שהמנהל מאשר</h3><p>אי אפשר עדיין להיכנס למשחק. אפשר להיכנס למסך הכניסה עם שם המשתמש והסיסמה, לראות את הבקשה, ולתקן את פרטי הכיתה עם ✏️, כל עוד היא לא אושרה.</p>'
  +'<h3 class="sec">3. קוד הכיתה</h3><p>כשהמנהל מאשר, המערכת יוצרת לכיתה <b>קוד כיתה</b> של 5 תווים. הקוד נשלח לאימייל, מופיע בפרופיל שלכם וגם אצל המנהל. את הקוד מוסרים לתלמידים: הם מזינים אותו בהרשמה ומצטרפים לכיתה שלכם.</p>'
  +'<h3 class="sec">4. כניסה</h3><p>בכניסה כמורה מזינים <b>שם משתמש, סיסמה וקוד כיתה</b>. הקוד קובע באיזו כיתה תעבדו: תראו רק את התלמידים והנתונים של הכיתה הזו.</p>'
  +'<h3 class="sec">5. מעבר בין כיתות</h3><p>אפשר להתנתק ולהיכנס שוב עם קוד של כיתה אחרת, או בפרופיל ללחוץ "הצג כיתות", לבחור כיתה וללחוץ <b>🔄 החלפה</b>, ואז "אישור".</p>'
  +'<h3 class="sec">6. כיתה נוספת או בית ספר נוסף</h3><p>בפרופיל לוחצים <b>"הוספת כיתה"</b>, בוחרים בית ספר (אפשר גם בית ספר אחר שבו אתם מלמדים), שכבה ומספר כיתה, ושולחים בקשה. אפשר לשלוח <b>בקשה אחת בכל פעם</b>: את הבקשה הבאה שולחים אחרי שהמנהל אישר את הקודמת. עד האישור אפשר לתקן אותה עם ✏️.</p>'
  +'<h3 class="sec">7. "הצג כיתות"</h3><p>מופיעים בתי הספר שלכם עם סמל המוסד. לחיצה על בית ספר פותחת את הכיתות שלכם בו, וליד כל כיתה מופיע קוד הכיתה. הכפתור <b>👥 תלמידים</b> מציג את התלמידים בכיתה, את הנתונים שלהם ואת התרגילים שכדאי לחזק. לחיצה על תלמיד פותחת את כל הפרטים שלו.</p>'
- +'<h3 class="sec">שאלות נפוצות</h3><p><b>שכחתי את קוד הכיתה:</b> הוא נמצא באימייל האישור, ואצל המנהל.<br><b>תלמיד לא מצליח להצטרף:</b> בדקו שהוא מזין את הקוד בדיוק, ושהכיתה כבר אושרה.<br><b>הבקשה נדחתה:</b> אפשר לשלוח בקשה חדשה עם הפרטים הנכונים, או לפנות למנהל.</p></div>'}
+ +'<h3 class="sec">8. מחיקת כיתה</h3><p>ב"הצג כיתות" יש ליד כל כיתה כפתור <b>🗑️ מחיקה</b>, ואחריו חלון אישור. קוד הכיתה מפסיק לעבוד, והתלמידים שומרים את ההתקדמות שלהם. אם זו הכיתה היחידה שלכם, לא תוכלו להיכנס עד שתוסיפו כיתה חדשה והמנהל יאשר אותה: במסך הכניסה, אחרי שם המשתמש והסיסמה, מופיע מסך ההמתנה ובו הכפתור "הוספת כיתה".</p><h3 class="sec">שאלות נפוצות</h3><p><b>שכחתי את קוד הכיתה:</b> הוא נמצא באימייל האישור, ואצל המנהל.<br><b>תלמיד לא מצליח להצטרף:</b> בדקו שהוא מזין את הקוד בדיוק, ושהכיתה כבר אושרה.<br><b>הבקשה נדחתה:</b> אפשר לשלוח בקשה חדשה עם הפרטים הנכונים, או לפנות למנהל.</p></div>'}
 function openTeacherHelp(back){$('gmBody').innerHTML=teacherHelpHtml()+'<div style="margin-top:6px"><button class="btn alt" id="gmClose" type="button" style="max-width:260px">הבנתי, חזרה</button></div>';show('gm');$('gmClose').onclick=back||function(){show(me?'menu':'auth')}}
 
 ['rsName','rsPass','rsCode','rtName','rtMail','rtPass','rtPass2'].forEach(function(id){$(id).addEventListener('keydown',function(e){if(e.key==='Enter')$('bRegGo').click()})});
@@ -6093,6 +6104,8 @@ function placeFG(){var tw0=clamp(PF.spacing*.95,1.9,4.4);fgCorals.forEach(functi
 /* v39: the pale grey-white coral (coral_piece) is out; the fan coral cluster in its orange, violet, pink and yellow takes its place from the first level, and comes twice as often */
 /* v41: the 'red' coral (a scan with vertex colours only) showed as a white speckled cone; removed at the user's request */
 var POOL=[['rainbow',0],['aurora',0],['pocillopora',0],['pavona',0],['fan',0],['fan',0]],FANS=[];
+/* v70: corals in the reef beds were small next to the rocks; CORAL_K makes them larger */
+var CORAL_K=1.4;
 var SZ={rainbow:[2.4,5.6],aurora:[2.4,5.6],pocillopora:[2.6,5.2],pavona:[2.4,4.8],coral_piece:[2.2,4],fan:[1.7,3.4],red:[2,4],curacao:[3.5,8]};
 var SINK={rainbow:.22,aurora:.22,pocillopora:.18,pavona:.22,coral_piece:.08,fan:.1,red:.2,curacao:.15};
 var stageG={},curStage=-1,wantStage=0,travel=null,assetsReady=false,farHidden=false,fishRoot=new THREE.Group(),seaTpl=null,kelpTpl=null,rockTpls=[],variantCache={},seaMats={};
@@ -6124,14 +6137,14 @@ function buildStage(s,ahead){if(stageG[s])return stageG[s];ahead=ahead||0;
   var R2=rng(1000+s*97+7),zo=-s*STAGE_D,ah=ahead>=2?.4:ahead===1?.6:1,sc6=Math.min(s,6),lv=perf*(1+.14*sc6)*ah,grow=1+.05*sc6,XS=clamp(innerWidth/innerHeight/1.78,.3,1);
   var pool=POOL.filter(function(p){return p[1]<=s&&assets[p[0]]}).map(function(p){return p[0]});if(!pool.length)return S;
   function pick(){return pool[Math.floor(R2()*pool.length)]}
-  function put(par,name,x,z,mult){var sz=SZ[name],tw=(sz[0]+R2()*(sz[1]-sz[0]))*(mult||1)*grow,ry=R2()*6.28,nm=name;if(name==='fan'&&FANS.length)nm=FANS[Math.floor(R2()*FANS.length)];coralInst(par,variantOf(nm,s),x,z+zo,tw,ry,SINK[name]);return tw}
+  function put(par,name,x,z,mult){var sz=SZ[name],tw=(sz[0]+R2()*(sz[1]-sz[0]))*(mult||1)*grow*CORAL_K,ry=R2()*6.28,nm=name;if(name==='fan'&&FANS.length)nm=FANS[Math.floor(R2()*FANS.length)];coralInst(par,variantOf(nm,s),x,z+zo,tw,ry,SINK[name]);return tw}
   /* v38: from level 3 the reef opens into the open-ocean zone where the whale and the dolphins live: only a few scattered corals, rocky outcrops and kelp beds on open sand, and deep clear water */
   var oc=oceanZone(s),mid=Math.round(19*lv*(oc?.3:1)),far=Math.round(15*lv*(oc?.2:1)),i;
   /* v60: corals grow in patches, the way a reef does: each patch is a few corals of mixed kinds packed together (bigger ones in the middle, smaller at the edges),
      the patches sit at both sides and in the back, small rocks are set at their edges, and the lane in the middle stays open for the bubbles */
   S.anch=[];var placed=[];
   function patch(par,cx,cz,rad,n,mult){var tries=0,got=0;while(got<n&&tries<n*8){tries++;var a2=R2()*6.283,rr=Math.sqrt(R2())*rad,x=cx+Math.cos(a2)*rr,z=cz+Math.sin(a2)*rr*.8;
-      if(Math.abs(x)<4.3*XS&&z>-14)continue;var m2=mult*(1.12-.35*rr/rad),want=(SZ.rainbow[0]+SZ.rainbow[1])/2*.32*m2,ok=true;
+      if(Math.abs(x)<4.3*XS&&z>-14)continue;var m2=mult*(1.12-.35*rr/rad),want=(SZ.rainbow[0]+SZ.rainbow[1])/2*.32*m2*CORAL_K,ok=true;
       for(var q=0;q<placed.length;q++){var P=placed[q];if(Math.hypot(P[0]-x,P[1]-z)<(P[2]+want)*.5){ok=false;break}}if(!ok)continue;
       var tw=put(par,pick(),x,z,m2);placed.push([x,z,tw*.5]);got++}
     S.anch.push([cx,cz,rad])}
@@ -6141,17 +6154,17 @@ function buildStage(s,ahead){if(stageG[s])return stageG[s];ahead=ahead||0;
   var nf=Math.max(3,Math.round(far/3)),pf=Math.max(3,Math.ceil(far/nf));
   for(j=0;j<nf;j++){var fx=(j+.5)/nf;patch(S.far,(fx-.5)*68*XS+(R2()-.5)*5,-31-((j*.618)%1)*26-R2()*4,3.2+R2()*2,pf,1.45)}
   /* a few lone corals between the patches so the reef does not look stamped */
-  for(i=0;i<Math.round(mid*.2);i++){var sd2=R2()<.5?-1:1,lx2=sd2*(5+R2()*16)*XS,lz3=-4-R2()*20;if(Math.abs(lx2)<4.3*XS&&lz3>-14)continue;put(S.g,pick(),lx2,lz3,.85)}
+  for(i=0;i<Math.round(mid*.2);i++){var sd2=R2()<.5?-1:1,lx2=sd2*(5+R2()*16)*XS,lz3=-4-R2()*20;if(Math.abs(lx2)<4.3*XS&&lz3>-14)continue;put(S.g,pick(),lx2,lz3,1.05)}
   if(ahead<=1){var FGN=['rainbow','aurora','pocillopora','pavona'];
   [[-.9,3,1.05,.5],[.93,2,1.1,2.2],[.62,8.5,.8,3.3],[-.5,9,.85,1.1]].slice(0,oc?2:4).forEach(function(f,j){var name=FGN[(j+s)%4];if(!assets[name])name=pool[0];
     var inst=coralInst(S.g,variantOf(name,s),0,f[1]+zo,2,f[3],.22),rec={g:inst,a:assets[name],ndc:f[0],z:f[1],s:f[2],stage:s};fgCorals.push(rec);S.fg.push(rec)})}
   var rn=Math.round((6+2*sc6)*perf*ah*(oc?1.7:1));for(i=0;i<rn;i++){var rsd=R2()<.5?-1:1,rx0=R2(),rz=-3-R2()*52,r=(.6+R2()*1.6)*(1+.1*sc6)*(oc?1.35:1),rx=rsd*(r*1.3+6.5+rx0*26*XS),m=new THREE.Mesh(rockGeo,rockMat2);if(S.anch&&S.anch.length&&i%2===0){var A=S.anch[i/2%S.anch.length|0],aa=R2()*6.283;rx=A[0]+Math.cos(aa)*(A[2]+r*.6);rz=A[1]+Math.sin(aa)*(A[2]*.8+r*.5);if(Math.abs(rx)<4.3*XS+r&&rz>-14)rx=(rx<0?-1:1)*(4.3*XS+r*1.2)}var lz=rz+zo;
     /* v69: the small rocks are the game's own textured rock models, made small, instead of a flat grey low-poly shape */
-    var RT=rockTpls.filter(Boolean);if(RT.length){var T1=RT[(i+s)%RT.length],k1=2.1*r/T1.md,rk=T1.g.clone(true);rk.scale.set(k1,k1*(.75+R2()*.3),k1);rk.rotation.y=R2()*6.28;rk.position.set(rx,dune(rx,lz)-.12*T1.sy*k1,lz);S.g.add(rk);S.obs.push({x:rx,z:lz,r:Math.max(T1.sx,T1.sz)*k1*.55,top:rk.position.y+T1.sy*k1})}
+    var RT=rockTpls.filter(Boolean);if(RT.length){var T1=RT[(i+s)%RT.length],k1=2.1*r/T1.md,rk=T1.g.clone(true);rk.scale.set(k1,k1*(.75+R2()*.3),k1);rk.rotation.y=rockYaw(T1,rx,rz,R2());rk.position.set(rx,dune(rx,lz)-.12*T1.sy*k1,lz);S.g.add(rk);S.obs.push({x:rx,z:lz,r:Math.max(T1.sx,T1.sz)*k1*.55,top:rk.position.y+T1.sy*k1})}
     else{m.scale.set(r,r*.65,r*.9);m.rotation.y=R2()*6.28;m.position.set(rx,dune(rx,lz)-.35*r*.65,lz);S.g.add(m);S.obs.push({x:rx,z:lz,r:r*1.25,top:m.position.y+r*.65*1.3})}}
   if(s>=1){var na=sc6>=4?2:1;for(i=0;i<na;i++){var ax=(i?1:-1)*(15+R2()*8),az=-40-R2()*14+zo,arch=new THREE.Mesh(rockArch(),rockMat);arch.position.set(ax,dune(ax,az)-1.2,az);arch.scale.setScalar(2+R2()*.6);S.g.add(arch);obsBox(S,arch)}}
   var rt=rockTpls.filter(Boolean);if(rt.length){var nl=2+(s%2)+(oc?2:0);for(i=0;i<nl;i++){var T0=rt[(s*2+i+Math.floor(R2()*3))%rt.length],D=(6+R2()*6+(i===0?2:0))*(oc?1.5:1),k=D/T0.md,hw=Math.max(T0.sx,T0.sz)*k*.5,lzr=-(25+hw+R2()*16),side=((s+i)%2?1:-1)*(R2()<.25?-1:1),lx=side*(hw+13+R2()*14),lz2=lzr+zo;
-    var lw=T0.g.clone(true);lw.scale.setScalar(k);lw.rotation.y=R2()*6.28;lw.position.set(lx,dune(lx,lz2)-.04*T0.sy*k,lz2);S.far.add(lw);S.obs.push({x:lx,z:lz2,r:Math.hypot(T0.sx,T0.sz)*k*.5,top:lw.position.y+T0.sy*k})}}
+    var lw=T0.g.clone(true);lw.scale.setScalar(k);lw.rotation.y=rockYaw(T0,lx,lzr,R2());lw.position.set(lx,dune(lx,lz2)-.04*T0.sy*k,lz2);S.far.add(lw);S.obs.push({x:lx,z:lz2,r:Math.hypot(T0.sx,T0.sz)*k*.5,top:lw.position.y+T0.sy*k})}}
   if(seaTpl){var n=Math.min(mobile?18:40,Math.round(22*lv*(oc?.45:1)));for(i=0;i<n;i++){var o=THREE.SkeletonUtils.clone(seaTpl.scene);o.traverse(function(m){if(m.isMesh){m.frustumCulled=false;m.material=seaMatFor(s)}});
     var x,z;if(R2()<.55){x=(R2()-.5)*60*XS;z=-5-R2()*40}else{x=(R2()<.5?-1:1)*(5+R2()*20)*XS;z=-2-R2()*14}if(Math.abs(x)<4*XS&&z>-12)x+=(x<0?-1:1)*5*XS;z+=zo;
     var h=(1.5+R2()*2.2)*(1+.06*sc6),k=h/seaTpl.H,grp=new THREE.Group();o.position.y=-seaTpl.minY-.04*seaTpl.H;grp.add(o);grp.scale.setScalar(k);grp.rotation.y=R2()*6.28;grp.position.set(x,dune(x,z),z);(z-zo<-26?S.far:S.g).add(grp);
@@ -6187,7 +6200,9 @@ function loadAssets(){
     assets[n]=a},true)});
   ['rock_a','rock_b','rock_c'].forEach(function(nm,ix){go(nm,function(g){var o=g.scene,b=new THREE.Box3().setFromObject(o),sz=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3());
     o.traverse(function(m){if(m.isMesh){m.frustumCulled=true;var ms=Array.isArray(m.material)?m.material:[m.material];ms.forEach(function(mt){mt.envMapIntensity=.5;mt.roughness=.95;mt.side=THREE.FrontSide;mt.needsUpdate=true})}});
-    o.position.set(-c.x,-b.min.y,-c.z);var w=new THREE.Group();w.add(o);rockTpls[ix]={g:w,md:Math.max(sz.x,sz.y,sz.z),sx:sz.x,sy:sz.y,sz:sz.z}},true)});
+    o.position.set(-c.x,-b.min.y,-c.z);var w=new THREE.Group();w.add(o);rockTpls[ix]={g:w,md:Math.max(sz.x,sz.y,sz.z),sx:sz.x,sy:sz.y,sz:sz.z,bad:ix===0?.4:null}},true)});
+/* v70: a rock model's weak side (stretched, blurry texture) is turned away from the camera, with a little variety */
+function rockYaw(T,x,z,r){var away=Math.atan2(x,z-BASEPOS.z);return T.bad==null?r*6.28:away-T.bad+(r-.5)*1.1}
   go('sea_weed',function(g){var b=new THREE.Box3().setFromObject(g.scene);seaTpl={scene:g.scene,H:Math.max(.1,b.getSize(new THREE.Vector3()).y),minY:b.min.y,anim:g.animations[0]}},true);
   /* רובה בועות (מחליף את התותח): הקדמה = +X במודל, מסובבים כך שהקדמה = +Z כדי ש-lookAt יכוון נכון */
   go('gun',function(g){mountGun('basic',g,2.35)});
@@ -6994,7 +7009,7 @@ function tClassList(){var cs=classesOf(curTK),by={},ord=[];
   return ord.map(function(k){var s=by[k];s.l.sort(function(a,b){return a.g-b.g||(+a.num||0)-(+b.num||0)});
     return '<details class="fold s"'+(ord.length===1?' open':'')+'><summary>🏫 <b>'+esc(s.n)+'</b> <span class="cmeta">'+(s.id?'סמל מוסד '+esc(s.id)+' · ':'')+(s.city?esc(s.city)+' · ':'')+nCls(s.l.length)+'</span></summary><div class="fin">'
      +s.l.map(function(c){return '<div class="crow"><span class="cname">'+esc(className(c))+'</span><span class="ccode">'+esc(c.code)+'</span><span class="cmeta">'+nStu(stuOfCls(c.code).length)+'</span><button class="mini" data-tact="stu" data-c="'+esc(c.code)+'" type="button">👥 תלמידים</button>'
-       +(c.code===curCls?'<span class="badge b-r">הכיתה הנוכחית</span>':(teacherMode()?'<button class="mini" data-tact="sw" data-c="'+esc(c.code)+'" type="button">🔄 החלפה</button>':''))+'</div>'}).join('')+'</div></details>'}).join('')}
+       +(c.code===curCls?'<span class="badge b-r">הכיתה הנוכחית</span>':(teacherMode()?'<button class="mini" data-tact="sw" data-c="'+esc(c.code)+'" type="button">🔄 החלפה</button>':''))+(teacherMode()?'<button class="mini" data-tact="cdel" data-c="'+esc(c.code)+'" type="button">🗑️ מחיקה</button>':'')+'</div>'}).join('')+'</div></details>'}).join('')}
 function nStu(n){return n===1?'תלמיד אחד':n+' תלמידים'}function nCls(n){return n===1?'כיתה אחת':n+' כיתות'}
 function tStudents(code){var c=DB.classes[code];if(!c)return;var ks=stuOfCls(code).sort(function(a,b){return DB.users[a].name.localeCompare(DB.users[b].name,'he')}),agg={};
   ks.forEach(function(k){var u=DB.users[k];Object.keys(u.facts||{}).forEach(function(f){var x=u.facts[f],a=agg[f]||(agg[f]=[0,0]);a[0]+=x[0];a[1]+=x[1]})});
@@ -7005,9 +7020,8 @@ function tStudents(code){var c=DB.classes[code];if(!c)return;var ks=stuOfCls(cod
     return '<tr class="click" data-tact="sdet" data-c="'+esc(k)+'"><td><b>'+esc(u.name)+'</b></td><td>'+u.games+'</td><td>'+bestLvl(u)+'</td><td>'+acc(u.correct,u.total)+'%</td><td style="direction:ltr;text-align:right">'+(w.length?w.map(function(f){return esc(f.k)}).join(' · '):'<span class="cmeta">אין עדיין נתונים</span>')+'</td></tr>'}).join(''):'<tr><td colspan="5">עדיין אין תלמידים בכיתה. מסרו להם את קוד הכיתה.</td></tr>')+'</tbody></table></div><div class="cmeta">לחיצה על תלמיד פותחת את כל הנתונים שלו.</div>';
   tModal(h,'חזרה לכיתה')}
 function tAddClass(){if(pendingReq(curTK)){tModal('<h2>הוספת כיתה</h2><div class="card" style="text-align:right">כבר יש לכם בקשה שממתינה לאישור. אפשר לשלוח בקשה אחת בכל פעם, ואת הבקשה הבאה שולחים אחרי שהמנהל אישר את הקודמת.</div>');return}
-  tModal('<div class="addcls"><h3 class="addh">➕ הוספת כיתה</h3><div class="cmeta addt">'+esc(addClsTxt(false))+'</div><div id="tAddBox"></div></div>');
-  clsEditor($('tAddBox'),{school:curTeacher.school,schoolId:curTeacher.schoolId,schoolCity:curTeacher.schoolCity},{btn:'שליחת בקשה למנהל',onSave:function(v){var e=requestClass(curTK,v);if(e)return e;
-    tModal('<h2>הבקשה נשלחה</h2><div class="card" style="text-align:right">הבקשה ל'+esc(className(v))+' ('+esc(v.school)+') נשלחה למנהל. עד האישור אפשר לתקן אותה בפרופיל עם ✏️. כשהיא תאושר, קוד הכיתה יופיע בפרופיל.</div>');return ''}})}
+  clsWin({school:curTeacher.school,schoolId:curTeacher.schoolId,schoolCity:curTeacher.schoolCity},'שליחת בקשה למנהל',addClsTxt(false),function(v){var e=requestClass(curTK,v);if(e)return e;
+    tModal('<h2>הבקשה נשלחה</h2><div class="card" style="text-align:right">הבקשה ל'+esc(className(v))+' ('+esc(v.school)+') נשלחה למנהל. עד האישור אפשר לתקן אותה בפרופיל עם ✏️. כשהיא תאושר, קוד הכיתה יופיע בפרופיל.</div>');return ''},tBack)}
 function tEditReq(){var r=pendingReq(curTK);if(!r){tBack();return}
   tModal('<h2>עריכת הבקשה</h2><div class="card" style="text-align:right"><div id="tEdBox"></div></div>');
   clsEditor($('tEdBox'),r,{btn:'שמירת השינויים',onSave:function(v){var e=editReq(r.id,v);if(e)return e;tBack();return ''}})}
@@ -7020,7 +7034,16 @@ function tAct(a,c){if(!curTeacher)return;
   else if(a==='stu')tStudents(c);
   else if(a==='sdet'){var u=DB.users[c];if(u)teacherDetail(c,u)}
   else if(a==='sw'&&teacherMode()){var cl=DB.classes[c];if(!cl)return;tModal('<h2>החלפת כיתה</h2><div class="card" style="text-align:right;font-size:17px">בטוח/ה שברצונך להחליף כיתה?<div class="cmeta" style="margin-top:6px">תעברו ל'+esc(className(cl))+' ('+esc(cl.school||'')+'), ותראו את נתוני התלמידים של הכיתה הזו.</div><div class="acts"><button class="pill gold" data-tact="swok" data-c="'+esc(c)+'" type="button">אישור</button></div></div>','ביטול')}
-  else if(a==='swok'&&teacherMode()){var cl2=DB.classes[c];if(cl2&&cl2.t===curTK&&clsStatus(cl2)==='approved'){curCls=c;tBack()}}}
+  else if(a==='swok'&&teacherMode()){var cl2=DB.classes[c];if(cl2&&cl2.t===curTK&&clsStatus(cl2)==='approved'){curCls=c;tBack()}}
+  else if(a==='cdel'&&teacherMode()){var cd=DB.classes[c];if(!cd||cd.t!==curTK)return;var last=classesOf(curTK).length===1,ns=stuOfCls(c).length;
+    tModal('<h2>מחיקת כיתה</h2><div class="card" style="text-align:right;line-height:1.6"><b>בטוח/ה שברצונך למחוק את '+esc(className(cd))+' ('+esc(cd.school||'')+')?</b>'
+      +(last?'<div class="arow" style="margin-top:8px">⚠️ זו הכיתה היחידה שלכם. אחרי המחיקה לא תוכלו להיכנס לאפליקציה עד שתוסיפו כיתה חדשה והמנהל יאשר אותה. מוסיפים כיתה במסך הכניסה: אחרי שם המשתמש והסיסמה יופיע מסך ההמתנה, ובו הכפתור "הוספת כיתה".</div>':'')
+      +'<div class="cmeta" style="margin-top:8px">קוד הכיתה '+esc(c)+' יפסיק לעבוד.'+(ns===1?' התלמיד בכיתה ישמור את ההתקדמות שלו, אבל לא יהיה משויך לכיתה.':ns?' '+ns+' התלמידים בכיתה ישמרו את ההתקדמות שלהם, אבל לא יהיו משויכים לכיתה.':'')+' אי אפשר לבטל את המחיקה.</div>'
+      +'<div class="acts"><button class="pill" style="background:linear-gradient(180deg,#ff8aa0,#e2405f);color:#fff" data-tact="cdelok" data-c="'+esc(c)+'" type="button">מחיקת הכיתה</button></div></div>','ביטול')}
+  else if(a==='cdelok'&&teacherMode()){var cd2=DB.classes[c];if(!cd2||cd2.t!==curTK)return;delRec('c',c);saveNow();var left=classesOf(curTK);
+    if(left.length){if(curCls===c)curCls=left[0].code;tBack();return}
+    var tk=curTK,tn=curTeacher.name,sa=sessAuth;logout();sessAuth=sa;ltab('t');$('uName').value=tn;
+    setErr('הכיתה נמחקה. אין לכם כרגע כיתה פעילה, ולכן אי אפשר להיכנס למשחק. לחצו "הוספת כיתה" ושלחו בקשה. כשהמנהל יאשר אותה תקבלו קוד כיתה ותוכלו להיכנס איתו.',true);pendBox(tk)}}
 $('tProf').addEventListener('click',function(e){var b=e.target.closest('[data-tact]');if(b)tAct(b.dataset.tact,b.dataset.c||'')});
 $('gmBody').addEventListener('click',function(e){var b=e.target.closest('[data-tact]');if(b&&curTeacher)tAct(b.dataset.tact,b.dataset.c||'')});
 var curCls='';
