@@ -6334,7 +6334,7 @@ function updateGlbFish(t,dt){mixers.forEach(function(m){m.update(dt)});Object.ke
     if(f.fhide){f.g.visible=false;return}
     if(f.zl==null){placeFish(f,dz0,wz,first?-1:0);f.g.scale.setScalar(f.bs)}
     var zc=f.zl+wz;
-    if(zc>-6||zc<-85){var cp=f.g.position;if(!inViewF(cp.x,cp.y,cp.z,2.2+(f.manta?4:0)+(f.school?5:0))){placeFish(f,dz0,wz,zc<-85?-1:1);zc=f.zl+wz}}
+    if((zc>-6||zc<-85)&&!(swim&&!swim.swapped)){var cp=f.g.position;if(!inViewF(cp.x,cp.y,cp.z,2.2+(f.manta?4:0)+(f.school?5:0))){placeFish(f,dz0,wz,zc<-85?-1:1);zc=f.zl+wz}}
     f.g.visible=true;
     /* v72: a fish that arrives waits its turn out of view, then swims in at an ordinary swimming pace (ent is how far it still is from its place, in metres) */
     if(f.ew>0)f.ew-=dt;else if(f.ent>0)f.ent=Math.max(0,f.ent-dt*(FOCUS?.7:1.2));var hw=fishHalfW(zc),esc=sstep(-14,-5,zc),side=((f.school?f.x0:f.cx)<0?-1:1),ex=side*(esc*(hw+7)+(f.ent||0));
@@ -6361,22 +6361,19 @@ function screenSpot(sx,sy,zc,h){_fd.set(sx,sy,.5).unproject(camera).sub(camera.p
 /* v72: mode -1 = the reef is set up (game start, a new area): about half of the fish are already there and the rest arrive one by one;
    mode 1 = one fish moved out of view, it swims in; mode 0 = after a change of settings, like -1. Fish keep away from the screen:
    they are placed at least 25 metres from the camera (31 in the calm mode), and they swim aside before the camera comes closer than 20 */
-function placeFish(f,dz0,wz,mode){var q=fishSeq(),dmin=FOCUS?-24:-18,zc=f.manta?-28-q[2]*20:dmin-(FOCUS?36:40)*Math.pow(q[2],.7),sx=(q[0]*2-1)*1.05,sy=FOCUS?FQ.lo+q[1]*(FQ.hi-FQ.lo):-.32+q[1]*.8,
+function placeFish(f,dz0,wz,mode){var q=fishSeq(),dmin=FOCUS?-24:-18,zc=f.manta?-28-q[2]*20:dmin-(FOCUS?36:40)*Math.pow(q[2],.7),sx=(q[0]*2-1)*1.05,sy=-.32+q[1]*.8,
     P=screenSpot(sx,sy,zc,.7+((q[2]*7.3)%1)*2.6),cx=P.x,cy=f.manta?f.cy:f.school?f.y0:Math.max(.55,Math.min(9,P.y));if(!f.manta)zc=Math.min(dmin+2,P.z);
   if(f.school){f.x0=cx;f.z0=zc}else{f.cx=cx;f.cy=cy}
-  var arrive=mode>0||(mode<=0&&Math.random()<.45),hw=fishHalfW(zc);
-  f.ent=arrive?Math.max(0,hw-Math.abs(cx))+3:0;f.ew=arrive&&mode<=0?(travel?(1-travel.t)*travel.dur:0)+Math.random()*12:0;
+  var arrive=mode>0||(mode<=0&&Math.random()<.4),hw=fishHalfW(zc);
+  f.ent=arrive?Math.max(0,hw-Math.abs(cx))+3:0;f.ew=arrive&&mode<=0?(travel?(1-travel.t)*travel.dur:0)+Math.random()*8:0;
   f.zl=zc-dz0;f.lx=null;f.lsp=null;f.hd=null;f.av=0;f.fxp=null}
 /* v72 calm mode (for players with attention difficulties): fewer fish, soft and see-through, swimming slowly in straight lines,
    and a fish that comes behind a bubble fades almost away so it never covers a number */
 var FOCUS=false,FOCUS_T=new THREE.Color(0x3f9fc0),_fp=new THREE.Vector3(),FB=[];
-FQ.lo=-.9;FQ.hi=-.35;
 function focusBubbles(){FB.length=0;if(!FOCUS)return;var th=Math.tan(camera.fov*Math.PI/360);bubbles.forEach(function(b){if(!b.grp)return;_fp.copy(b.grp.position);var d=camera.position.distanceTo(_fp);_fp.project(camera);FB.push([_fp.x*camera.aspect,_fp.y,PF.r*(b.kb||1)/(d*th)*1.7])})}
 function focusFade(f,dt){if(!f.fm)return;var tg=.5;f.g.getWorldPosition(_fp);_fp.project(camera);var x=_fp.x*camera.aspect,y=_fp.y;for(var i=0;i<FB.length;i++){var B=FB[i];if(Math.hypot(x-B[0],y-B[1])<B[2]+.12){tg=.08;break}}
   f.op=f.op==null?tg:f.op+(tg-f.op)*Math.min(1,dt*4);for(var j=0;j<f.fm.length;j++)f.fm[j].opacity=f.op}
 function applyFocus(){var on=!!(me&&me.focus);FOCUS=on;
-  /* the band on the screen below the falling bubbles, where calm fish swim */
-  try{var lo=new THREE.Vector3(0,PF.floorY-PF.r*1.3,PF.z).project(camera).y;FQ.hi=Math.max(-.55,Math.min(-.2,lo));FQ.lo=-.92}catch(e){}
   gFish.forEach(function(f,i){f.fhide=on&&(i%10)>=3;f.zl=null;f.fxp=null;f.fdir=i%2?1:-1;f.op=null;f.fm=null;
     f.g.traverse(function(m){if(!m.isMesh)return;if(on){if(!m.userData.om){m.userData.om=m.material;var ms=Array.isArray(m.material)?m.material:[m.material],cl=ms.map(function(mt){var c=mt.clone();c.transparent=true;c.opacity=.5;c.depthWrite=false;if(c.color)c.color.lerp(FOCUS_T,.35);return c});m.material=Array.isArray(m.material)?cl:cl[0]}
       var mm=Array.isArray(m.material)?m.material:[m.material];f.fm=(f.fm||[]).concat(mm)}else if(m.userData.om){m.material=m.userData.om;delete m.userData.om}})});
