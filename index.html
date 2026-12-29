@@ -13,6 +13,7 @@
 <style>
 select.f{width:100%;padding:13px 14px;margin-bottom:10px;border-radius:16px;border:1px solid rgba(255,255,255,.35);font:700 17px var(--f);text-align:center;text-align-last:center;outline:none;background:rgba(255,255,255,.14);color:#fff}select.f option{color:#0f172a}
 .showpw{display:block;margin:0 0 10px;font-size:14px;color:#cdf6ff}
+.focusck{margin:10px 0 4px;line-height:1.4}
 .showpw input{width:18px;height:18px;vertical-align:middle;margin-inline:6px;accent-color:#5ff5d0}
 .cls{display:inline-flex;gap:8px;align-items:center;padding:6px 12px;margin:4px;border-radius:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3)}.cls b{font:900 20px monospace;letter-spacing:3px;color:#ffe27a;direction:ltr}
 :root{--ink:#eaffff;--neon:#5ff5d0;--neon2:#7dd3fc;--vio:#a78bfa;--gold:#ffe27a;--ok:#5ff5a0;--bad:#ff7a96;--f:"Rubik","Segoe UI",Tahoma,Arial,sans-serif;
@@ -901,6 +902,7 @@ table.fit{min-width:0!important}table.fit th,table.fit td{white-space:normal;pad
     <button class="btn" id="bLogin" type="button">כניסה</button>
     <button class="btn alt" id="bReg" type="button">הרשמה חדשה</button>
     <button class="btn alt" id="bGuest" type="button">המשך כאורח</button>
+    <label class="showpw focusck" id="gFocusL"><input type="checkbox" id="gFocus"> לאורח: יש לי קשיי קשב וריכוז (משחק רגוע יותר)</label>
     <div class="hint" id="lHint"></div>
     <div class="err" id="authErr"></div>
     <div id="pendBox"></div>
@@ -908,7 +910,7 @@ table.fit{min-width:0!important}table.fit th,table.fit td{white-space:normal;pad
   </div>
   <div class="hint" id="privacy"></div>
   <div dir="ltr" style="font:400 9px Rubik,sans-serif;color:#cfefff;opacity:.55;text-align:center;margin-top:6px">Dolphin model: &quot;Model 61A - Bottlenose Dolphin&quot; by DigitalLife3D, CC BY-NC 4.0 · &quot;School Of Fish&quot; by Titanas YT, CC BY 4.0 · &quot;Fan Coral Med&quot; by Valery.Li, CC BY 4.0 · &quot;Animated Crab rigged FREE&quot; by TwilightFox · &quot;Ice Gun&quot; by Andrey Gulev, CC BY 4.0 · &quot;Note book&quot; by Skreater, CC BY 4.0 · &quot;Pitted Puddled Beach Sand&quot; by -Arthur-, CC BY 4.0 (puddles removed)</div>
-  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 29.12 · 07:35</div>
+  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 29.12 · 08:55</div>
 </div></div>
 
 <!-- REGISTER -->
@@ -921,6 +923,7 @@ table.fit{min-width:0!important}table.fit th,table.fit td{white-space:normal;pad
       <input class="f" id="rsName" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="כינוי (למשל: דולפין7)">
       <input class="f" id="rsPass" type="password" maxlength="32" autocomplete="new-password" placeholder="סיסמה (לפחות 3 תווים)">
       <input class="f" id="rsCode" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="קוד כיתה מהמורה (אם יש)" style="letter-spacing:3px;direction:ltr">
+      <label class="showpw focusck"><input type="checkbox" id="rsFocus"> יש לי קשיי קשב וריכוז (משחק רגוע יותר)</label>
     </div>
     <div id="rTea" style="display:none">
       <button class="linkbtn" id="tHelpR" type="button">עזרה למורה: איך זה עובד</button>
@@ -941,7 +944,7 @@ table.fit{min-width:0!important}table.fit th,table.fit td{white-space:normal;pad
 <!-- MENU -->
 <div id="menu" class="screen"><div class="wrap mhome">
   <h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1>
-  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 29.12 · 07:35</div>
+  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 29.12 · 08:55</div>
   <h3 class="sec" id="mGradeH">בחרו כיתה</h3>
   <div class="grades">
     <button class="grade g1" data-g="1" type="button"><i class="gl">א</i><div class="tx"><em>כיתה א'</em><span>כפולות 1, 2, 5, 10</span></div></button>
@@ -5195,7 +5198,7 @@ function adminExists(){return Object.keys(DB.staff).some(function(k){return DB.s
 function setErr(t,good){$('authErr').textContent=t||'';$('authErr').style.color=good?'#5ff5a0':''}
 function setRErr(t,good){$('regErr').textContent=t||'';$('regErr').style.color=good?'#5ff5a0':''}
 function busy(btn,on){btn.disabled=!!on;btn.style.opacity=on?.6:''}
-function ltab(m){lt=m;clearInterval(pendTimer);setErr('');$('uPass').value='';$('uCode').style.display=m==='t'?'':'none';$('tHelpA').style.display=m==='t'?'':'none';$('pendBox').innerHTML='';
+function ltab(m){lt=m;clearInterval(pendTimer);setErr('');$('uPass').value='';$('uCode').style.display=m==='t'?'':'none';$('tHelpA').style.display=m==='t'?'':'none';$('gFocusL').style.display=m==='s'?'':'none';$('pendBox').innerHTML='';
   Array.prototype.forEach.call(document.querySelectorAll('#lTabs .tab'),function(b){b.classList.toggle('on',b.dataset.lt===m)});
   $('uName').placeholder=m==='s'?'כינוי (למשל: דולפין7)':m==='t'?'שם המורה (שם המשתמש)':'שם משתמש של המנהל';
   var setup=m==='m'&&!adminExists(),link=m==='m'&&!setup&&adminNeedsLink();$('aSetupRow').style.display=setup||link?'block':'none';$('aPass2').style.display=link?'none':'';
@@ -5239,7 +5242,7 @@ function enterAsAdmin(st,k){var uk='@'+k,u=DB.users[uk];if(!u){u=newUser(st.name
 function viaBubbles(fn){if(typeof bubbleTrans!=='function'||trBusy){fn();return}bubbleTrans(fn)}
 ['uName','uPass','uCode','aPass2','aCode'].forEach(function(id){$(id).addEventListener('keydown',function(e){if(e.key==='Enter')$('bLogin').click()})});
 $('bGuest').onclick=function(){setErr('');var k,n,i=0;do{n='אורח '+rnd(1000,9999);k=n.toLowerCase();i++}while(DB.users[k]&&i<50);
-  var u=newUser(n,'',true);DB.users[k]=u;me=u;pruneGuests();saveNow();viaBubbles(enterMenu)};
+  var u=newUser(n,'',true);if($('gFocus').checked)u.focus=true;DB.users[k]=u;me=u;pruneGuests();saveNow();viaBubbles(enterMenu)};
 function pruneGuests(){var g=Object.keys(DB.users).filter(function(k){return DB.users[k].guest}).sort(function(a,b){return DB.users[a].last-DB.users[b].last});while(g.length>60){delete DB.users[g.shift()]}}
 function logout(){flushSession(true);try{if(SYNC){clearTimeout(saveT);try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}pushNow().catch(function(){})}}catch(e){}stuAuth=null;sessAuth=null;setupCode='';me=null;curTeacher=null;curTK='';G.on=false;G.paused=false;$('hud').classList.remove('on');$('tcard').classList.remove('on');$('uPass').value='';clearBubbles();ltab('s');show('auth');syncTrophy()}
 
@@ -5265,7 +5268,7 @@ function regStudent(){var n=$('rsName').value.trim().replace(/\s+/g,' '),p=$('rs
     if(DB.users[k]){setRErr('הכינוי כבר תפוס. בחרו כינוי אחר');return}
     var cls=null;if(code){cls=DB.classes[code];if(cls&&(clsStatus(cls)!=='approved'||cls.code!==code))cls=null;if(!cls){setRErr('קוד הכיתה לא נמצא. בדקו מול המורה');return}
       var st=DB.staff[cls.t];if(!st||st.status!=='approved'){setRErr('המורה של הכיתה הזו עדיין לא אושר על ידי המנהל');return}}
-    hashPw(n,p).then(function(h){var u=newUser(n,h,false);if(cls){u.grade=cls.g;u.teacher=cls.t;u.code=cls.code}u.v=Date.now();DB.users[k]=u;me=u;stuAuth={k:k,p:String(p)};saveNow();viaBubbles(enterMenu)},function(){setRErr('הדפדפן לא תומך בהצפנה במצב הזה')})})}
+    hashPw(n,p).then(function(h){var u=newUser(n,h,false);if($('rsFocus').checked)u.focus=true;if(cls){u.grade=cls.g;u.teacher=cls.t;u.code=cls.code}u.v=Date.now();DB.users[k]=u;me=u;stuAuth={k:k,p:String(p)};saveNow();viaBubbles(enterMenu)},function(){setRErr('הדפדפן לא תומך בהצפנה במצב הזה')})})}
 /* v67: school picker (search by name or institution number; a city button with its own search), the class editor, class requests */
 var SCH=null,schLoading=false,schWait=[];
 function schNorm(t){return String(t||'').replace(/["'״׳`\-–.,()]/g,'').replace(/\s+/g,' ').trim().toLowerCase()}
@@ -5430,7 +5433,7 @@ function applyMenuScope(){var g=me&&me.grade,tb=g?GRADE_TABLES[g]:null;
   Array.prototype.forEach.call(document.querySelectorAll('#tRow .tbtn'),function(b){b.style.display=(!tb||tb.indexOf(+b.dataset.t)>=0)?'':'none'});
   $('mGradeH').textContent=g?'המשחק של הכיתה שלי':'בחרו כיתה';
   var gr=document.querySelector('#menu .grades');gr.style.gridTemplateColumns=g?'1fr':''}
-function enterMenu(){ambStop();if(G.on)consumeGuns();G.on=false;$('pearls').style.display='none';$('hud').classList.remove('on');$('tools').classList.remove('on');show('menu');ensureEco(me);renderChips();applyMenuScope();world.position.x=0;setStage(0,false);layoutWorld();syncTrophy()}
+function enterMenu(){applyFocus();ambStop();if(G.on)consumeGuns();G.on=false;$('pearls').style.display='none';$('hud').classList.remove('on');$('tools').classList.remove('on');show('menu');ensureEco(me);renderChips();applyMenuScope();world.position.x=0;setStage(0,false);layoutWorld();syncTrophy()}
 function renderChips(){if(!me)return;$('mShop').style.display=ecoOK()?'':'none';var cl=me.code&&DB.classes[me.code],tn=me.teacher&&DB.staff[me.teacher];
   $('mChips').innerHTML='<div class="hello">שלום <b>'+esc(me.name)+'</b>'+(cl?'<small>'+esc(className(cl))+(tn?' · המורה '+esc(tn.name):'')+'</small>':'')+'</div>'
   +'<div class="hero">'+(ecoOK()?'<div class="hbox pr"><b><i class="pd"></i>'+(me.admin?'∞':(me.pearls||0))+'</b><em>הפנינים שלי</em></div>':'<div class="hbox"><img class="ico" src="assets/ic/g_star.png" alt=""><b>'+bestLvl(me)+'</b><em>שלב שיא</em></div>')+'<div class="hbox"><img class="ico" src="assets/ic/g_trophy.png" alt=""><b>'+me.best+'</b><em>שיא ניקוד</em></div><div class="hbox">'+(ecoOK()?'<img class="ico" src="assets/ic/g_star.png" alt="">':'')+'<b>'+(ecoOK()?bestLvl(me):acc(me.correct,me.total)+'%')+'</b><em>'+(ecoOK()?'שלב שיא':'דיוק')+'</em></div></div>'
@@ -5528,6 +5531,7 @@ function profileHtml(u){var w=weakFacts(u.facts,2).slice(0,6),cl=u.code&&DB.clas
   h+='<div class="card" style="text-align:right"><h3 class="sec" style="margin-top:0">הפנינים והציוד שלי</h3>'+(u.guest?'<div>הרשמו כדי לאסוף פנינים ולקנות בחנות.</div>':'<div class="chips"><span class="chip"><i class="pd"></i> פנינים: <b class="pg">'+(u.admin?'∞':(u.pearls||0))+'</b></span><span class="chip">רובה מים מלמד: <b>'+(u.admin||(u.own&&u.own.teach)?'יש':'אין')+'</b></span><span class="chip">רובה מים זהב: <b>'+(u.admin||(u.own&&u.own.gold)?'יש':'אין')+'</b></span><span class="chip">דגים מלמדים: <b>'+(u.admin?'∞':(u.fish||0))+'</b></span></div>')+'</div>';
   h+='<div class="card" style="text-align:right;margin-top:10px"><h3 class="sec" style="margin-top:0">מה כדאי לתרגל</h3>'+(w.length?w.map(function(f){return '<div style="margin:4px 0">'+esc(f.k)+' · טעית '+f.w+' מתוך '+f.n+'</div>'}).join(''):'<div>עדיין אין מספיק נתונים. שחקו עוד קצת!</div>')+'</div>';
   h+='<div class="card" style="text-align:right;margin-top:10px"><h3 class="sec" style="margin-top:0">משחקים אחרונים</h3>'+(u.hist.length?u.hist.slice(-6).reverse().map(function(g){return '<div style="margin:4px 0">'+fmtDate(g.t)+' · '+esc(g.label)+' · '+g.score+' נק\' · '+acc(g.c,g.n)+'%</div>'}).join(''):'<div>אין משחקים עדיין</div>')+'</div>';
+  h+='<div class="card" style="text-align:right;margin-top:10px"><h3 class="sec" style="margin-top:0">מצב קשב וריכוז</h3><div>'+(u.focus?'פעיל: פחות דגים, תנועה רגועה ואיטית, ובועות שממתינות רגע לפני שהן יורדות.':'כבוי. אפשר להפעיל משחק רגוע יותר, שמתאים לקשיי קשב וריכוז.')+'</div><button class="btn alt" data-act="focus" type="button" style="max-width:260px;margin-top:8px">'+(u.focus?'כיבוי מצב קשב וריכוז':'הפעלת מצב קשב וריכוז')+'</button></div>';
   h+='<div style="margin-top:12px"><button class="btn red" id="pfOut" type="button" style="max-width:260px">התנתקות</button></div>';return h}
 function adminHtml(){var us=Object.keys(DB.users).map(function(k){return DB.users[k]}).filter(function(u){return !u.admin}),reg=us.filter(function(u){return !u.guest}),gu=us.length-reg.length,tot=0,cor=0,sec=0,fx={};
   us.forEach(function(u){tot+=u.total;cor+=u.correct;sec+=u.sec;Object.keys(u.facts).forEach(function(k){var f=u.facts[k],a=fx[k]||(fx[k]=[0,0]);a[0]+=f[0];a[1]+=f[1]})});
@@ -5594,6 +5598,9 @@ var wipeA=false;
 $('gmBody').addEventListener('click',function(e){var t=e.target.closest('[data-tab],[data-act],#pfOut');if(!t||!me)return;
   if(t.id==='pfOut'){logout();return}
   if(t.dataset.tab){openProfile(t.dataset.tab);return}
+  if(t.dataset.act==='focus'){var on=!me.focus;
+    $('gmBody').innerHTML='<h2>'+(on?'הפעלת מצב קשב וריכוז':'כיבוי מצב קשב וריכוז')+'</h2><div class="card" style="text-align:right;line-height:1.6">'+(on?'במצב הזה יש פחות דגים, והם שוחים לאט ובקו ישר, בצבעים רכים ושקופים, ולא עוברים מאחורי הבועות. הבועות ממתינות רגע למעלה לפני שהן יורדות, ונשארות למטה כמה שניות לפני שהבועה הנכונה בורחת. אין כריש בשער של סוף השלב.':'המשחק יחזור למצב הרגיל: כל הדגים, תנועה חופשית והבועות בקצב הרגיל.')+'<br><br>המשחק ייטען מחדש כדי להתאים את עצמו, ותחזרו למסך הבית. כל ההישגים, הפנינים והציוד שלכם נשמרים.</div><div style="display:flex;gap:10px;justify-content:center;margin-top:10px"><button class="btn" data-act="focusok" type="button">אישור</button><button class="btn alt" data-tab="me" type="button">ביטול</button></div>';return}
+  if(t.dataset.act==='focusok'){me.focus=!me.focus;if(!me.focus)delete me.focus;me.v=Date.now();saveNow();viaBubbles(enterMenu);return}
   if(!isAdminMe())return;var a=t.dataset.act,k=t.dataset.k,st=k&&DB.staff[k];
   var back=function(){if($('aTq'))teachersView();else openProfile('admin')};
   if(a==='teachers'){tvQ='';teachersView()}
@@ -6202,8 +6209,10 @@ function loadAssets(){
     if(n==='curacao'){/* pillar coral: its photo texture is pale blue-white and read as an untextured white coral. Keep its detail as grey shading and give it a warm coral colour */var cmap=null,cdone=new Map();a.scene.traverse(function(m){if(m.isMesh){var mt=m.material;if(!cdone.has(mt)){var src=mt.map,tx=src;try{if(src&&src.image){if(!cmap){var im=src.image,cw=Math.min(512,im.width||512),ch=Math.min(512,im.height||512),cv=document.createElement('canvas');cv.width=cw;cv.height=ch;var cx=cv.getContext('2d');cx.drawImage(im,0,0,cw,ch);var d=cx.getImageData(0,0,cw,ch),px=d.data,i,sum=0,nn=px.length/4;for(i=0;i<px.length;i+=4)sum+=.3*px[i]+.59*px[i+1]+.11*px[i+2];var mean=sum/nn;for(i=0;i<px.length;i+=4){var l=.3*px[i]+.59*px[i+1]+.11*px[i+2],v=Math.max(60,Math.min(255,205+(l-mean)*1.5));px[i]=px[i+1]=px[i+2]=v}cx.putImageData(d,0,0);cmap=new THREE.CanvasTexture(cv);cmap.flipY=src.flipY;cmap.encoding=src.encoding;cmap.wrapS=src.wrapS;cmap.wrapT=src.wrapT;cmap.anisotropy=src.anisotropy}tx=cmap}}catch(e){console.warn(e)}cdone.set(mt,new THREE.MeshStandardMaterial({color:C(0xe8956b),map:tx||null,roughness:.85,metalness:0,side:THREE.DoubleSide,envMapIntensity:.2}))}m.material=cdone.get(mt)}})}
     assets[n]=a},true)});
   ['rock_a','rock_b','rock_c'].forEach(function(nm,ix){go(nm,function(g){var o=g.scene,b=new THREE.Box3().setFromObject(o),sz=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3());
-    o.traverse(function(m){if(m.isMesh){m.frustumCulled=true;var ms=Array.isArray(m.material)?m.material:[m.material];ms.forEach(function(mt){mt.envMapIntensity=.5;mt.roughness=.95;mt.side=THREE.FrontSide;mt.needsUpdate=true})}});
-    o.position.set(-c.x,-b.min.y,-c.z);var w=new THREE.Group();w.add(o);rockTpls[ix]={g:w,md:Math.max(sz.x,sz.y,sz.z),sx:sz.x,sy:sz.y,sz:sz.z,bad:ix===0?.4:null}},true)});
+    o.traverse(function(m){if(m.isMesh){m.frustumCulled=true;var ms=Array.isArray(m.material)?m.material:[m.material];ms.forEach(function(mt){mt.envMapIntensity=.5;mt.roughness=.95;mt.side=THREE.FrontSide;
+      /* v72: rock_a's picture was set to stop at its edge, but most of the rock's surface uses positions past the edge, so the edge pixels were drawn as long stripes. The picture now repeats */
+      ['map','normalMap','roughnessMap','metalnessMap','aoMap'].forEach(function(k){var tx=mt[k];if(tx){tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.needsUpdate=true}});mt.needsUpdate=true})}});
+    o.position.set(-c.x,-b.min.y,-c.z);var w=new THREE.Group();w.add(o);rockTpls[ix]={g:w,md:Math.max(sz.x,sz.y,sz.z),sx:sz.x,sy:sz.y,sz:sz.z,bad:null}},true)});
   go('sea_weed',function(g){var b=new THREE.Box3().setFromObject(g.scene);seaTpl={scene:g.scene,H:Math.max(.1,b.getSize(new THREE.Vector3()).y),minY:b.min.y,anim:g.animations[0]}},true);
   /* רובה בועות (מחליף את התותח): הקדמה = +X במודל, מסובבים כך שהקדמה = +Z כדי ש-lookAt יכוון נכון */
   go('gun',function(g){mountGun('basic',g,2.35)});
@@ -6261,7 +6270,7 @@ function updateHerring(t,dt){var fxs=clamp(camera.aspect/1.78,.32,1),wz=world.po
   if(HER.zl==null)HER.zl=-15-dz0;var zc=HER.zl+wz;if(!HER.out&&(zc>-4||zc<-75))HER.out=1;
   if(HER.out){HER.fd=Math.max(0,HER.fd-dt*3);if(HER.fd<=0){HER.zl=-15-dz0;HER.out=0}}else HER.fd=Math.min(1,HER.fd+dt*1.4);var fe=HER.fd*HER.fd*(3-2*HER.fd);
   herrings.forEach(function(h){if(h.bs==null)h.bs=h.g.scale.x;var cx=Math.sin(t*.045)*9*fxs-1.5,cz=HER.zl+Math.sin(t*.031)*2;
-  h.g.position.set(cx+Math.sin(t*.4+h.i)*.15,1.5+h.i*.5+Math.sin(t*.27+h.i*1.7)*.25,cz);avoidRocks(h.g.position,2.2);h.g.position.z+=wz;h.g.visible=fe>.01;h.g.scale.setScalar(h.bs*Math.max(.001,fe))})}
+  h.g.position.set(cx+Math.sin(t*.4+h.i)*.15,1.5+h.i*.5+Math.sin(t*.27+h.i*1.7)*.25,cz);avoidRocks(h.g.position,2.2);h.g.position.z+=wz;h.g.visible=!FOCUS&&fe>.01;h.g.scale.setScalar(h.bs*Math.max(.001,fe))})}
 function updateCrabs(dt){var wz=world.position.z,ta=Math.tan(camera.fov*Math.PI/360)*camera.aspect;
   crabs.forEach(function(c,i){var zs=c.zl+wz;
     if(!c.placed||zs>4||zs<-14){var z0=-9+Math.random()*6.5,hw=ta*(15-z0);c.zl=z0-wz;c.x=(Math.random()<.5?-1:1)*(hw*.2+Math.random()*hw*2.6);c.ry=(Math.random()-.5)*1.1;c.dir=c.x>0?-1:1;c.st=0;c.tm=.5+Math.random()*3;c.placed=true;zs=c.zl+wz}
@@ -6272,7 +6281,7 @@ function updateCrabs(dt){var wz=world.position.z,ta=Math.tan(camera.fov*Math.PI/
     else if(c.tm<=0){c.st=1;c.tm=1.5+Math.random()*4.5;c.sp=.26+Math.random()*.26;if(Math.random()<.2)c.dir=-c.dir;if(Math.abs(c.x)>hw2*2.4)c.dir=c.x>0?-1:1;c.ry+=(Math.random()-.5)*.5}
     var y=dune(c.x,c.zl);c.g.position.set(c.x,y,c.zl);c.g.rotation.y=c.ry;if(c.sh){c.sh.position.set(c.x,y+.05,c.zl)}})}
 var podP=new THREE.Vector3(),podQ=new THREE.Vector3();
-function updatePods(dt){var show0=!G.on||oceanK>.5,ta=Math.tan(camera.fov*Math.PI/360)*camera.aspect;
+function updatePods(dt){var show0=(!G.on||oceanK>.5)&&!FOCUS,ta=Math.tan(camera.fov*Math.PI/360)*camera.aspect;
   pods.forEach(function(P){var o=P.o,show=show0||!!P.force;
     if(P.st===0){P.wait-=dt;P.m.forEach(function(M){M.g.visible=false});if(P.wait>0||!show)return;
       P.dir=Math.random()<.5?-1:1;P.z=o.z[0]+Math.random()*(o.z[1]-o.z[0]);P.y=o.y[0]+Math.random()*(o.y[1]-o.y[0]);P.hw=ta*(15-P.z)+P.mg;
@@ -6302,23 +6311,26 @@ function updateGlbFish(t,dt){mixers.forEach(function(m){m.update(dt)});Object.ke
      camera cannot see it, and the new place is chosen out of view, so it swims in by itself. When the camera swims up to a fish's
      place, the fish swims aside out of the picture before it is moved */
   var wz=world.position.z,dz0=travel?travel.to:wz;
-  _fm.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);_fr.setFromProjectionMatrix(_fm);
+  _fm.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);_fr.setFromProjectionMatrix(_fm);focusBubbles();
   var first=!FQ.init;FQ.init=1;
   gFish.forEach(function(f){if(f.bs==null)f.bs=f.g.scale.x;
     if(pf+1.2<(f.minStage||0)){f.g.visible=false;f.zl=null;return}
-    if(f.zl==null){placeFish(f,dz0,wz,!first);f.g.scale.setScalar(f.bs)}
+    if(f.fhide){f.g.visible=false;return}
+    if(f.zl==null){placeFish(f,dz0,wz,first?-1:0);f.g.scale.setScalar(f.bs)}
     var zc=f.zl+wz;
-    if(zc>-3||zc<-85){var cp=f.g.position;if(!inViewF(cp.x,cp.y,cp.z,2.2+(f.manta?4:0)+(f.school?5:0))){placeFish(f,dz0,wz,true);zc=f.zl+wz}}
+    if((zc>-6||zc<-85)&&!(swim&&!swim.swapped)){var cp=f.g.position;if(!inViewF(cp.x,cp.y,cp.z,2.2+(f.manta?4:0)+(f.school?5:0))){placeFish(f,dz0,wz,zc<-85?-1:1);zc=f.zl+wz}}
     f.g.visible=true;
-    if(f.ent>0)f.ent=Math.max(0,f.ent-dt/7);var hw=fishHalfW(zc),esc=sstep(-3,6,zc),side=((f.school?f.x0:f.cx)<0?-1:1),ex=side*(esc*(hw+7)+sstep(0,1,f.ent||0)*(2*hw+8));
-    if(f.school){avP.set(f.x0+Math.sin(t*.07+f.ph)*Math.min(5,hw*.5)+ex,f.y0+Math.sin(t*.2+f.ph)*.4,f.zl);avoidRocks(avP,2.0,f.lsp||null);f.lsp=f.lsp||{};f.lsp.x=avP.x;f.lsp.z=avP.z;f.g.position.set(avP.x,avP.y,avP.z+wz);return}
+    /* v72: a fish that arrives waits its turn out of view, then swims in at an ordinary swimming pace (ent is how far it still is from its place, in metres) */
+    if(f.ew>0)f.ew-=dt;else if(f.ent>0)f.ent=Math.max(0,f.ent-dt*(FOCUS?.7:1.2));var hw=fishHalfW(zc),esc=sstep(-14,-5,zc),side=((f.school?f.x0:f.cx)<0?-1:1),ex=side*(esc*(hw+7)+(f.ent||0));
+    if(FOCUS&&!f.school&&!f.manta){if(f.fxp==null)f.fxp=f.cx;f.fxp+=f.fdir*dt*.75;if(f.fxp*f.fdir>hw+4)f.fxp=-f.fdir*(hw+4);var fy=f.cy+Math.sin(t*.35+f.ph)*.06;f.g.position.set(f.fxp+ex,fy,f.zl+wz);f.g.rotation.set(0,f.fdir>0?Math.PI/2:-Math.PI/2,0);focusFade(f,dt);return}
+    if(f.school){avP.set(f.x0+Math.sin(t*.07+f.ph)*Math.min(5,hw*.5)+ex,f.y0+Math.sin(t*.2+f.ph)*.4,f.zl);avoidRocks(avP,2.0,f.lsp||null);f.lsp=f.lsp||{};f.lsp.x=avP.x;f.lsp.z=avP.z;f.g.position.set(avP.x,avP.y,avP.z+wz);if(FOCUS)focusFade(f,dt);return}
     var rxe=Math.min(f.rx*fxs,hw*.55+1),an=f.a0+t*f.sp,x=f.cx+Math.cos(an)*rxe+ex,z=f.zl+Math.sin(an)*f.rz,y=f.cy+Math.sin(an*(f.pitch?f.yf:1.7)+f.ph)*(f.pitch?f.ya:.5);var vx=-Math.sin(an)*rxe,vz=Math.cos(an)*f.rz;
     if(z+wz>2)z=2-wz;
     var yy=f.pitch?y:y+(f.manta?0:.3*Math.sin(x*.13));avP.set(x,yy,z);if(f.lx!=null){var gx=x-f.lx,gz=z-f.lz;if(f.av>0||gx*gx+gz*gz>.25){var kf=Math.min(1,dt*3);avP.x=f.lx+gx*kf;avP.z=f.lz+gz*kf}}var hit=avoidRocks(avP,f.manta?2.5:.7,f.lx!=null?{x:f.lx,z:f.lz}:null),hd=Math.atan2(vx,vz);
     if(hit||f.av>0||esc>.02||f.ent>0){if(hit)f.av=.6;else if(f.av>0)f.av-=dt;if(f.lx!=null){var mdx=avP.x-f.lx,mdz=avP.z-f.lz;if(mdx*mdx+mdz*mdz>1e-7)hd=Math.atan2(mdx,mdz)}}
     if(f.hd==null)f.hd=hd;var dh=Math.atan2(Math.sin(hd-f.hd),Math.cos(hd-f.hd));f.hd+=dh*Math.min(1,dt*7);f.lx=avP.x;f.lz=avP.z;
     if(f.pitch){f.g.position.set(avP.x,avP.y,avP.z+wz);f.g.rotation.y=f.hd;f.g.rotation.x=-Math.atan2(Math.cos(an*f.yf+f.ph)*f.ya*f.yf,Math.hypot(vx,vz))*.85;return}
-    f.g.position.set(avP.x,avP.y,avP.z+wz);f.g.rotation.y=f.hd}) }
+    f.g.position.set(avP.x,avP.y,avP.z+wz);f.g.rotation.y=f.hd;if(FOCUS)focusFade(f,dt)}) }
 var FQ={i:0,init:0},_fr=new THREE.Frustum(),_fm=new THREE.Matrix4(),_fv=new THREE.Vector3(),_fsp=new THREE.Sphere();
 function fishHalfW(zc){return Math.max(2,BASEPOS.z-zc)*Math.tan(camera.fov*Math.PI/360)*camera.aspect}
 function inViewF(x,y,z,r){_fv.set(x,y,z);fishRoot.localToWorld(_fv);_fsp.center.copy(_fv);_fsp.radius=r;return _fr.intersectsSphere(_fsp)}
@@ -6330,10 +6342,26 @@ function screenSpot(sx,sy,zc,h){_fd.set(sx,sy,.5).unproject(camera).sub(camera.p
   if(_fd.y<-1e-3){var th=(h-_fo.y)/_fd.y,zh=_fo.z+_fd.z*th;zc=Math.max(-58,Math.min(-9,Math.max(zc,zh)))}
   var tt=(zc-_fo.z)/(_fd.z||-1e-6);_fv.copy(_fo).addScaledVector(_fd,tt);fishRoot.worldToLocal(_fv);_fv.z=zc;return _fv}
 /* a fish that is moved while the camera cannot see it comes back by swimming in from the edge of the screen (ent goes from 1 to 0) */
-function placeFish(f,dz0,wz,hidden){var q=fishSeq(),zc=f.manta?-28-q[2]*20:-10-45*Math.pow(q[2],.7),sx=(q[0]*2-1)*1.05,sy=-.32+q[1]*.8,
-    P=screenSpot(sx,sy,zc,.7+((q[2]*7.3)%1)*2.6),cx=P.x,cy=f.manta?f.cy:f.school?f.y0:Math.max(.55,Math.min(9,P.y));if(!f.manta)zc=Math.min(-9,P.z);
+/* v72: mode -1 = the reef is set up (game start, a new area): about half of the fish are already there and the rest arrive one by one;
+   mode 1 = one fish moved out of view, it swims in; mode 0 = after a change of settings, like -1. Fish keep away from the screen:
+   they are placed at least 25 metres from the camera (31 in the calm mode), and they swim aside before the camera comes closer than 20 */
+function placeFish(f,dz0,wz,mode){var q=fishSeq(),dmin=FOCUS?-24:-18,zc=f.manta?-28-q[2]*20:dmin-(FOCUS?36:40)*Math.pow(q[2],.7),sx=(q[0]*2-1)*1.05,sy=-.32+q[1]*.8,
+    P=screenSpot(sx,sy,zc,.7+((q[2]*7.3)%1)*2.6),cx=P.x,cy=f.manta?f.cy:f.school?f.y0:Math.max(.55,Math.min(9,P.y));if(!f.manta)zc=Math.min(dmin+2,P.z);
   if(f.school){f.x0=cx;f.z0=zc}else{f.cx=cx;f.cy=cy}
-  f.ent=hidden?1:0;f.zl=zc-dz0;f.lx=null;f.lsp=null;f.hd=null;f.av=0}
+  var arrive=mode>0||(mode<=0&&Math.random()<.4),hw=fishHalfW(zc);
+  f.ent=arrive?Math.max(0,hw-Math.abs(cx))+3:0;f.ew=arrive&&mode<=0?(travel?(1-travel.t)*travel.dur:0)+Math.random()*8:0;
+  f.zl=zc-dz0;f.lx=null;f.lsp=null;f.hd=null;f.av=0;f.fxp=null}
+/* v72 calm mode (for players with attention difficulties): fewer fish, soft and see-through, swimming slowly in straight lines,
+   and a fish that comes behind a bubble fades almost away so it never covers a number */
+var FOCUS=false,FOCUS_T=new THREE.Color(0x3f9fc0),_fp=new THREE.Vector3(),FB=[];
+function focusBubbles(){FB.length=0;if(!FOCUS)return;var th=Math.tan(camera.fov*Math.PI/360);bubbles.forEach(function(b){if(!b.grp)return;_fp.copy(b.grp.position);var d=camera.position.distanceTo(_fp);_fp.project(camera);FB.push([_fp.x*camera.aspect,_fp.y,PF.r*(b.kb||1)/(d*th)*1.7])})}
+function focusFade(f,dt){if(!f.fm)return;var tg=.5;f.g.getWorldPosition(_fp);_fp.project(camera);var x=_fp.x*camera.aspect,y=_fp.y;for(var i=0;i<FB.length;i++){var B=FB[i];if(Math.hypot(x-B[0],y-B[1])<B[2]+.12){tg=.08;break}}
+  f.op=f.op==null?tg:f.op+(tg-f.op)*Math.min(1,dt*4);for(var j=0;j<f.fm.length;j++)f.fm[j].opacity=f.op}
+function applyFocus(){var on=!!(me&&me.focus);FOCUS=on;
+  gFish.forEach(function(f,i){f.fhide=on&&(i%10)>=3;f.zl=null;f.fxp=null;f.fdir=i%2?1:-1;f.op=null;f.fm=null;
+    f.g.traverse(function(m){if(!m.isMesh)return;if(on){if(!m.userData.om){m.userData.om=m.material;var ms=Array.isArray(m.material)?m.material:[m.material],cl=ms.map(function(mt){var c=mt.clone();c.transparent=true;c.opacity=.5;c.depthWrite=false;if(c.color)c.color.lerp(FOCUS_T,.35);return c});m.material=Array.isArray(m.material)?cl:cl[0]}
+      var mm=Array.isArray(m.material)?m.material:[m.material];f.fm=(f.fm||[]).concat(mm)}else if(m.userData.om){m.material=m.userData.om;delete m.userData.om}})});
+  if(!on)gFish.forEach(function(f){f.fm=null})}
 
 /* ====== משחק ====== */
 var bubbles=[],dying=[],shots=[];
@@ -6441,7 +6469,7 @@ var swim=null,sharkFx=null;
 function onGate(b){G.locked=true;var dir=b.dir,ok=b.ok;bubbles.slice().forEach(function(o){popBubble(o,o===b?ok:true,o===b)});
   if(G.gateLbl){G.gateLbl.forEach(dropLabel);G.gateLbl=null}
   G.qKey=G.qKey||'';recFact(ok);var tdir=ok?dir:-dir,delay=0;
-  if(ok){chime();awardPearls(b.grp.position.clone(),4)}else{mistake();tone(170,'sawtooth',.25,.12);toast('התשובה שגויה! כריש מתקרב - בורחים!',false);if(loseLife())return;if(sharkChase(tdir))delay=-SH_LEAD}
+  if(ok){chime();awardPearls(b.grp.position.clone(),4)}else{mistake();tone(170,'sawtooth',.25,.12);toast(FOCUS?'התשובה שגויה':'התשובה שגויה! כריש מתקרב - בורחים!',false);if(loseLife())return;if(!FOCUS&&sharkChase(tdir))delay=-SH_LEAD}
   G.gate=false;levelDone(!G.lvMiss);G.lvMiss=false;G.level++;G.done=0;G.total=levelTotal(G.level);G.streak=ok?G.streak:0;var u=me;if(G.level>(u.maxLvl||1)){u.maxLvl=G.level;saveSoon()}
   swim={t:delay,dur:1.7,dir:tdir,swapped:false,end:0};setHud()}
 function finishTurn(){var sw=swim;sw.swapped=true;if(sharkFx){if(sharkFx.g.parent)sharkFx.g.parent.remove(sharkFx.g);sharkFx=null}turnG.rotation.y=0;var tz=(G.level-1)*STAGE_D;setStage(G.level-1,false);if(assetsReady){world.position.z=tz-75;travel={from:tz-75,to:tz,t:0,dur:2.6}}
@@ -6969,11 +6997,11 @@ function frame(now){requestAnimationFrame(frame);if(BK){last=now;return}var raw=
   shake=Math.max(0,shake-dt);var sk=shake>0?(Math.random()-.5)*shake*.5:0;
   camera.position.set(BASEPOS.x+Math.sin(T*.21)*.35+sk,BASEPOS.y+Math.sin(T*.29)*.12+sk,BASEPOS.z+Math.sin(T*.17)*.2);camera.lookAt(0,1.6,0);sky.position.copy(camera.position);
   if(inGame){G.sec+=dt;
-    if(!G.locked||G.wall||G.gate){for(var i=bubbles.length-1;i>=0;i--){var b=bubbles[i];if(b.ty!=null){var dy=b.grp.position.y-b.ty;if(dy>0)b.grp.position.y-=Math.min(dy,b.vy*dt)}else if(!b.stat&&!(b.fz>0))b.grp.position.y-=b.vy*dt;if(!(b.fz>0))b.grp.position.x=b.lx+Math.sin(T*1.6+b.ph)*PF.amp;
+    if(!G.locked||G.wall||G.gate){for(var i=bubbles.length-1;i>=0;i--){var b=bubbles[i];if(b.ty!=null){var dy=b.grp.position.y-b.ty;if(dy>0)b.grp.position.y-=Math.min(dy,b.vy*dt)}else if(!b.stat&&!(b.fz>0)){var kq=1;if(FOCUS){b.age=(b.age||0)+dt;kq=b.age<1.2?0:Math.min(1,(b.age-1.2)/1.6)}b.grp.position.y-=b.vy*dt*kq;if(FOCUS&&b.grp.position.y<PF.floorY){b.grp.position.y=PF.floorY;b.flo=(b.flo||0)+dt}}if(!(b.fz>0))b.grp.position.x=b.lx+Math.sin(T*1.6+b.ph)*PF.amp;
       var w=Math.sin(T*2.3+b.ph)*.04;var kb=b.kb||1;b.mesh.scale.set(PF.r*kb*(1-w),PF.r*kb*(1+w),PF.r*kb*(1-w*.6));b.mesh.rotation.y=T*.5+b.ph;
       b.mat.uniforms.uShift.value=b.grp.position.y*.55+b.ph;
       b.trail-=dt;if(b.trail<=0){b.trail=.05;emit(b.grp.position.x+(Math.random()-.5)*PF.r,b.grp.position.y+PF.r*.8,b.grp.position.z,0,.7+Math.random(),0,b.tint[0],b.tint[1],b.tint[2],.12+Math.random()*.12,.7,0,1)}
-      if(!b.stat&&b.grp.position.y<PF.floorY){if(b.ok){onEscape(b);break}else b.grp.position.y=PF.spawnY}if(b.row&&b.row.lbl&&b===b.row.bubs[0])b.row.lbl.position.y=b.grp.position.y}}
+      if(!b.stat&&(FOCUS?(b.flo||0)>3.5:b.grp.position.y<PF.floorY)){if(b.ok){onEscape(b);break}else{b.grp.position.y=PF.spawnY;b.flo=0;b.age=0}}if(b.row&&b.row.lbl&&b===b.row.bubs[0])b.row.lbl.position.y=b.grp.position.y}}
     if(G.wall)separateBubbles();
     for(var s=shots.length-1;s>=0;s--){var sh=shots[s],steps=Math.max(1,Math.ceil(sh.v.length()*dt/.45)),sd=dt/steps,hit=false;
       for(var k=0;k<steps&&!hit;k++){sh.grp.position.addScaledVector(sh.v,sd);if(G.locked)continue;
