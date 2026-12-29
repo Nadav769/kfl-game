@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d598c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/icon-192.png">
 <title>בועות לוח הכפל 3D · ממלכת הקריסטל</title>
 <link rel="preload" as="image" href="assets/gm/v8/g1.webp" fetchpriority="high"><link rel="preload" as="image" href="assets/gm/v8/g2.webp" fetchpriority="high"><link rel="preload" as="image" href="assets/gm/v8/g3.webp" fetchpriority="high"><link rel="preload" as="image" href="assets/gm/v8/g4.webp" fetchpriority="high"><link rel="preload" as="image" href="assets/gm/v8/g5.webp" fetchpriority="high"><link rel="preload" as="image" href="assets/gm/v8/g6.webp" fetchpriority="high"><link rel="preload" as="image" href="assets/gm/v13/tray.webp" fetchpriority="high"><link rel="preload" as="image" href="assets/gm/v13/dk_help.webp" fetchpriority="high"><link rel="preload" as="image" href="assets/gm/v13/dk_prof.webp" fetchpriority="high"><link rel="preload" as="image" href="assets/gm/v13/dk_lb.webp" fetchpriority="high"><link rel="preload" as="image" href="assets/gm/v13/dk_shop.webp" fetchpriority="high"><link rel="preload" as="image" href="assets/gm/v8/t_pearl.webp" fetchpriority="high"><link rel="preload" as="image" href="assets/gm/v8/t_trophy2.webp" fetchpriority="high"><link rel="preload" as="image" href="assets/gm/v8/t_star.webp" fetchpriority="high">
 <style>html.uiw #menu .grades,html.uiw #menu .hero,html.uiw #mDock{visibility:hidden}</style>
@@ -929,7 +931,7 @@ table.fit{min-width:0!important}table.fit th,table.fit td{white-space:normal;pad
   </div>
   <div class="hint" id="privacy"></div>
   <div dir="ltr" style="font:400 9px Rubik,sans-serif;color:#cfefff;opacity:.55;text-align:center;margin-top:6px">Dolphin model: &quot;Model 61A - Bottlenose Dolphin&quot; by DigitalLife3D, CC BY-NC 4.0 · &quot;School Of Fish&quot; by Titanas YT, CC BY 4.0 · &quot;Fan Coral Med&quot; by Valery.Li, CC BY 4.0 · &quot;Animated Crab rigged FREE&quot; by TwilightFox · &quot;Ice Gun&quot; by Andrey Gulev, CC BY 4.0 · &quot;Note book&quot; by Skreater, CC BY 4.0 · &quot;Pitted Puddled Beach Sand&quot; by -Arthur-, CC BY 4.0 (puddles removed)</div>
-  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 29.12 · 13:55</div>
+  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 29.12 · 21:20</div>
 </div></div>
 
 <!-- REGISTER -->
@@ -963,7 +965,7 @@ table.fit{min-width:0!important}table.fit th,table.fit td{white-space:normal;pad
 <!-- MENU -->
 <div id="menu" class="screen"><div class="wrap mhome">
   <h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1>
-  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 29.12 · 13:55</div>
+  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 29.12 · 21:20</div>
   <h3 class="sec" id="mGradeH">בחרו כיתה</h3>
   <div class="grades">
     <button class="grade g1" data-g="1" type="button"><i class="gl">א</i><div class="tx"><em>כיתה א'</em><span>כפולות 1, 2, 5, 10</span></div></button>
@@ -5420,6 +5422,7 @@ function pushNow(){var d=collectDirty();if(!d.recs.length)return Promise.resolve
       chunk.forEach(function(r){var key=r.t+'|'+r.k;if(d.pend[key]!==undefined&&!rej[key])sent[key]=d.pend[key]});persistSync();return next()})}
   return next()}
 function mergeRec(r){if(!r||!r.t||!r.k||!r.j||typeof r.j!=='object')return false;var key=r.t+'|'+r.k,rv=+r.v||0,loc;r.j.v=rv;
+  if(r.t==='g'&&r.j.del){sent[key]=1;var n0=DB.games.length;DB.games=DB.games.filter(function(g){return gKey(g)!==r.k});if(mergeRec.gs)delete mergeRec.gs[r.k];return DB.games.length!==n0}
   if(r.t==='g'&&DB.dels&&DB.dels['u|'+String(r.j.u).toLowerCase()]>=(+r.j.t||0)){sent[key]=1;return false}
   if(r.t!=='g'){DB.dels=DB.dels||{};var dv0=DB.dels[key]||0;
     if(r.j.del){if(dv0>=rv){sent[key]='D'+dv0;return false}var mp=r.t==='s'?DB.staff:r.t==='u'?DB.users:r.t==='c'?DB.classes:null;if(!mp)return false;var lo=mp[r.k];if(lo&&(+lo.v||0)>rv)return false;
@@ -5551,6 +5554,7 @@ function profileHtml(u){var w=weakFacts(u.facts,2).slice(0,6),cl=u.code&&DB.clas
   h+='<div class="card" style="text-align:right;margin-top:10px"><h3 class="sec" style="margin-top:0">מה כדאי לתרגל</h3>'+(w.length?w.map(function(f){return '<div style="margin:4px 0">'+esc(f.k)+' · טעית '+f.w+' מתוך '+f.n+'</div>'}).join(''):'<div>עדיין אין מספיק נתונים. שחקו עוד קצת!</div>')+'</div>';
   h+='<div class="card" style="text-align:right;margin-top:10px"><h3 class="sec" style="margin-top:0">משחקים אחרונים</h3>'+(u.hist.length?u.hist.slice(-6).reverse().map(function(g){return '<div style="margin:4px 0">'+fmtDate(g.t)+' · '+esc(g.label)+' · '+g.score+' נק\' · '+acc(g.c,g.n)+'%</div>'}).join(''):'<div>אין משחקים עדיין</div>')+'</div>';
   h+='<div class="card" style="text-align:right;margin-top:10px"><h3 class="sec" style="margin-top:0">מצב קשב וריכוז</h3><div>'+(u.focus?'פעיל: פחות דגים, תנועה רגועה ואיטית, ובועות שנשארות למטה כמה שניות לפני שהבועה הנכונה בורחת.':'כבוי. אפשר להפעיל משחק רגוע יותר, שמתאים לקשיי קשב וריכוז.')+'</div><button class="btn alt" data-act="focus" type="button" style="max-width:260px;margin-top:8px">'+(u.focus?'כיבוי מצב קשב וריכוז':'הפעלת מצב קשב וריכוז')+'</button></div>';
+  h+='<div class="card" style="text-align:right;margin-top:10px"><h3 class="sec" style="margin-top:0">'+(u.guest?'מחיקת הנתונים':'מחיקת חשבון')+'</h3><div>'+(u.guest?'מוחק מהמכשיר הזה את ההתקדמות, הפנינים והציוד של האורח.':'מוחק לצמיתות את החשבון, ההתקדמות, הפנינים והציוד, מהמכשיר ומהענן.')+'</div><button class="btn alt" data-act="delacc" type="button" style="max-width:260px;margin-top:8px">'+(u.guest?'מחיקת הנתונים':'מחיקת החשבון')+'</button></div>';
   h+='<div style="margin-top:12px"><button class="btn red" id="pfOut" type="button" style="max-width:260px">התנתקות</button></div>';return h}
 function adminHtml(){var us=Object.keys(DB.users).map(function(k){return DB.users[k]}).filter(function(u){return !u.admin}),reg=us.filter(function(u){return !u.guest}),gu=us.length-reg.length,tot=0,cor=0,sec=0,fx={};
   us.forEach(function(u){tot+=u.total;cor+=u.correct;sec+=u.sec;Object.keys(u.facts).forEach(function(k){var f=u.facts[k],a=fx[k]||(fx[k]=[0,0]);a[0]+=f[0];a[1]+=f[1]})});
@@ -5619,6 +5623,9 @@ $('gmBody').addEventListener('click',function(e){var t=e.target.closest('[data-t
   if(t.dataset.tab){openProfile(t.dataset.tab);return}
   if(t.dataset.act==='focus'){var on=!me.focus;
     $('gmBody').innerHTML='<h2>'+(on?'הפעלת מצב קשב וריכוז':'כיבוי מצב קשב וריכוז')+'</h2><div class="card" style="text-align:right;line-height:1.6">'+(on?'במצב הזה יש פחות דגים, והם שוחים לאט ובקו ישר, בצבעים רכים ושקופים, ולא עוברים מאחורי הבועות. הבועות נשארות למטה כמה שניות לפני שהבועה הנכונה בורחת. אין כריש בשער של סוף השלב.':'המשחק יחזור למצב הרגיל: כל הדגים, תנועה חופשית והבועות בקצב הרגיל.')+'<br><br>המשחק ייטען מחדש כדי להתאים את עצמו, ותחזרו למסך הבית. כל ההישגים, הפנינים והציוד שלכם נשמרים.</div><div style="display:flex;gap:10px;justify-content:center;margin-top:10px"><button class="btn" data-act="focusok" type="button">אישור</button><button class="btn alt" data-tab="me" type="button">ביטול</button></div>';return}
+  if(t.dataset.act==='delacc'){var gu=!!me.guest;
+    $('gmBody').innerHTML='<h2>'+(gu?'מחיקת הנתונים':'מחיקת החשבון')+'</h2><div class="card" style="text-align:right;line-height:1.6"><b>'+(gu?'בטוח/ה שברצונך למחוק את נתוני האורח?':'בטוח/ה שברצונך למחוק את החשבון של '+esc(me.name||'')+'?')+'</b><div style="margin-top:6px">'+(gu?'ההתקדמות, הפנינים והציוד יימחקו מהמכשיר הזה.':'החשבון, ההתקדמות, השיאים, הפנינים והציוד יימחקו מהמכשיר ומהענן. אי אפשר לבטל את המחיקה.')+'</div></div><div style="display:flex;gap:10px;justify-content:center;margin-top:10px"><button class="btn" data-act="delaccok" type="button" style="background:linear-gradient(180deg,#ff8aa0,#e2405f);color:#fff;">מחיקה לצמיתות</button><button class="btn alt" data-tab="me" type="button">ביטול</button></div>';return}
+  if(t.dataset.act==='delaccok'){var dk=Object.keys(DB.users).filter(function(k){return DB.users[k]===me})[0];if(dk){delRec('u',dk);saveNow()}logout();setErr('');var lh=$('lHint');if(lh){lh.textContent='החשבון נמחק.';lh.style.display='block'}return}
   if(t.dataset.act==='focusok'){me.focus=!me.focus;if(!me.focus)delete me.focus;me.v=Date.now();saveNow();viaBubbles(enterMenu);return}
   if(!isAdminMe())return;var a=t.dataset.act,k=t.dataset.k,st=k&&DB.staff[k];
   var back=function(){if($('aTq'))teachersView();else openProfile('admin')};
@@ -7055,7 +7062,7 @@ function renderTProf(){var el=$('tProf');if(!curTeacher){el.innerHTML='<b>מצב
     :'<div class="arow">הבקשה ל'+esc(className(rq))+' ('+esc(rq.school||'')+') נדחתה על ידי המנהל. אפשר לשלוח בקשה חדשה.'+(mine?' <button class="mini" data-tact="rdis" type="button">הבנתי</button>':'')+'</div>';
   el.innerHTML=note+'<h3 class="sec" style="margin-top:0">הפרופיל של '+esc(curTeacher.name)+'</h3>'
    +(cur?'<div class="curcls">הכיתה הנוכחית: <b>'+esc(className(cur))+'</b> · '+esc(cur.school||curTeacher.school||'')+' · קוד <b class="ccode">'+esc(cur.code)+'</b></div>':'')+rqh
-   +'<div class="acts"><button class="pill gold" data-tact="show" type="button">הצג כיתות ('+cs.length+')</button>'+(mine?'<button class="pill gold" data-tact="add" type="button">הוספת כיתה</button>':'')+'<button class="pill" data-tact="help" type="button">עזרה למורה</button></div><div id="tClsList" style="display:none"></div>'}
+   +'<div class="acts"><button class="pill gold" data-tact="show" type="button">הצג כיתות ('+cs.length+')</button>'+(mine?'<button class="pill gold" data-tact="add" type="button">הוספת כיתה</button>':'')+'<button class="pill" data-tact="help" type="button">עזרה למורה</button>'+(mine?'<button class="pill" data-tact="tdel" type="button">מחיקת החשבון</button>':'')+'</div><div id="tClsList" style="display:none"></div>'}
 function tClassList(){var cs=classesOf(curTK),by={},ord=[];
   cs.forEach(function(c){var k=schoolKeyOf(c);if(!by[k]){by[k]={n:c.school||curTeacher.school||'בית ספר',id:c.schoolId||'',city:c.schoolCity||'',l:[]};ord.push(k)}by[k].l.push(c)});
   if(!ord.length)return '<div class="cmeta">עדיין אין כיתות מאושרות</div>';
@@ -7093,6 +7100,10 @@ function tAct(a,c){if(!curTeacher)return;
       +(last?'<div class="arow" style="margin-top:8px">⚠️ זו הכיתה היחידה שלכם. אחרי המחיקה לא תוכלו להיכנס לאפליקציה עד שתוסיפו כיתה חדשה והמנהל יאשר אותה. מוסיפים כיתה במסך הכניסה: אחרי שם המשתמש והסיסמה יופיע מסך ההמתנה, ובו הכפתור "הוספת כיתה".</div>':'')
       +'<div class="cmeta" style="margin-top:8px">קוד הכיתה '+esc(c)+' יפסיק לעבוד.'+(ns===1?' התלמיד בכיתה ישמור את ההתקדמות שלו, אבל לא יהיה משויך לכיתה.':ns?' '+ns+' התלמידים בכיתה ישמרו את ההתקדמות שלהם, אבל לא יהיו משויכים לכיתה.':'')+' אי אפשר לבטל את המחיקה.</div>'
       +'<div class="acts"><button class="pill" style="background:linear-gradient(180deg,#ff8aa0,#e2405f);color:#fff" data-tact="cdelok" data-c="'+esc(c)+'" type="button">מחיקת הכיתה</button></div></div>','ביטול')}
+  else if(a==='tdel'&&teacherMode()){var nc=Object.keys(DB.classes).filter(function(k){var c0=DB.classes[k];return c0&&c0.t===curTK}).length;
+    tModal('<h2>מחיקת החשבון</h2><div class="card" style="text-align:right;line-height:1.6"><b>בטוח/ה שברצונך למחוק את החשבון של '+esc(curTeacher.name||'')+'?</b><div class="cmeta" style="margin-top:8px">החשבון'+(nc?' וגם '+(nc===1?'הכיתה שלכם':nc+' הכיתות שלכם')+' יימחקו, וקודי הכיתה יפסיקו לעבוד. התלמידים ישמרו את ההתקדמות שלהם, אבל לא יהיו משויכים לכיתה.':' יימחק.')+' אי אפשר לבטל את המחיקה.</div><div class="acts"><button class="pill" style="background:linear-gradient(180deg,#ff8aa0,#e2405f);color:#fff" data-tact="tdelok" type="button">מחיקה לצמיתות</button></div></div>','ביטול')}
+  else if(a==='tdelok'&&teacherMode()){var tk0=curTK;Object.keys(DB.classes).forEach(function(k){var c1=DB.classes[k];if(c1&&c1.t===tk0)delRec('c',k)});delRec('s',tk0);saveNow();
+    try{if(SYNC)pushNow().catch(function(){})}catch(e){}sessAuth=null;curTeacher=null;curTK='';curCls='';ltab('t');show('auth');setErr('');var lh2=$('lHint');if(lh2){lh2.textContent='החשבון נמחק.';lh2.style.display='block'}}
   else if(a==='cdelok'&&teacherMode()){var cd2=DB.classes[c];if(!cd2||cd2.t!==curTK)return;delRec('c',c);saveNow();var left=classesOf(curTK);
     if(left.length){if(curCls===c)curCls=left[0].code;tBack();return}
     var tk=curTK,tn=curTeacher.name,sa=sessAuth;logout();sessAuth=sa;ltab('t');$('uName').value=tn;

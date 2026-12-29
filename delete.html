@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מחיקת חשבון · בועות לוח הכפל 3D</title>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:linear-gradient(180deg,#0b3a63,#0a2547);color:#eef6ff;line-height:1.65}
+main{max-width:640px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:19px;margin:26px 0 8px}
+.card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:16px 18px;margin-top:12px}
+ol{padding-right:22px;margin:6px 0}label{display:block;margin-top:10px;font-weight:600}
+input,select{width:100%;box-sizing:border-box;font-size:17px;padding:10px 12px;border-radius:10px;border:1px solid #8fb6dd;background:#fff;color:#0a2547;margin-top:4px}
+button{margin-top:14px;font-size:17px;font-weight:700;padding:11px 18px;border:0;border-radius:12px;background:linear-gradient(180deg,#ff8aa0,#e2405f);color:#fff;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}#msg{margin-top:12px;font-weight:600}.muted{color:#b9d3ee;font-size:15px}
+a{color:#ffd76a}
+</style>
+</head>
+<body>
+<main>
+<h1>מחיקת חשבון</h1>
+<div class="muted">בועות לוח הכפל 3D · ממלכת הקריסטל</div>
+
+<h2>מה נמחק</h2>
+<div class="card">
+מחיקת חשבון של <b>תלמיד</b> מוחקת את שם המשתמש, הסיסמה המוצפנת, ההתקדמות, השיאים, הפנינים, הציוד וכל המשחקים ששמורים בענן.<br>
+מחיקת חשבון של <b>מורה</b> מוחקת את פרטי המורה ואת הכיתות שלו. התלמידים שומרים את ההתקדמות שלהם, אבל כבר לא משויכים לכיתה.<br>
+המחיקה מיידית ואי אפשר לבטל אותה. לא נשמר שום עותק של הנתונים.
+</div>
+
+<h2>מחיקה מתוך המשחק</h2>
+<div class="card">
+<b>תלמיד או אורח:</b>
+<ol><li>נכנסים למשחק ופותחים את הפרופיל.</li><li>בכרטיס "מחיקת חשבון" לוחצים על "מחיקת החשבון".</li><li>מאשרים ב"מחיקה לצמיתות".</li></ol>
+<b>מורה:</b>
+<ol><li>נכנסים למסך המורה.</li><li>בכרטיס הפרופיל לוחצים על "מחיקת החשבון".</li><li>מאשרים ב"מחיקה לצמיתות".</li></ol>
+</div>
+
+<h2>מחיקה מכאן, בלי להיכנס למשחק</h2>
+<div class="card" id="webDel">
+<label for="who">סוג החשבון</label>
+<select id="who"><option value="u">תלמיד</option><option value="s">מורה</option></select>
+<label for="un">שם משתמש</label>
+<input id="un" autocomplete="username" required>
+<label for="pw">סיסמה</label>
+<input id="pw" type="password" autocomplete="current-password" required>
+<label style="font-weight:400"><input type="checkbox" id="ok" style="width:auto;margin-left:6px">אני מבין/ה שהחשבון והנתונים יימחקו לצמיתות</label>
+<button id="go" type="button">מחיקת החשבון לצמיתות</button>
+<div id="msg" role="status"></div>
+</div>
+<div class="card" id="contact" style="display:none"></div>
+</main>
+<script src="config.js"></script>
+<script>
+(function(){
+var C=window.KFL_CONFIG||{},URL_=C.SYNC_URL||'',MAIL=C.CONTACT_EMAIL||'';
+var $=function(i){return document.getElementById(i)},msg=function(t){$('msg').textContent=t};
+if(MAIL){var c=$('contact');c.style.display='';c.innerHTML='אם אין לכם גישה לחשבון, אפשר לבקש מחיקה בכתובת <a href="mailto:'+encodeURIComponent(MAIL).replace(/%40/,'@')+'">'+MAIL.replace(/[<>&"]/g,'')+'</a>. כתבו את שם המשתמש ואת סוג החשבון.'}
+if(!URL_){$('go').disabled=true;msg('המחיקה מהאתר עוד לא פעילה. בינתיים אפשר למחוק מתוך המשחק.')}
+function post(o){return fetch(URL_,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json()})}
+function pullAll(since,acc){return post({a:'pull',since:since}).then(function(j){acc=acc.concat(j.recs||[]);return j.more?pullAll(j.seq,acc):acc})}
+$('go').onclick=function(){
+  var who=$('who').value,un=$('un').value.trim(),pw=$('pw').value;
+  if(!un||!pw){msg('צריך שם משתמש וסיסמה.');return}
+  if(!$('ok').checked){msg('צריך לסמן שאתם מבינים שהמחיקה לצמיתות.');return}
+  var k=who==='u'?un.toLowerCase():un.toLowerCase().replace(/\s+/g,' '),v=Date.now();
+  $('go').disabled=true;msg('מוחק...');
+  var job=who==='u'
+    ?post({a:'push',recs:[{t:'u',k:k,v:v,j:{del:1}}],uauth:{k:k,p:pw}})
+    :pullAll(0,[]).then(function(all){var cls={};all.forEach(function(r){if(r.t==='c'){if(r.j&&!r.j.del&&r.j.t===k)cls[r.k]=1;else delete cls[r.k]}});
+      var recs=Object.keys(cls).map(function(c){return{t:'c',k:c,v:v,j:{del:1}}});recs.push({t:'s',k:k,v:v,j:{del:1}});
+      return post({a:'push',recs:recs,auth:{n:k,p:pw}})});
+  job.then(function(j){var key=(who==='u'?'u|':'s|')+k;
+    if(j&&j.ok&&!(j.rej||[]).length&&j.saved>0){msg('החשבון נמחק.');$('pw').value=''}
+    else if(j&&j.ok&&j.saved===0&&!(j.rej||[]).length){msg('לא נמצא חשבון בשם הזה.');$('go').disabled=false}
+    else{msg('שם המשתמש או הסיסמה שגויים.');$('go').disabled=false}
+  }).catch(function(){msg('אין חיבור כרגע. נסו שוב מאוחר יותר.');$('go').disabled=false});
+};
+})();
+</script>
+</body>
+</html>

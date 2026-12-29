@@ -1,0 +1,40 @@
+plugins { id 'com.android.application' }
+
+// חתימה: הקובץ והסיסמאות מגיעים מ-GitHub Secrets בזמן הבנייה, ולא נשמרים במאגר
+def ks = System.getenv('KEYSTORE_FILE')
+
+android {
+    namespace 'io.github.nadav769.kflbubbles'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'io.github.nadav769.kflbubbles'
+        minSdk 21
+        targetSdk 36
+        versionCode Integer.parseInt(System.getenv('VERSION_CODE') ?: '1')
+        versionName '1.0'
+    }
+    signingConfigs {
+        release {
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASSWORD') ?: System.getenv('KEYSTORE_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ks) signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}

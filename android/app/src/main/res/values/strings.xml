@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">בועות הכפל</string>
+    <string name="launch_url">https://nadav769.github.io/kfl-game/</string>
+    <string name="asset_statements" translatable="false">[{ \"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": { \"namespace\": \"web\", \"site\": \"https://nadav769.github.io\" } }]</string>
+</resources>
