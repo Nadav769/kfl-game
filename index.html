@@ -908,7 +908,7 @@ table.fit{min-width:0!important}table.fit th,table.fit td{white-space:normal;pad
   </div>
   <div class="hint" id="privacy"></div>
   <div dir="ltr" style="font:400 9px Rubik,sans-serif;color:#cfefff;opacity:.55;text-align:center;margin-top:6px">Dolphin model: &quot;Model 61A - Bottlenose Dolphin&quot; by DigitalLife3D, CC BY-NC 4.0 · &quot;School Of Fish&quot; by Titanas YT, CC BY 4.0 · &quot;Fan Coral Med&quot; by Valery.Li, CC BY 4.0 · &quot;Animated Crab rigged FREE&quot; by TwilightFox · &quot;Ice Gun&quot; by Andrey Gulev, CC BY 4.0 · &quot;Note book&quot; by Skreater, CC BY 4.0 · &quot;Pitted Puddled Beach Sand&quot; by -Arthur-, CC BY 4.0 (puddles removed)</div>
-  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 29.12 · 01:05</div>
+  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 29.12 · 07:50</div>
 </div></div>
 
 <!-- REGISTER -->
@@ -941,7 +941,7 @@ table.fit{min-width:0!important}table.fit th,table.fit td{white-space:normal;pad
 <!-- MENU -->
 <div id="menu" class="screen"><div class="wrap mhome">
   <h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1>
-  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 29.12 · 01:05</div>
+  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 29.12 · 07:50</div>
   <h3 class="sec" id="mGradeH">בחרו כיתה</h3>
   <div class="grades">
     <button class="grade g1" data-g="1" type="button"><i class="gl">א</i><div class="tx"><em>כיתה א'</em><span>כפולות 1, 2, 5, 10</span></div></button>
@@ -6132,6 +6132,9 @@ function avoidRocks(p,m,q){var hit=false,L=obsList();for(var i=0;i<L.length;i++)
       if(useX)p.x=o.x+sx*hx;else p.z=o.z+sz*hz;hit=true}}
   else{var R=o.r+m;if(Math.abs(dx)<R&&Math.abs(dz)<R){var d=Math.sqrt(dx*dx+dz*dz);if(d<R){if(q){var ex=q.x-o.x,ez=q.z-o.z,e=Math.sqrt(ex*ex+ez*ez);if(e>1e-4&&d<R*.5){dx=ex;dz=ez;d=e}}if(d<1e-4){dx=1;dz=0;d=1}p.x=o.x+dx/d*R;p.z=o.z+dz/d*R;hit=true}}}}return hit}
 var avP=new THREE.Vector3();
+/* v70: a rock model's weak side (stretched, blurry texture) is turned away from the camera, with a little variety.
+   v71: it sits next to buildStage (it was inside loadAssets, where buildStage could not reach it, so every reef build stopped at the first rock) */
+function rockYaw(T,x,z,r){var away=Math.atan2(x,z-BASEPOS.z);return T.bad==null?r*6.28:away-T.bad+(r-.5)*1.1}
 function buildStage(s,ahead){if(stageG[s])return stageG[s];ahead=ahead||0;
   var S={g:new THREE.Group(),far:new THREE.Group(),mixers:[],sway:[],fg:[],stage:s,obs:[]};S.g.add(S.far);S.far.visible=!farHidden;reef.add(S.g);stageG[s]=S;
   var R2=rng(1000+s*97+7),zo=-s*STAGE_D,ah=ahead>=2?.4:ahead===1?.6:1,sc6=Math.min(s,6),lv=perf*(1+.14*sc6)*ah,grow=1+.05*sc6,XS=clamp(innerWidth/innerHeight/1.78,.3,1);
@@ -6201,8 +6204,6 @@ function loadAssets(){
   ['rock_a','rock_b','rock_c'].forEach(function(nm,ix){go(nm,function(g){var o=g.scene,b=new THREE.Box3().setFromObject(o),sz=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3());
     o.traverse(function(m){if(m.isMesh){m.frustumCulled=true;var ms=Array.isArray(m.material)?m.material:[m.material];ms.forEach(function(mt){mt.envMapIntensity=.5;mt.roughness=.95;mt.side=THREE.FrontSide;mt.needsUpdate=true})}});
     o.position.set(-c.x,-b.min.y,-c.z);var w=new THREE.Group();w.add(o);rockTpls[ix]={g:w,md:Math.max(sz.x,sz.y,sz.z),sx:sz.x,sy:sz.y,sz:sz.z,bad:ix===0?.4:null}},true)});
-/* v70: a rock model's weak side (stretched, blurry texture) is turned away from the camera, with a little variety */
-function rockYaw(T,x,z,r){var away=Math.atan2(x,z-BASEPOS.z);return T.bad==null?r*6.28:away-T.bad+(r-.5)*1.1}
   go('sea_weed',function(g){var b=new THREE.Box3().setFromObject(g.scene);seaTpl={scene:g.scene,H:Math.max(.1,b.getSize(new THREE.Vector3()).y),minY:b.min.y,anim:g.animations[0]}},true);
   /* רובה בועות (מחליף את התותח): הקדמה = +X במודל, מסובבים כך שהקדמה = +Z כדי ש-lookAt יכוון נכון */
   go('gun',function(g){mountGun('basic',g,2.35)});
