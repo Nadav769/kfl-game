@@ -14,24 +14,23 @@
 select.f{width:100%;padding:13px 14px;margin-bottom:10px;border-radius:16px;border:1px solid rgba(255,255,255,.35);font:700 17px var(--f);text-align:center;text-align-last:center;outline:none;background:rgba(255,255,255,.14);color:#fff}select.f option{color:#0f172a}
 .showpw{display:block;margin:0 0 10px;font-size:14px;color:#cdf6ff}
 .focusck{margin:10px 0 4px;line-height:1.4}
-/* v73: opening loading screen (the user's design): water with light rays, the title, the clownfish popping a bubble, and a real loading bar */
-#boot{position:fixed;inset:0;z-index:120;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;overflow:hidden;
-  background:linear-gradient(180deg,#2aa6cf 0%,#1683b4 38%,#0c5f92 72%,#083f6c 100%);transition:opacity .7s ease}
+/* v74: opening loading screen on the user's picture (reef, light rays; its baked-in title and bar were painted out and are drawn here, in the same places).
+   The picture covers the screen on a phone (the sides may be cut, the height always fits); on a wide screen it is shown whole over a blurred copy of itself */
+#boot{position:fixed;inset:0;z-index:120;overflow:hidden;text-align:center;background:#0b4f7d url(assets/ui/boot_bg.jpg) center/cover;transition:opacity .7s ease}
+#boot::before{content:'';position:absolute;inset:-30px;background:inherit;filter:blur(22px) brightness(.8)}
 #boot.off{opacity:0;pointer-events:none}
-#boot .rays{position:absolute;left:50%;top:-12%;width:170%;height:95%;transform:translateX(-50%);pointer-events:none;
-  background:conic-gradient(from 160deg at 50% 0%,transparent 0deg,rgba(255,255,255,.22) 4deg,transparent 9deg,transparent 13deg,rgba(255,255,255,.16) 17deg,transparent 22deg,transparent 25deg,rgba(255,255,255,.25) 29deg,transparent 33deg,transparent 37deg,rgba(255,255,255,.15) 41deg,transparent 46deg);
-  -webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.6) 45%,transparent 85%);mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.6) 45%,transparent 85%);animation:bootRays 6s ease-in-out infinite alternate;filter:blur(2px)}
-#boot .glow{position:absolute;left:50%;top:-14vh;width:70vw;height:34vh;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(235,255,255,.85),rgba(160,240,255,.25) 45%,transparent 70%);pointer-events:none}
-@keyframes bootRays{from{transform:translateX(-50%) rotate(-3deg);opacity:.85}to{transform:translateX(-50%) rotate(3deg);opacity:1}}
-#boot .logo{position:relative;margin:19vh 12px 6px}
-#boot .sub{position:relative;margin:0 12px;color:#eaffff}
-#boot .bfish{position:relative;margin-top:auto;width:min(64vw,300px);aspect-ratio:340/110;overflow:hidden;direction:ltr;
+#boot .bst{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max(100vw,calc(100vh*756/1344));aspect-ratio:756/1344;background:url(assets/ui/boot_bg.jpg) 0 0/100% 100%;container-type:size}
+@media (min-aspect-ratio:756/1344){#boot .bst{width:calc(100vh*756/1344)}}
+#boot .bst>*{position:absolute;left:50%;transform:translate(-50%,-50%);margin:0}
+#boot .logo{top:48.6%;white-space:nowrap;font-size:min(7.3cqw,7.6vw)}
+#boot .sub{top:54.2%;white-space:nowrap;font-size:min(3.3cqw,3.9vw);color:#eaffff;text-shadow:0 2px 6px rgba(0,30,60,.7)}
+#boot .bfish{top:67.5%;width:min(30cqw,40vw);aspect-ratio:340/110;overflow:hidden;direction:ltr;
   -webkit-mask-image:linear-gradient(90deg,#000 80%,transparent 100%);mask-image:linear-gradient(90deg,#000 80%,transparent 100%)}
 #boot .bfish i{position:absolute;left:0;top:0;height:100%;width:3000%;background:url(assets/ui/boot_fish.png) 0 0/100% 100% no-repeat;animation:bootFish 3s steps(30) infinite}
 @keyframes bootFish{from{transform:translateX(0)}to{transform:translateX(-100%)}}
-#boot .bar{position:relative;width:min(66vw,320px);height:20px;margin-top:14px;border-radius:12px;border:2px solid rgba(190,245,255,.85);background:rgba(4,40,70,.45);box-shadow:0 0 14px rgba(120,230,255,.45),inset 0 2px 5px rgba(0,0,0,.35);overflow:hidden;direction:ltr}
-#boot .bar b{position:absolute;left:2px;top:2px;bottom:2px;width:4%;border-radius:9px;background:linear-gradient(180deg,#e6fdff 0%,#8fe8ff 45%,#3cbfea 100%);box-shadow:0 0 10px rgba(150,240,255,.8);transition:width .35s ease}
-#boot .lt{position:relative;margin:10px 0 13vh;font:700 17px Rubik,sans-serif;color:#eaffff;text-shadow:0 2px 6px rgba(0,30,60,.6)}
+#boot .bar{top:76.3%;width:min(64cqw,82vw);height:min(6.6cqw,7.6vw);border-radius:99px;border:3px solid rgba(190,245,255,.9);background:rgba(4,40,70,.55);box-shadow:0 0 16px rgba(120,230,255,.55),inset 0 2px 6px rgba(0,0,0,.4);overflow:hidden;direction:ltr}
+#boot .bar b{position:absolute;left:3px;top:3px;bottom:3px;width:4%;border-radius:99px;background:linear-gradient(180deg,#e6fdff 0%,#8fe8ff 45%,#3cbfea 100%);box-shadow:0 0 10px rgba(150,240,255,.8);transition:width .35s ease}
+#boot .lt{top:81.6%;font:700 min(3.6cqw,4.4vw) Rubik,sans-serif;color:#eaffff;text-shadow:0 2px 6px rgba(0,30,60,.7)}
 
 .showpw input{width:18px;height:18px;vertical-align:middle;margin-inline:6px;accent-color:#5ff5d0}
 .cls{display:inline-flex;gap:8px;align-items:center;padding:6px 12px;margin:4px;border-radius:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3)}.cls b{font:900 20px monospace;letter-spacing:3px;color:#ffe27a;direction:ltr}
@@ -898,7 +897,7 @@ table.fit{min-width:0!important}table.fit th,table.fit td{white-space:normal;pad
 </style>
 </head>
 <body>
-<div id="boot" aria-label="המשחק נטען"><div class="glow"></div><div class="rays"></div><h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1><p class="sub">לוח הכפל באוקיינוס · למידה חווייתית</p><div class="bfish"><i></i></div><div class="bar"><b id="bootBar"></b></div><div class="lt">טוען...</div></div>
+<div id="boot" aria-label="המשחק נטען"><div class="bst"><h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1><p class="sub">לוח הכפל באוקיינוס · למידה חווייתית</p><div class="bfish"><i></i></div><div class="bar"><b id="bootBar"></b></div><div class="lt">טוען...</div></div></div>
 <canvas id="gl"></canvas>
 <div id="flash"></div>
 <div id="banner">שמירה מקומית חסומה בדפדפן הזה: ההתקדמות לא תישמר אחרי סגירה</div>
@@ -930,7 +929,7 @@ table.fit{min-width:0!important}table.fit th,table.fit td{white-space:normal;pad
   </div>
   <div class="hint" id="privacy"></div>
   <div dir="ltr" style="font:400 9px Rubik,sans-serif;color:#cfefff;opacity:.55;text-align:center;margin-top:6px">Dolphin model: &quot;Model 61A - Bottlenose Dolphin&quot; by DigitalLife3D, CC BY-NC 4.0 · &quot;School Of Fish&quot; by Titanas YT, CC BY 4.0 · &quot;Fan Coral Med&quot; by Valery.Li, CC BY 4.0 · &quot;Animated Crab rigged FREE&quot; by TwilightFox · &quot;Ice Gun&quot; by Andrey Gulev, CC BY 4.0 · &quot;Note book&quot; by Skreater, CC BY 4.0 · &quot;Pitted Puddled Beach Sand&quot; by -Arthur-, CC BY 4.0 (puddles removed)</div>
-  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 29.12 · 12:50</div>
+  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 29.12 · 13:55</div>
 </div></div>
 
 <!-- REGISTER -->
@@ -964,7 +963,7 @@ table.fit{min-width:0!important}table.fit th,table.fit td{white-space:normal;pad
 <!-- MENU -->
 <div id="menu" class="screen"><div class="wrap mhome">
   <h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1>
-  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 29.12 · 12:50</div>
+  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 29.12 · 13:55</div>
   <h3 class="sec" id="mGradeH">בחרו כיתה</h3>
   <div class="grades">
     <button class="grade g1" data-g="1" type="button"><i class="gl">א</i><div class="tx"><em>כיתה א'</em><span>כפולות 1, 2, 5, 10</span></div></button>
