@@ -5375,7 +5375,7 @@ function setStaffStatus(k,status){var st=DB.staff[k];if(!st)return;st.status=sta
 ltab('s');rtab('s');
 /* TEST: fish arrival, distance, calm mode */
 (function(){var log=[],errs=[];window.addEventListener('error',function(e){errs.push(String(e.message).slice(0,120))});
- var out=document.createElement('pre');out.id='swimlog';out.style.cssText='position:fixed;left:0;bottom:0;z-index:9999;background:#000c;color:#0f0;font:10px monospace;max-height:45vh;overflow:auto;margin:0;padding:4px;white-space:pre-wrap;width:100%';document.body.appendChild(out);
+ var out=document.createElement('pre');out.id='swimlog';out.style.cssText='position:fixed;left:0;top:0;z-index:9999;pointer-events:none;background:#000a;color:#0f0;font:9px monospace;max-height:22vh;overflow:auto;margin:0;padding:4px;white-space:pre-wrap;width:100%';document.body.appendChild(out);
  function wr(){out.textContent='errs:'+errs.length+' '+errs.slice(0,3).join(' | ')+'\n'+log.join('\n')}
  function fishInfo(){var vis=0,inv=0,arr=0,wait=0,near=-999,_v=new THREE.Vector3();gFish.forEach(function(f){if(!f.g.visible)return;vis++;f.g.getWorldPosition(_v);var c=_v.clone().project(camera);if(Math.abs(c.x)<1&&Math.abs(c.y)<1&&c.z<1){inv++;near=Math.max(near,_v.z)}if(f.ent>0)arr++;if(f.ew>0)wait++});return 'fish vis='+vis+' onscreen='+inv+' arriving='+arr+' waiting='+wait+' nearestOnscreenZ='+near.toFixed(1)+' (camera z=15, bubbles z=-1)'}
  var t0;function S(tag,n,iv,next){var k=0;(function go(){log.push(tag+' t='+((performance.now()-t0)/1000).toFixed(1)+' '+fishInfo()+(bubbles[0]?' bubbleY='+bubbles[0].grp.position.y.toFixed(2):''));wr();if(++k<n)setTimeout(go,iv);else if(next)next()})()}
