@@ -910,7 +910,7 @@ table.fit{min-width:0!important}table.fit th,table.fit td{white-space:normal;pad
   </div>
   <div class="hint" id="privacy"></div>
   <div dir="ltr" style="font:400 9px Rubik,sans-serif;color:#cfefff;opacity:.55;text-align:center;margin-top:6px">Dolphin model: &quot;Model 61A - Bottlenose Dolphin&quot; by DigitalLife3D, CC BY-NC 4.0 · &quot;School Of Fish&quot; by Titanas YT, CC BY 4.0 · &quot;Fan Coral Med&quot; by Valery.Li, CC BY 4.0 · &quot;Animated Crab rigged FREE&quot; by TwilightFox · &quot;Ice Gun&quot; by Andrey Gulev, CC BY 4.0 · &quot;Note book&quot; by Skreater, CC BY 4.0 · &quot;Pitted Puddled Beach Sand&quot; by -Arthur-, CC BY 4.0 (puddles removed)</div>
-  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 29.12 · 08:55</div>
+  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 29.12 · 11:35</div>
 </div></div>
 
 <!-- REGISTER -->
@@ -944,7 +944,7 @@ table.fit{min-width:0!important}table.fit th,table.fit td{white-space:normal;pad
 <!-- MENU -->
 <div id="menu" class="screen"><div class="wrap mhome">
   <h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1>
-  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 29.12 · 08:55</div>
+  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 29.12 · 11:35</div>
   <h3 class="sec" id="mGradeH">בחרו כיתה</h3>
   <div class="grades">
     <button class="grade g1" data-g="1" type="button"><i class="gl">א</i><div class="tx"><em>כיתה א'</em><span>כפולות 1, 2, 5, 10</span></div></button>
@@ -5531,7 +5531,7 @@ function profileHtml(u){var w=weakFacts(u.facts,2).slice(0,6),cl=u.code&&DB.clas
   h+='<div class="card" style="text-align:right"><h3 class="sec" style="margin-top:0">הפנינים והציוד שלי</h3>'+(u.guest?'<div>הרשמו כדי לאסוף פנינים ולקנות בחנות.</div>':'<div class="chips"><span class="chip"><i class="pd"></i> פנינים: <b class="pg">'+(u.admin?'∞':(u.pearls||0))+'</b></span><span class="chip">רובה מים מלמד: <b>'+(u.admin||(u.own&&u.own.teach)?'יש':'אין')+'</b></span><span class="chip">רובה מים זהב: <b>'+(u.admin||(u.own&&u.own.gold)?'יש':'אין')+'</b></span><span class="chip">דגים מלמדים: <b>'+(u.admin?'∞':(u.fish||0))+'</b></span></div>')+'</div>';
   h+='<div class="card" style="text-align:right;margin-top:10px"><h3 class="sec" style="margin-top:0">מה כדאי לתרגל</h3>'+(w.length?w.map(function(f){return '<div style="margin:4px 0">'+esc(f.k)+' · טעית '+f.w+' מתוך '+f.n+'</div>'}).join(''):'<div>עדיין אין מספיק נתונים. שחקו עוד קצת!</div>')+'</div>';
   h+='<div class="card" style="text-align:right;margin-top:10px"><h3 class="sec" style="margin-top:0">משחקים אחרונים</h3>'+(u.hist.length?u.hist.slice(-6).reverse().map(function(g){return '<div style="margin:4px 0">'+fmtDate(g.t)+' · '+esc(g.label)+' · '+g.score+' נק\' · '+acc(g.c,g.n)+'%</div>'}).join(''):'<div>אין משחקים עדיין</div>')+'</div>';
-  h+='<div class="card" style="text-align:right;margin-top:10px"><h3 class="sec" style="margin-top:0">מצב קשב וריכוז</h3><div>'+(u.focus?'פעיל: פחות דגים, תנועה רגועה ואיטית, ובועות שממתינות רגע לפני שהן יורדות.':'כבוי. אפשר להפעיל משחק רגוע יותר, שמתאים לקשיי קשב וריכוז.')+'</div><button class="btn alt" data-act="focus" type="button" style="max-width:260px;margin-top:8px">'+(u.focus?'כיבוי מצב קשב וריכוז':'הפעלת מצב קשב וריכוז')+'</button></div>';
+  h+='<div class="card" style="text-align:right;margin-top:10px"><h3 class="sec" style="margin-top:0">מצב קשב וריכוז</h3><div>'+(u.focus?'פעיל: פחות דגים, תנועה רגועה ואיטית, ובועות שנשארות למטה כמה שניות לפני שהבועה הנכונה בורחת.':'כבוי. אפשר להפעיל משחק רגוע יותר, שמתאים לקשיי קשב וריכוז.')+'</div><button class="btn alt" data-act="focus" type="button" style="max-width:260px;margin-top:8px">'+(u.focus?'כיבוי מצב קשב וריכוז':'הפעלת מצב קשב וריכוז')+'</button></div>';
   h+='<div style="margin-top:12px"><button class="btn red" id="pfOut" type="button" style="max-width:260px">התנתקות</button></div>';return h}
 function adminHtml(){var us=Object.keys(DB.users).map(function(k){return DB.users[k]}).filter(function(u){return !u.admin}),reg=us.filter(function(u){return !u.guest}),gu=us.length-reg.length,tot=0,cor=0,sec=0,fx={};
   us.forEach(function(u){tot+=u.total;cor+=u.correct;sec+=u.sec;Object.keys(u.facts).forEach(function(k){var f=u.facts[k],a=fx[k]||(fx[k]=[0,0]);a[0]+=f[0];a[1]+=f[1]})});
@@ -5599,7 +5599,7 @@ $('gmBody').addEventListener('click',function(e){var t=e.target.closest('[data-t
   if(t.id==='pfOut'){logout();return}
   if(t.dataset.tab){openProfile(t.dataset.tab);return}
   if(t.dataset.act==='focus'){var on=!me.focus;
-    $('gmBody').innerHTML='<h2>'+(on?'הפעלת מצב קשב וריכוז':'כיבוי מצב קשב וריכוז')+'</h2><div class="card" style="text-align:right;line-height:1.6">'+(on?'במצב הזה יש פחות דגים, והם שוחים לאט ובקו ישר, בצבעים רכים ושקופים, ולא עוברים מאחורי הבועות. הבועות ממתינות רגע למעלה לפני שהן יורדות, ונשארות למטה כמה שניות לפני שהבועה הנכונה בורחת. אין כריש בשער של סוף השלב.':'המשחק יחזור למצב הרגיל: כל הדגים, תנועה חופשית והבועות בקצב הרגיל.')+'<br><br>המשחק ייטען מחדש כדי להתאים את עצמו, ותחזרו למסך הבית. כל ההישגים, הפנינים והציוד שלכם נשמרים.</div><div style="display:flex;gap:10px;justify-content:center;margin-top:10px"><button class="btn" data-act="focusok" type="button">אישור</button><button class="btn alt" data-tab="me" type="button">ביטול</button></div>';return}
+    $('gmBody').innerHTML='<h2>'+(on?'הפעלת מצב קשב וריכוז':'כיבוי מצב קשב וריכוז')+'</h2><div class="card" style="text-align:right;line-height:1.6">'+(on?'במצב הזה יש פחות דגים, והם שוחים לאט ובקו ישר, בצבעים רכים ושקופים, ולא עוברים מאחורי הבועות. הבועות נשארות למטה כמה שניות לפני שהבועה הנכונה בורחת. אין כריש בשער של סוף השלב.':'המשחק יחזור למצב הרגיל: כל הדגים, תנועה חופשית והבועות בקצב הרגיל.')+'<br><br>המשחק ייטען מחדש כדי להתאים את עצמו, ותחזרו למסך הבית. כל ההישגים, הפנינים והציוד שלכם נשמרים.</div><div style="display:flex;gap:10px;justify-content:center;margin-top:10px"><button class="btn" data-act="focusok" type="button">אישור</button><button class="btn alt" data-tab="me" type="button">ביטול</button></div>';return}
   if(t.dataset.act==='focusok'){me.focus=!me.focus;if(!me.focus)delete me.focus;me.v=Date.now();saveNow();viaBubbles(enterMenu);return}
   if(!isAdminMe())return;var a=t.dataset.act,k=t.dataset.k,st=k&&DB.staff[k];
   var back=function(){if($('aTq'))teachersView();else openProfile('admin')};
@@ -6997,7 +6997,7 @@ function frame(now){requestAnimationFrame(frame);if(BK){last=now;return}var raw=
   shake=Math.max(0,shake-dt);var sk=shake>0?(Math.random()-.5)*shake*.5:0;
   camera.position.set(BASEPOS.x+Math.sin(T*.21)*.35+sk,BASEPOS.y+Math.sin(T*.29)*.12+sk,BASEPOS.z+Math.sin(T*.17)*.2);camera.lookAt(0,1.6,0);sky.position.copy(camera.position);
   if(inGame){G.sec+=dt;
-    if(!G.locked||G.wall||G.gate){for(var i=bubbles.length-1;i>=0;i--){var b=bubbles[i];if(b.ty!=null){var dy=b.grp.position.y-b.ty;if(dy>0)b.grp.position.y-=Math.min(dy,b.vy*dt)}else if(!b.stat&&!(b.fz>0)){var kq=1;if(FOCUS){b.age=(b.age||0)+dt;kq=b.age<1.2?0:Math.min(1,(b.age-1.2)/1.6)}b.grp.position.y-=b.vy*dt*kq;if(FOCUS&&b.grp.position.y<PF.floorY){b.grp.position.y=PF.floorY;b.flo=(b.flo||0)+dt}}if(!(b.fz>0))b.grp.position.x=b.lx+Math.sin(T*1.6+b.ph)*PF.amp;
+    if(!G.locked||G.wall||G.gate){for(var i=bubbles.length-1;i>=0;i--){var b=bubbles[i];if(b.ty!=null){var dy=b.grp.position.y-b.ty;if(dy>0)b.grp.position.y-=Math.min(dy,b.vy*dt)}else if(!b.stat&&!(b.fz>0)){b.grp.position.y-=b.vy*dt;if(FOCUS&&b.grp.position.y<PF.floorY){b.grp.position.y=PF.floorY;b.flo=(b.flo||0)+dt}}if(!(b.fz>0))b.grp.position.x=b.lx+Math.sin(T*1.6+b.ph)*PF.amp;
       var w=Math.sin(T*2.3+b.ph)*.04;var kb=b.kb||1;b.mesh.scale.set(PF.r*kb*(1-w),PF.r*kb*(1+w),PF.r*kb*(1-w*.6));b.mesh.rotation.y=T*.5+b.ph;
       b.mat.uniforms.uShift.value=b.grp.position.y*.55+b.ph;
       b.trail-=dt;if(b.trail<=0){b.trail=.05;emit(b.grp.position.x+(Math.random()-.5)*PF.r,b.grp.position.y+PF.r*.8,b.grp.position.z,0,.7+Math.random(),0,b.tint[0],b.tint[1],b.tint[2],.12+Math.random()*.12,.7,0,1)}
