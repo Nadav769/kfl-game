@@ -5542,7 +5542,7 @@ function lockSvg(w,h){var P=12,W=w+2*P,H=h+2*P,R=Math.min(26,h*.24),X0=P,Y0=P,X1
     var n=Math.floor(L/S),off=(L-n*S)/2,out='',sh='',ends=[];
     for(var i=0,j=0;i<=n;i++){var l=off+i*S;while(j<p.length-2&&cum[j+1]<l)j++;var a=p[j],b=p[j+1],f=(l-cum[j])/((cum[j+1]-cum[j])||1),x=a[0]+(b[0]-a[0])*f,y=a[1]+(b[1]-a[1])*f,r=a[2]+(b[2]-a[2])*f;
       var q=p[Math.max(0,j-3)],z=p[Math.min(p.length-1,j+4)],ang=Math.atan2(z[1]-q[1],z[0]-q[0])*180/Math.PI+(rnd()-.5)*9,e=Math.min(i,n-i),ring=i%2===0;
-      var k=1-.3*r,op=1;if(e<3){k*=.45+.18*e;op=.55+.15*e}
+      var k=1-.3*r,op=1;if(e<3){k*=.6+.13*e;op=.35+.22*e}
       if(r<.5)sh+=link(x+2,y+3.2,ang,k,ring,1,1).replace(/url\(#lk[dm]\)|#4a535d|#fff/g,'#06141f');
       out+=link(x,y,ang,k,ring,r,op)}
     ends.push(p[0],p[p.length-1]);return{sh:sh,out:out,ends:ends}}
@@ -5570,7 +5570,7 @@ function lockSvg(w,h){var P=12,W=w+2*P,H=h+2*P,R=Math.min(26,h*.24),X0=P,Y0=P,X1
   o+='<g clip-path="url(#lkc)" opacity=".45" filter="url(#lkb)">'+A.sh+B.sh+'</g>';
   o+=B.out+A.out;
   /* the card's own rim passes over the chain tails, so they read as tucked behind the edge */
-  o+='<g clip-path="url(#lke)"><polygon points="'+poly+'" fill="none" stroke="#c9d0d7" stroke-width="3.4" opacity=".9"/><polygon points="'+poly+'" fill="none" stroke="#fff" stroke-width="1.2" opacity=".6"/></g>';
+  
   var L=Math.max(.85,Math.min(1.2,h/112)),cx=P+w/2,cy=P+h/2+sag;
   o+='<g filter="url(#lks)" transform="translate('+cx.toFixed(1)+' '+(cy-6).toFixed(1)+') scale('+L.toFixed(2)+')">'
    +'<path d="M-13 18 V4 A13 13 0 0 1 13 4 V18" fill="none" stroke="#56606a" stroke-width="9" stroke-linecap="round"/>'
