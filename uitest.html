@@ -5525,7 +5525,8 @@ function ensureFresh(cb){if(!SYNC){cb();return}var done=false,t=setTimeout(funct
 
 /* ====== תפריט ====== */
 var GRADE_TABLES={1:[2,5,10],2:[2,3,4,5,6],3:[2,3,4,5,6,7,8,9,10],4:[2,3,4,5,6,7,8,9,10,11,12],5:[2,3,4,5,6,7,8,9,10,11,12],6:[2,3,4,5,6,7,8,9,10,11,12]};
-/* v81: two chains cross the card as an X and hug its rounded corners. Each chain is one smooth curve: it lies on the face
+/* v82: the chains follow the card picture's own outline (traced from the art, on its bright rim), not a CSS box.
+   v81: two chains cross the card as an X and hug its rounded corners. Each chain is one smooth curve: it lies on the face
    with a slight sag, bends smoothly onto the rounded corner, follows the rim tightly and tucks behind the edge.
    Links alternate face-on rings and edge-on bars with a small natural twist. A big padlock holds them where they cross */
 function lockSvg(w,h){var P=12,W=w+2*P,H=h+2*P,R=Math.min(26,h*.24),X0=P,Y0=P,X1=P+w,Y1=P+h,S=12.5,o='',rs=R-1.2,seed=1;
@@ -5545,22 +5546,31 @@ function lockSvg(w,h){var P=12,W=w+2*P,H=h+2*P,R=Math.min(26,h*.24),X0=P,Y0=P,X1
       if(r<.5)sh+=link(x+2,y+3.2,ang,k,ring,1,1).replace(/url\(#lk[dm]\)|#4a535d|#fff/g,'#06141f');
       out+=link(x,y,ang,k,ring,r,op)}
     ends.push(p[0],p[p.length-1]);return{sh:sh,out:out,ends:ends}}
-  var run=R*1.15,c45=Math.SQRT1_2,
-  tl=[X0+R-rs*c45,Y0+R-rs*c45,1],br=[X1-R+rs*c45,Y1-R+rs*c45,1],tr=[X1-R+rs*c45,Y0+R-rs*c45,1],bl=[X0+R-rs*c45,Y1-R+rs*c45,1],sag=Math.min(6,h*.04),
-  c1=line([X0+R+run,Y0+1.2,1],[X0+R,Y0+1.2,1],1).concat(arc(X0+R,Y0+R,-90,-135)).concat(line(tl,br,0,sag)).concat(arc(X1-R,Y1-R,45,90)).concat(line([X1-R,Y1-1.2,1],[X1-R-run,Y1-1.2,1],1)),
-  c2=line([X1-1.2,Y0+R+run,1],[X1-1.2,Y0+R,1],1).concat(arc(X1-R,Y0+R,0,-45)).concat(line(tr,bl,0,sag)).concat(arc(X0+R,Y1-R,135,180)).concat(line([X0+1.2,Y1-R,1],[X0+1.2,Y1-R-run,1],1));
+  var QO=[0.5,0.0528,0.4909,0.053,0.4818,0.0537,0.4727,0.0537,0.4635,0.053,0.4542,0.0528,0.4448,0.0531,0.4353,0.0528,0.4257,0.0529,0.416,0.0537,0.4065,0.0561,0.3962,0.0556,0.3858,0.0558,0.375,0.0555,0.3641,0.0559,0.3527,0.0559,0.3408,0.0556,0.3287,0.0561,0.3156,0.0554,0.3037,0.0585,0.2894,0.0577,0.2748,0.0579,0.2596,0.0583,0.2447,0.0607,0.2269,0.06,0.2089,0.0607,0.1906,0.0628,0.171,0.0649,0.1523,0.0701,0.1341,0.0775,0.1183,0.089,0.1045,0.1036,0.0908,0.1193,0.0794,0.1377,0.0689,0.1574,0.0602,0.1788,0.0532,0.2017,0.0474,0.2255,0.0434,0.2502,0.0408,0.2755,0.0379,0.3005,0.0362,0.3257,0.0359,0.3512,0.036,0.3766,0.0345,0.4012,0.0342,0.4261,0.0345,0.4508,0.0345,0.4754,0.0327,0.5],q=[];for(var qi=0;qi<QO.length;qi+=2)q.push([QO[qi],QO[qi+1]]);
+  function mp(u,v){return[X0+u*w,Y0+v*h]}
+  var ring=[];q.forEach(function(t){ring.push(mp(1-t[0],t[1]))});q.slice().reverse().forEach(function(t){ring.push(mp(1-t[0],1-t[1]))});
+  q.forEach(function(t){ring.push(mp(t[0],1-t[1]))});q.slice().reverse().forEach(function(t){ring.push(mp(t[0],t[1]))});
+  ring=resample(ring.map(function(t){return[t[0],t[1],1]}),2);var NR=ring.length;
+  function at(i){return ring[((i%NR)+NR)%NR]}
+  function near(x,y){var b=0,bd=1e9;for(var i=0;i<NR;i++){var d=Math.hypot(ring[i][0]-x,ring[i][1]-y);if(d<bd){bd=d;b=i}}return b}
+  function seg(a,b){var o=[],st=b>=a?1:-1;for(var i=a;i!==b+st;i+=st)o.push(at(i).slice());return o}
+  var iTL=near(X0,Y0),iTR=near(X1,Y0),iBR=near(X1,Y1),iBL=near(X0,Y1),m=Math.round(R*1.6/2),sag=Math.min(6,h*.04);
+  /* outline polygon for the shadow clip */
+  var poly=ring.map(function(t){return t[0].toFixed(1)+','+t[1].toFixed(1)}).join(' ');
+  var c1=seg(iTL+m,iTL).concat(line(at(iTL),at(iBR),0,sag)).concat(seg(iBR,iBR+m)),
+      c2=seg(iTR+m,iTR).concat(line(at(iTR),at(iBL),0,sag)).concat(seg(iBL,iBL+m));
   var A=chain(c1),B=chain(c2);
   o+='<defs><linearGradient id="lkm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="#cfd6dd"/><stop offset=".65" stop-color="#8b95a0"/><stop offset="1" stop-color="#e9edf1"/></linearGradient>'
    +'<linearGradient id="lkd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9c1c9"/><stop offset="1" stop-color="#626b75"/></linearGradient>'
    +'<linearGradient id="lkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset=".45" stop-color="#c6cdd5"/><stop offset=".56" stop-color="#a5aeb8"/><stop offset="1" stop-color="#e1e6eb"/></linearGradient>'
    +'<filter id="lkb"><feGaussianBlur stdDeviation="1.7"/></filter>'
    +'<filter id="lks" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="4" stdDeviation="3.5" flood-color="#04121f" flood-opacity=".6"/></filter>'
-   +'<clipPath id="lkc"><rect x="'+X0+'" y="'+Y0+'" width="'+w+'" height="'+h+'" rx="'+R+'"/></clipPath>'
+   +'<clipPath id="lkc"><polygon points="'+poly+'"/></clipPath>'
    +'<clipPath id="lke">'+A.ends.concat(B.ends).map(function(e){return '<circle cx="'+e[0].toFixed(1)+'" cy="'+e[1].toFixed(1)+'" r="16"/>'}).join('')+'</clipPath></defs>';
   o+='<g clip-path="url(#lkc)" opacity=".45" filter="url(#lkb)">'+A.sh+B.sh+'</g>';
   o+=B.out+A.out;
   /* the card's own rim passes over the chain tails, so they read as tucked behind the edge */
-  o+='<g clip-path="url(#lke)"><rect x="'+(X0+.5)+'" y="'+(Y0+.5)+'" width="'+(w-1)+'" height="'+(h-1)+'" rx="'+R+'" fill="none" stroke="#9aa4ae" stroke-width="3.2" opacity=".85"/><rect x="'+(X0+.5)+'" y="'+(Y0+.5)+'" width="'+(w-1)+'" height="'+(h-1)+'" rx="'+R+'" fill="none" stroke="#fff" stroke-width="1.1" opacity=".55"/></g>';
+  o+='<g clip-path="url(#lke)"><polygon points="'+poly+'" fill="none" stroke="#c9d0d7" stroke-width="3.4" opacity=".9"/><polygon points="'+poly+'" fill="none" stroke="#fff" stroke-width="1.2" opacity=".6"/></g>';
   var L=Math.max(.85,Math.min(1.2,h/112)),cx=P+w/2,cy=P+h/2+sag;
   o+='<g filter="url(#lks)" transform="translate('+cx.toFixed(1)+' '+(cy-6).toFixed(1)+') scale('+L.toFixed(2)+')">'
    +'<path d="M-13 18 V4 A13 13 0 0 1 13 4 V18" fill="none" stroke="#56606a" stroke-width="9" stroke-linecap="round"/>'
