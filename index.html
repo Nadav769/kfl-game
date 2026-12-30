@@ -51,6 +51,9 @@
 .pfpc .m3dw{position:relative;display:block;width:84px;height:84px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 35% 30%,rgba(120,220,255,.55),rgba(10,60,120,.75) 70%);border:3px solid rgba(255,255,255,.4)}
 .pfpc.on .m3dw{border-color:var(--gold);box-shadow:0 0 14px rgba(255,226,122,.6)}
 .pfpc.lock{opacity:.45;cursor:default}.pfpc em{font-style:normal;font-size:12.5px}
+.grade.lock{filter:grayscale(1) brightness(.75);opacity:.55;cursor:not-allowed}
+.grade.lock:after{display:none!important}
+.grade .lki{position:absolute;top:8px;left:10px;font-size:20px;filter:none;text-shadow:none}
 </style>
 
 <link rel="icon" href="assets/icons/icon-192.png">
@@ -979,7 +982,7 @@ table.fit{min-width:0!important}table.fit th,table.fit td{white-space:normal;pad
   </div>
   <div class="hint" id="privacy"></div>
   <div dir="ltr" style="font:400 9px Rubik,sans-serif;color:#cfefff;opacity:.55;text-align:center;margin-top:6px">Dolphin model: &quot;Model 61A - Bottlenose Dolphin&quot; by DigitalLife3D, CC BY-NC 4.0 · &quot;School Of Fish&quot; by Titanas YT, CC BY 4.0 · &quot;Fan Coral Med&quot; by Valery.Li, CC BY 4.0 · &quot;Animated Crab rigged FREE&quot; by TwilightFox · &quot;Ice Gun&quot; by Andrey Gulev, CC BY 4.0 · &quot;Note book&quot; by Skreater, CC BY 4.0 · &quot;Pitted Puddled Beach Sand&quot; by -Arthur-, CC BY 4.0 (puddles removed) · <a href="https://nadav769.github.io/kfl-game/credits.html" target="_blank" rel="noopener" style="color:inherit">all credits</a></div>
-  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 30.12 · 20:39</div>
+  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 30.12 · 20:52</div>
 </div></div>
 
 <!-- REGISTER -->
@@ -992,6 +995,7 @@ table.fit{min-width:0!important}table.fit th,table.fit td{white-space:normal;pad
       <input class="f" id="rsName" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="כינוי (למשל: דולפין7)">
       <input class="f" id="rsPass" type="password" maxlength="32" autocomplete="new-password" placeholder="סיסמה (לפחות 3 תווים)">
       <input class="f" id="rsCode" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="קוד כיתה מהמורה (אם יש)" style="letter-spacing:3px;direction:ltr">
+      <select class="f" id="rsGrade" aria-label="באיזו כיתה אתם"><option value="">באיזו כיתה אתם?</option><option value="1">כיתה א'</option><option value="2">כיתה ב'</option><option value="3">כיתה ג'</option><option value="4">כיתה ד'</option><option value="5">כיתה ה'</option><option value="6">כיתה ו'</option></select>
       <label class="showpw focusck"><input type="checkbox" id="rsFocus"> יש לי קשיי קשב וריכוז (משחק רגוע יותר)</label>
     </div>
     <div id="rTea" style="display:none">
@@ -1013,7 +1017,7 @@ table.fit{min-width:0!important}table.fit th,table.fit td{white-space:normal;pad
 <!-- MENU -->
 <div id="menu" class="screen"><div class="wrap mhome">
   <h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1>
-  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 30.12 · 20:39</div>
+  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 30.12 · 20:52</div>
   <h3 class="sec" id="mGradeH">בחרו כיתה</h3>
   <div class="grades">
     <button class="grade g1" data-g="1" type="button"><i class="gl">א</i><div class="tx"><em>כיתה א'</em><span>כפולות 1, 2, 5, 10</span></div></button>
@@ -5319,7 +5323,7 @@ function logout(){flushSession(true);try{if(SYNC){clearTimeout(saveT);try{localS
 function rtab(m){rgm=m;setRErr('');Array.prototype.forEach.call(document.querySelectorAll('#rTabs .tab'),function(b){b.classList.toggle('on',b.dataset.rt===m)});
   $('rStu').style.display=m==='s'?'block':'none';$('rTea').style.display=m==='t'?'block':'none';if(m==='t'&&!regInit)regClsInit();
   $('bRegGo').textContent=m==='s'?'הרשמה והתחלה':'שליחת בקשת הרשמה למנהל';
-  $('rHint').textContent=m==='s'?'יש לכם קוד כיתה מהמורה? הזינו אותו, ותשובצו לכיתה ולמורה שלכם. בלי קוד אפשר להירשם בלי כיתה.':'הבקשה נשלחת למנהל. אחרי שיאשר אותה תקבלו הודעה באפליקציה ובאימייל, ובפרופיל יופיע קוד הכיתה שתמסרו לתלמידים.'}
+  $('rHint').textContent=m==='s'?'יש לכם קוד כיתה מהמורה? הזינו אותו, ותשובצו לכיתה ולמורה שלכם. בלי קוד, בחרו באיזו כיתה אתם.':'הבקשה נשלחת למנהל. אחרי שיאשר אותה תקבלו הודעה באפליקציה ובאימייל, ובפרופיל יופיע קוד הכיתה שתמסרו לתלמידים.'}
 $('rTabs').addEventListener('click',function(e){var b=e.target.closest('[data-rt]');if(b)rtab(b.dataset.rt)});
 $('bReg').onclick=function(){['rsName','rsPass','rsCode','rtName','rtMail','rtPass','rtPass2'].forEach(function(i){$(i).value=''});$('rShow').checked=false;$('rShow').onchange();regInit=false;rtab(lt==='t'?'t':'s');show('reg')};
 $('rBack').onclick=function(){show('auth')};
@@ -5332,12 +5336,13 @@ function regStudent(){var n=$('rsName').value.trim().replace(/\s+/g,' '),p=$('rs
   if(n.length<2||n.length>16){setRErr('הכינוי צריך להיות בין 2 ל-16 תווים');return}
   if(!/^[0-9A-Za-z֐-׿ _\-]+$/.test(n)){setRErr('בכינוי מותרות אותיות, ספרות, רווח, מקף וקו תחתון בלבד');return}
   if(p.length<3){setRErr('הסיסמה צריכה להיות לפחות 3 תווים');return}
+  var rg=+$('rsGrade').value||0;if(!code&&!rg){setRErr('בחרו באיזו כיתה אתם');return}
   busy($('bRegGo'),true);
   ensureFresh(function(){busy($('bRegGo'),false);
     if(DB.users[k]){setRErr('הכינוי כבר תפוס. בחרו כינוי אחר');return}
     var cls=null;if(code){cls=DB.classes[code];if(cls&&(clsStatus(cls)!=='approved'||cls.code!==code))cls=null;if(!cls){setRErr('קוד הכיתה לא נמצא. בדקו מול המורה');return}
       var st=DB.staff[cls.t];if(!st||st.status!=='approved'){setRErr('המורה של הכיתה הזו עדיין לא אושר על ידי המנהל');return}}
-    hashPw(n,p).then(function(h){var u=newUser(n,h,false);if($('rsFocus').checked)u.focus=true;if(cls){u.grade=cls.g;u.teacher=cls.t;u.code=cls.code}u.v=Date.now();DB.users[k]=u;me=u;stuAuth={k:k,p:String(p)};saveNow();viaBubbles(enterMenu)},function(){setRErr('הדפדפן לא תומך בהצפנה במצב הזה')})})}
+    hashPw(n,p).then(function(h){var u=newUser(n,h,false);if($('rsFocus').checked)u.focus=true;if(cls){u.grade=cls.g;u.teacher=cls.t;u.code=cls.code}else if(rg)u.grade=rg;u.v=Date.now();DB.users[k]=u;me=u;stuAuth={k:k,p:String(p)};saveNow();viaBubbles(enterMenu)},function(){setRErr('הדפדפן לא תומך בהצפנה במצב הזה')})})}
 /* v67: school picker (search by name or institution number; a city button with its own search), the class editor, class requests */
 var SCH=null,schLoading=false,schWait=[];
 function schNorm(t){return String(t||'').replace(/["'״׳`\-–.,()]/g,'').replace(/\s+/g,' ').trim().toLowerCase()}
@@ -5499,10 +5504,10 @@ function ensureFresh(cb){if(!SYNC){cb();return}var done=false,t=setTimeout(funct
 /* ====== תפריט ====== */
 var GRADE_TABLES={1:[2,5,10],2:[2,3,4,5,6],3:[2,3,4,5,6,7,8,9,10],4:[2,3,4,5,6,7,8,9,10,11,12],5:[2,3,4,5,6,7,8,9,10,11,12],6:[2,3,4,5,6,7,8,9,10,11,12]};
 function applyMenuScope(){var g=me&&me.grade,tb=g?GRADE_TABLES[g]:null;
-  Array.prototype.forEach.call(document.querySelectorAll('#menu .grade'),function(b){b.style.display=(!g||+b.dataset.g===g)?'':'none'});
+  Array.prototype.forEach.call(document.querySelectorAll('#menu .grade'),function(b){var lk=!!g&&+b.dataset.g!==g;b.style.display='';b.classList.toggle('lock',lk);b.setAttribute('aria-disabled',lk?'true':'false');var ic=b.querySelector('.lki');if(lk&&!ic){ic=document.createElement('span');ic.className='lki';ic.textContent='🔒';b.appendChild(ic)}else if(!lk&&ic)ic.remove()});
   Array.prototype.forEach.call(document.querySelectorAll('#tRow .tbtn'),function(b){b.style.display=(!tb||tb.indexOf(+b.dataset.t)>=0)?'':'none'});
   $('mGradeH').textContent=g?'המשחק של הכיתה שלי':'בחרו כיתה';
-  var gr=document.querySelector('#menu .grades');gr.style.gridTemplateColumns=g?'1fr':''}
+  var gr=document.querySelector('#menu .grades');gr.style.gridTemplateColumns=''}
 function enterMenu(){applyFocus();ambStop();if(G.on)consumeGuns();G.on=false;$('pearls').style.display='none';$('hud').classList.remove('on');$('tools').classList.remove('on');show('menu');ensureEco(me);renderChips();applyMenuScope();world.position.x=0;setStage(0,false);layoutWorld();syncTrophy()}
 function renderChips(){if(!me)return;$('mShop').style.display=ecoOK()?'':'none';var cl=me.code&&DB.classes[me.code],tn=me.teacher&&DB.staff[me.teacher];
   $('mChips').innerHTML='<div class="hello">שלום <b>'+esc(me.name)+'</b>'+(cl?'<small>'+esc(className(cl))+(tn?' · המורה '+esc(tn.name):'')+'</small>':'')+'</div>'
@@ -5582,7 +5587,7 @@ function bubbleTrans(go){if(trBusy)return;trBusy=true;var done=false;
    function close(){veil.getAnimations().forEach(function(a){a.cancel()});veil.style.opacity='0';veil.style.display='none';wrap.innerHTML='';wrap.style.display='none';trBusy=false}
    fa.finished.then(function(){setTimeout(close,Math.max(0,end-(performance.now()-tStart)))}).catch(close)})})},400);
  var tStart=performance.now();setTimeout(function(){if(!done)fin()},3000)}
-$('menu').addEventListener('click',function(e){var g=e.target.closest('[data-g]'),t=e.target.closest('[data-t]');if(!g&&!t)return;if(trBusy)return;
+$('menu').addEventListener('click',function(e){var g=e.target.closest('[data-g]'),t=e.target.closest('[data-t]');if(!g&&!t)return;if(g&&g.classList.contains('lock')){toast('הכיתה הזו נעולה. אפשר לשחק בכיתה שלכם',false);return}if(trBusy)return;
  var o=g?{mode:'grade',grade:+g.dataset.g}:{mode:'table',table:+t.dataset.t,grade:me.grade||3};pickSfx();bubbleTrans(function(){startGame(o)})});
 $('mLb').onclick=openAch;$('mProf').onclick=function(){openProfile()};$('mHelp').onclick=openHelp;
 
