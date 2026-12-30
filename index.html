@@ -5,6 +5,54 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d598c">
 <link rel="manifest" href="manifest.webmanifest">
+<style>
+/* v76 profile */
+.pfh{display:flex;gap:14px;align-items:center;text-align:right;padding:14px!important}
+.pfav{position:relative;flex:0 0 auto;width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(120,220,255,.55),rgba(10,60,120,.75) 70%);border:3px solid var(--gold);box-shadow:0 0 0 3px rgba(255,226,122,.25),0 8px 22px rgba(0,20,50,.5);overflow:visible}
+.pfav .m3dw{border-radius:50%;overflow:hidden}
+.pfav .m3dw>img{object-fit:contain;padding:10px}
+.pfavi{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;color:#fff;text-shadow:0 2px 6px rgba(0,30,70,.6)}
+.m3dw.ready>.pfavi{display:none}
+.pfedit{position:absolute;bottom:-4px;left:-4px;width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:linear-gradient(180deg,#ffe27a,#f0a92a);font-size:15px;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.pfid{flex:1;min-width:0}
+.pfn{font-size:22px;font-weight:900;color:#fff;line-height:1.15;overflow-wrap:anywhere}
+.pftl{display:inline-block;margin-top:4px;padding:2px 12px;border-radius:999px;background:linear-gradient(180deg,#ffe27a,#f0a92a);color:#3a2300;font-weight:700;font-size:13px}
+.pfcl{margin-top:5px;font-size:13px;opacity:.9}
+.pflv{display:flex;justify-content:space-between;margin-top:9px;font-size:13px}.pflv b{color:var(--gold);font-size:16px}
+.pfx{display:block;height:12px;border-radius:999px;background:rgba(0,25,55,.55);border:1px solid rgba(255,255,255,.3);overflow:hidden;margin-top:4px}
+.pfx i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#5ff5d0,#3ec0ff);box-shadow:0 0 10px rgba(95,245,208,.6)}
+.pfx.sm{height:7px;margin-top:6px;width:84%;align-self:center}
+.pfap,.pflv span:last-child{direction:ltr;unicode-bidi:isolate}
+.pfg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+@media (max-width:520px){.pfg{grid-template-columns:repeat(2,1fr)}}
+.pft{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:18px;background:var(--glass),rgba(0,30,70,.42);border:1px solid var(--edge)}
+.pft .pfi{font-size:22px}.pft b{font-size:19px;color:var(--gold)}.pft span:last-child{font-size:12px;opacity:.9}
+.pfc{text-align:right;margin-top:10px}.pfc h3.sec{margin-top:0;display:flex;justify-content:space-between;align-items:center}
+.pfcnt{font-size:14px;color:var(--gold)}
+.pfach{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media (min-width:700px){.pfach{grid-template-columns:repeat(4,1fr)}}
+.pfa{display:flex;flex-direction:column;align-items:center;text-align:center;gap:1px;padding:10px 8px;border-radius:16px;background:rgba(0,25,55,.4);border:1px solid rgba(255,255,255,.18);opacity:.78}
+.pfa .pfai{font-size:26px;filter:grayscale(1) brightness(.85)}
+.pfa b{font-size:14px}.pfa .pfad{font-size:11.5px;opacity:.85;line-height:1.3}.pfa .pfap{font-size:11.5px;margin-top:2px}
+.pfa.ok{opacity:1;border-color:rgba(255,226,122,.75);background:linear-gradient(180deg,rgba(255,226,122,.22),rgba(0,25,55,.4));box-shadow:0 0 14px rgba(255,226,122,.25)}
+.pfa.ok .pfai{filter:none}.pfa.ok .pfap{color:var(--gold);font-weight:700}
+.pfheat{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;direction:ltr}
+.pfheat i{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border-radius:6px;font-style:normal;font-size:11px;font-weight:700;color:#fff}
+.pfheat i.g,.pfleg i.g{background:#25b86b}.pfheat i.y,.pfleg i.y{background:#e0a220}.pfheat i.r,.pfleg i.r{background:#d9415f}.pfheat i.n,.pfleg i.n{background:rgba(255,255,255,.12);color:rgba(255,255,255,.55)}
+.pfleg{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:8px;font-size:12px}.pfleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-left:4px;vertical-align:-1px}
+.pfweak{margin-top:8px;font-size:14px}.pfweak b{display:inline-block;margin:2px 3px;padding:1px 8px;border-radius:8px;background:rgba(217,65,95,.35)}
+.pfbars{display:flex;align-items:flex-end;gap:5px;height:110px;padding:4px 2px 18px;direction:ltr}
+.pfbars span{position:relative;flex:1;height:100%;display:flex;align-items:flex-end}
+.pfbars i{display:block;width:100%;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,#ffe27a,#3ec0ff)}
+.pfbars em{position:absolute;bottom:-17px;left:0;right:0;text-align:center;font-style:normal;font-size:10.5px;opacity:.85}
+.pfrow{margin:4px 0;font-size:13px}
+.pfpick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pfpc{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;color:inherit;font:inherit;cursor:pointer}
+.pfpc .m3dw{position:relative;display:block;width:84px;height:84px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 35% 30%,rgba(120,220,255,.55),rgba(10,60,120,.75) 70%);border:3px solid rgba(255,255,255,.4)}
+.pfpc.on .m3dw{border-color:var(--gold);box-shadow:0 0 14px rgba(255,226,122,.6)}
+.pfpc.lock{opacity:.45;cursor:default}.pfpc em{font-style:normal;font-size:12.5px}
+</style>
+
 <link rel="icon" href="assets/icons/icon-192.png">
 <title>בועות לוח הכפל 3D · ממלכת הקריסטל</title>
 <link rel="preload" as="image" href="assets/gm/v8/g1.webp" fetchpriority="high"><link rel="preload" as="image" href="assets/gm/v8/g2.webp" fetchpriority="high"><link rel="preload" as="image" href="assets/gm/v8/g3.webp" fetchpriority="high"><link rel="preload" as="image" href="assets/gm/v8/g4.webp" fetchpriority="high"><link rel="preload" as="image" href="assets/gm/v8/g5.webp" fetchpriority="high"><link rel="preload" as="image" href="assets/gm/v8/g6.webp" fetchpriority="high"><link rel="preload" as="image" href="assets/gm/v13/tray.webp" fetchpriority="high"><link rel="preload" as="image" href="assets/gm/v13/dk_help.webp" fetchpriority="high"><link rel="preload" as="image" href="assets/gm/v13/dk_prof.webp" fetchpriority="high"><link rel="preload" as="image" href="assets/gm/v13/dk_lb.webp" fetchpriority="high"><link rel="preload" as="image" href="assets/gm/v13/dk_shop.webp" fetchpriority="high"><link rel="preload" as="image" href="assets/gm/v8/t_pearl.webp" fetchpriority="high"><link rel="preload" as="image" href="assets/gm/v8/t_trophy2.webp" fetchpriority="high"><link rel="preload" as="image" href="assets/gm/v8/t_star.webp" fetchpriority="high">
@@ -931,7 +979,7 @@ table.fit{min-width:0!important}table.fit th,table.fit td{white-space:normal;pad
   </div>
   <div class="hint" id="privacy"></div>
   <div dir="ltr" style="font:400 9px Rubik,sans-serif;color:#cfefff;opacity:.55;text-align:center;margin-top:6px">Dolphin model: &quot;Model 61A - Bottlenose Dolphin&quot; by DigitalLife3D, CC BY-NC 4.0 · &quot;School Of Fish&quot; by Titanas YT, CC BY 4.0 · &quot;Fan Coral Med&quot; by Valery.Li, CC BY 4.0 · &quot;Animated Crab rigged FREE&quot; by TwilightFox · &quot;Ice Gun&quot; by Andrey Gulev, CC BY 4.0 · &quot;Note book&quot; by Skreater, CC BY 4.0 · &quot;Pitted Puddled Beach Sand&quot; by -Arthur-, CC BY 4.0 (puddles removed) · <a href="https://nadav769.github.io/kfl-game/credits.html" target="_blank" rel="noopener" style="color:inherit">all credits</a></div>
-  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 29.12 · 21:20</div>
+  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 30.12 · 20:39</div>
 </div></div>
 
 <!-- REGISTER -->
@@ -965,7 +1013,7 @@ table.fit{min-width:0!important}table.fit th,table.fit td{white-space:normal;pad
 <!-- MENU -->
 <div id="menu" class="screen"><div class="wrap mhome">
   <h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1>
-  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 29.12 · 21:20</div>
+  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 30.12 · 20:39</div>
   <h3 class="sec" id="mGradeH">בחרו כיתה</h3>
   <div class="grades">
     <button class="grade g1" data-g="1" type="button"><i class="gl">א</i><div class="tx"><em>כיתה א'</em><span>כפולות 1, 2, 5, 10</span></div></button>
@@ -5549,10 +5597,54 @@ var TROPHIES=[{n:'1. גביע אקסולוטל',c:0xff66b2},{n:'2. גביע קפ
 function weakFacts(facts,minN){var a=[];Object.keys(facts).forEach(function(k){var f=facts[k],n=f[0]+f[1];if(n>=minN&&f[1]>0)a.push({k:k,n:n,w:f[1],r:f[1]/n})});a.sort(function(x,y){return y.r-x.r||y.n-x.n});return a}
 function trophiesHtml(u){var h='<div class="cgrid">';TROPHIES.forEach(function(t,i){var c=u.parts[i];h+='<div class="col'+(c>=6?' done':'')+'"><b>'+t.n+'</b><div>'+(c>=6?'הושלם! (6/6)':'בתהליך: '+c+'/6')+'</div></div>'});return h+'</div><div class="chips"><span class="chip">כתרים: <b>'+u.crowns+'</b></span></div>'}
 function isAdminMe(){return !!(me&&me.admin&&DB.staff[me.staffKey]&&DB.staff[me.staffKey].role==='admin')}
-function profileHtml(u){var w=weakFacts(u.facts,2).slice(0,6),cl=u.code&&DB.classes[u.code],tn=u.teacher&&DB.staff[u.teacher],h=(cl?'<div class="chips"><span class="chip">'+esc(className(cl))+'</span><span class="chip">המורה: <b>'+esc(tn?tn.name:'')+'</b></span><span class="chip">שלב שיא: <b>'+bestLvl(u)+'</b></span></div>':'<div class="chips"><span class="chip">שלב שיא: <b>'+bestLvl(u)+'</b></span></div>')+'<div class="chips"><span class="chip">משחקים: <b>'+u.games+'</b></span><span class="chip">שיא: <b>'+u.best+'</b></span><span class="chip">דיוק: <b>'+acc(u.correct,u.total)+'%</b></span><span class="chip">רצף שיא: <b>'+u.bestStreak+'</b></span><span class="chip">זמן משחק: <b>'+fmtDur(u.sec)+'</b></span></div>';
-  h+='<div class="card" style="text-align:right"><h3 class="sec" style="margin-top:0">הפנינים והציוד שלי</h3>'+(u.guest?'<div>הרשמו כדי לאסוף פנינים ולקנות בחנות.</div>':'<div class="chips"><span class="chip"><i class="pd"></i> פנינים: <b class="pg">'+(u.admin?'∞':(u.pearls||0))+'</b></span><span class="chip">רובה מים מלמד: <b>'+(u.admin||(u.own&&u.own.teach)?'יש':'אין')+'</b></span><span class="chip">רובה מים זהב: <b>'+(u.admin||(u.own&&u.own.gold)?'יש':'אין')+'</b></span><span class="chip">דגים מלמדים: <b>'+(u.admin?'∞':(u.fish||0))+'</b></span></div>')+'</div>';
-  h+='<div class="card" style="text-align:right;margin-top:10px"><h3 class="sec" style="margin-top:0">מה כדאי לתרגל</h3>'+(w.length?w.map(function(f){return '<div style="margin:4px 0">'+esc(f.k)+' · טעית '+f.w+' מתוך '+f.n+'</div>'}).join(''):'<div>עדיין אין מספיק נתונים. שחקו עוד קצת!</div>')+'</div>';
-  h+='<div class="card" style="text-align:right;margin-top:10px"><h3 class="sec" style="margin-top:0">משחקים אחרונים</h3>'+(u.hist.length?u.hist.slice(-6).reverse().map(function(g){return '<div style="margin:4px 0">'+fmtDate(g.t)+' · '+esc(g.label)+' · '+g.score+' נק\' · '+acc(g.c,g.n)+'%</div>'}).join(''):'<div>אין משחקים עדיין</div>')+'</div>';
+/* v76: a full personal area: avatar from the creatures the player found, title, player level, stats, achievements, a multiplication map and a chart of recent games */
+var PF_TITLES=[[1,'דג קטן'],[3,'שחיין צעיר'],[5,'צוללן'],[8,'חוקר השונית'],[12,'שומר הים'],[16,'אלוף המעמקים']];
+function pfTitle(u){var L=bestLvl(u)||1,t=PF_TITLES[0][1];PF_TITLES.forEach(function(x){if(L>=x[0])t=x[1]});return t}
+function pfXP(u){return (u.correct||0)*10+(u.games||0)*25+Math.max(0,(u.maxLvl||1)-1)*40}
+function pfLevel(u){var xp=pfXP(u),L=1,need=150,base=0;while(xp>=base+need){base+=need;L++;need=150+L*60}return{L:L,cur:xp-base,need:need}}
+function pfAvatar(u){var k=u.av&&CREA.some(function(c){return c.id===u.av&&knows(c.id)})?u.av:'clown',c=CREA.filter(function(x){return x.id===k})[0]||CREA[0];return c}
+var PF_ACH=[
+ {i:'🎮',n:'משחק ראשון',d:'שחקו משחק אחד',v:function(u){return u.games},t:1},
+ {i:'🕹️',n:'שחקן קבוע',d:'שחקו 10 משחקים',v:function(u){return u.games},t:10},
+ {i:'🏅',n:'ותיק השונית',d:'שחקו 50 משחקים',v:function(u){return u.games},t:50},
+ {i:'✅',n:'50 תשובות',d:'ענו נכון על 50 תרגילים',v:function(u){return u.correct},t:50},
+ {i:'💯',n:'250 תשובות',d:'ענו נכון על 250 תרגילים',v:function(u){return u.correct},t:250},
+ {i:'🧠',n:'אלף תשובות',d:'ענו נכון על 1,000 תרגילים',v:function(u){return u.correct},t:1000},
+ {i:'🔥',n:'רצף של 10',d:'פגעו ב-10 בועות ברצף',v:function(u){return u.bestStreak},t:10},
+ {i:'⚡',n:'רצף של 25',d:'פגעו ב-25 בועות ברצף',v:function(u){return u.bestStreak},t:25},
+ {i:'🌊',n:'שלב 3',d:'הגיעו לשלב 3',v:function(u){return bestLvl(u)},t:3},
+ {i:'🐠',n:'שלב 5',d:'הגיעו לשלב 5',v:function(u){return bestLvl(u)},t:5},
+ {i:'🐋',n:'שלב 10',d:'הגיעו לשלב 10',v:function(u){return bestLvl(u)},t:10},
+ {i:'📖',n:'חוקר צעיר',d:'גלו 5 חיות בספר הדגים',v:function(u){return bookOf(u).length},t:5},
+ {i:'🔭',n:'כל החיות',d:'גלו את כל החיות בספר הדגים',v:function(u){return bookOf(u).length},t:function(){return CREA.length}},
+ {i:'🎯',n:'צלף',d:'דיוק של 90% אחרי 100 תרגילים',v:function(u){return (u.total||0)>=100?acc(u.correct,u.total):0},t:90,pct:1},
+ {i:'✖️',n:'מאסטר לוח',d:'ענו נכון 3 פעמים על 20 תרגילים שונים',v:function(u){return Object.keys(u.facts||{}).filter(function(k){return u.facts[k][0]>=3}).length},t:20},
+ {i:'⏱️',n:'שעה של תרגול',d:'תרגלו שעה בסך הכול',v:function(u){return Math.floor((u.sec||0)/60)},t:60}];
+function pfAchT(a){return typeof a.t==='function'?a.t():a.t}
+function profileHtml(u){var w=weakFacts(u.facts,2).slice(0,6),cl=u.code&&DB.classes[u.code],tn=u.teacher&&DB.staff[u.teacher],av=pfAvatar(u),pl=pfLevel(u),h='';
+  /* header */
+  h+='<div class="card pfh"><div class="pfav"><span class="m3dw"><canvas class="m3d" data-m3d="'+av.k+'"></canvas>'+(av.id==='clown'?'<img src="assets/ui/fish_only.png" alt="">':'<b class="pfavi">'+esc(av.n.charAt(0))+'</b>')+'</span>'+(u.guest?'':'<button class="pfedit" data-act="avatar" type="button" aria-label="החלפת תמונת פרופיל">✏️</button>')+'</div>'
+   +'<div class="pfid"><div class="pfn">'+esc(u.name)+'</div><div class="pftl">'+esc(pfTitle(u))+'</div>'
+   +(cl?'<div class="pfcl">'+esc(className(cl))+(tn?' · המורה '+esc(tn.name):'')+'</div>':'')
+   +'<div class="pflv"><span>רמה <b>'+pl.L+'</b></span><span>'+pl.cur+' / '+pl.need+'</span></div><div class="pfx"><i style="width:'+Math.round(pl.cur/pl.need*100)+'%"></i></div></div></div>';
+  /* stats */
+  var st=[['🎮','משחקים',u.games],['✅','תשובות נכונות',u.correct],['🎯','דיוק',acc(u.correct,u.total)+'%'],['🔥','רצף שיא',u.bestStreak],['🌊','שלב שיא',bestLvl(u)],['⭐','ניקוד שיא',u.best],['⏱️','זמן משחק',fmtDur(u.sec)],['🫧','פנינים',u.guest?'-':(u.admin?'∞':(u.pearls||0))]];
+  h+='<div class="pfg">'+st.map(function(x){return '<div class="pft"><span class="pfi">'+x[0]+'</span><b>'+x[2]+'</b><span>'+x[1]+'</span></div>'}).join('')+'</div>';
+  /* achievements */
+  var done=PF_ACH.filter(function(a){return (a.v(u)||0)>=pfAchT(a)}).length;
+  h+='<div class="card pfc"><h3 class="sec">הישגים <span class="pfcnt">'+done+' / '+PF_ACH.length+'</span></h3><div class="pfach">'+PF_ACH.map(function(a){var t=pfAchT(a),v=Math.min(t,a.v(u)||0),ok=v>=t;
+    return '<div class="pfa'+(ok?' ok':'')+'"><span class="pfai">'+a.i+'</span><b>'+a.n+'</b><span class="pfad">'+a.d+'</span><span class="pfx sm"><i style="width:'+Math.round(v/t*100)+'%"></i></span><span class="pfap">'+(ok?'הושלם':v+(a.pct?'%':'')+' / '+t+(a.pct?'%':''))+'</span></div>'}).join('')+'</div></div>';
+  /* multiplication map */
+  var cells='';for(var a=1;a<=10;a++)for(var b=1;b<=10;b++){var k=Math.min(a,b)+'×'+Math.max(a,b),f=u.facts[k],n=f?f[0]+f[1]:0,r=n?f[0]/n:-1;
+    cells+='<i class="'+(r<0?'n':r>=.85?'g':r>=.6?'y':'r')+'" title="'+a+'×'+b+(n?' · '+Math.round(r*100)+'% נכון':' · עוד לא תורגל')+'">'+(a*b)+'</i>'}
+  h+='<div class="card pfc"><h3 class="sec">מפת לוח הכפל</h3><div class="pfheat">'+cells+'</div><div class="pfleg"><span><i class="g"></i>שולטים</span><span><i class="y"></i>כמעט</span><span><i class="r"></i>כדאי לתרגל</span><span><i class="n"></i>עוד לא תורגל</span></div>'
+   +(w.length?'<div class="pfweak">כדאי לתרגל: '+w.map(function(f){return '<b>'+esc(f.k)+'</b>'}).join(' ')+'</div>':'')+'</div>';
+  /* recent games chart */
+  var hs=u.hist.slice(-10),mx=Math.max.apply(null,hs.map(function(g){return g.score}).concat([1]));
+  h+='<div class="card pfc"><h3 class="sec">משחקים אחרונים</h3>'+(hs.length?'<div class="pfbars">'+hs.map(function(g){return '<span title="'+fmtDate(g.t)+' · '+g.score+' נק\' · '+acc(g.c,g.n)+'%"><i style="height:'+Math.max(6,Math.round(g.score/mx*100))+'%"></i><em>'+g.score+'</em></span>'}).join('')+'</div>'
+     +u.hist.slice(-3).reverse().map(function(g){return '<div class="pfrow">'+fmtDate(g.t)+' · '+esc(g.label)+' · '+g.score+' נק\' · '+acc(g.c,g.n)+'%</div>'}).join(''):'<div>אין משחקים עדיין</div>')+'</div>';
+  /* equipment */
+  h+='<div class="card pfc"><h3 class="sec">הציוד שלי</h3>'+(u.guest?'<div>הרשמו כדי לאסוף פנינים ולקנות בחנות.</div>':'<div class="chips"><span class="chip">רובה מים מלמד: <b>'+(u.admin||(u.own&&u.own.teach)?'יש':'אין')+'</b></span><span class="chip">רובה מים זהב: <b>'+(u.admin||(u.own&&u.own.gold)?'יש':'אין')+'</b></span><span class="chip">רובה קירור: <b>'+(u.admin||(u.own&&u.own.ice)?'יש':'אין')+'</b></span><span class="chip">דגים מלמדים: <b>'+(u.admin?'∞':(u.fish||0))+'</b></span></div>')+'</div>';
   h+='<div class="card" style="text-align:right;margin-top:10px"><h3 class="sec" style="margin-top:0">מצב קשב וריכוז</h3><div>'+(u.focus?'פעיל: פחות דגים, תנועה רגועה ואיטית, ובועות שנשארות למטה כמה שניות לפני שהבועה הנכונה בורחת.':'כבוי. אפשר להפעיל משחק רגוע יותר, שמתאים לקשיי קשב וריכוז.')+'</div><button class="btn alt" data-act="focus" type="button" style="max-width:260px;margin-top:8px">'+(u.focus?'כיבוי מצב קשב וריכוז':'הפעלת מצב קשב וריכוז')+'</button></div>';
   h+='<div class="card" style="text-align:right;margin-top:10px"><h3 class="sec" style="margin-top:0">'+(u.guest?'מחיקת הנתונים':'מחיקת חשבון')+'</h3><div>'+(u.guest?'מוחק מהמכשיר הזה את ההתקדמות, הפנינים והציוד של האורח.':'מוחק לצמיתות את החשבון, ההתקדמות, הפנינים והציוד, מהמכשיר ומהענן.')+'</div><button class="btn alt" data-act="delacc" type="button" style="max-width:260px;margin-top:8px">'+(u.guest?'מחיקת הנתונים':'מחיקת החשבון')+'</button></div>';
   h+='<div style="margin-top:12px"><button class="btn red" id="pfOut" type="button" style="max-width:260px">התנתקות</button></div>';return h}
@@ -5616,13 +5708,15 @@ function teachersView(){var q=tvQ;$('gmBody').innerHTML='<h2>👩‍🏫 מור�
   $('gmClose').onclick=function(){openProfile('admin')};$('aTq').oninput=function(){tvQ=this.value;$('aTl').innerHTML=teachersListHtml(tvQ)}}
 function openProfile(tab){var u=me,adm=isAdminMe();tab=adm&&tab==='admin'?'admin':'me';
   var tabs=adm?'<div class="chips" style="margin:0 0 8px"><button class="pill'+(tab==='me'?' gold':'')+'" data-tab="me" type="button">הפרופיל שלי</button><button class="pill'+(tab==='admin'?' gold':'')+'" data-tab="admin" type="button">אדמין</button></div>':'';
-  modal('<h2>'+(tab==='admin'?'אדמין · ניהול':'הפרופיל של '+esc(u.name))+'</h2>'+tabs+(tab==='admin'?adminHtml():profileHtml(u)))}
+  modal('<h2>'+(tab==='admin'?'אדמין · ניהול':'הפרופיל שלי')+'</h2>'+tabs+(tab==='admin'?adminHtml():profileHtml(u)))}
 var wipeA=false;
 $('gmBody').addEventListener('click',function(e){var t=e.target.closest('[data-tab],[data-act],#pfOut');if(!t||!me)return;
   if(t.id==='pfOut'){logout();return}
   if(t.dataset.tab){openProfile(t.dataset.tab);return}
   if(t.dataset.act==='focus'){var on=!me.focus;
     $('gmBody').innerHTML='<h2>'+(on?'הפעלת מצב קשב וריכוז':'כיבוי מצב קשב וריכוז')+'</h2><div class="card" style="text-align:right;line-height:1.6">'+(on?'במצב הזה יש פחות דגים, והם שוחים לאט ובקו ישר, בצבעים רכים ושקופים, ולא עוברים מאחורי הבועות. הבועות נשארות למטה כמה שניות לפני שהבועה הנכונה בורחת. אין כריש בשער של סוף השלב.':'המשחק יחזור למצב הרגיל: כל הדגים, תנועה חופשית והבועות בקצב הרגיל.')+'<br><br>המשחק ייטען מחדש כדי להתאים את עצמו, ותחזרו למסך הבית. כל ההישגים, הפנינים והציוד שלכם נשמרים.</div><div style="display:flex;gap:10px;justify-content:center;margin-top:10px"><button class="btn" data-act="focusok" type="button">אישור</button><button class="btn alt" data-tab="me" type="button">ביטול</button></div>';return}
+  if(t.dataset.act==='avatar'){var cur=pfAvatar(me).id;$('gmBody').innerHTML='<h2>תמונת פרופיל</h2><div class="hint" style="margin-bottom:8px">בחרו חיה שגיליתם בספר הדגים</div><div class="pfpick">'+CREA.map(function(c){var k=knows(c.id);return '<button type="button" class="pfpc'+(c.id===cur?' on':'')+(k?'':' lock')+'" '+(k?'data-act="avset" data-k="'+c.id+'"':'disabled')+'><span class="m3dw">'+(k?'<canvas class="m3d" data-m3d="'+c.k+'"></canvas>':'')+'<b class="pfavi">'+(k?esc(c.n.charAt(0)):'?')+'</b></span><em>'+(k?esc(c.n):'עוד לא התגלה')+'</em></button>'}).join('')+'</div><div style="margin-top:10px"><button class="btn alt" data-tab="me" type="button" style="max-width:260px">חזרה</button></div>';return}
+  if(t.dataset.act==='avset'){me.av=t.dataset.k;me.v=Date.now();saveNow();openProfile('me');return}
   if(t.dataset.act==='delacc'){var gu=!!me.guest;
     $('gmBody').innerHTML='<h2>'+(gu?'מחיקת הנתונים':'מחיקת החשבון')+'</h2><div class="card" style="text-align:right;line-height:1.6"><b>'+(gu?'בטוח/ה שברצונך למחוק את נתוני האורח?':'בטוח/ה שברצונך למחוק את החשבון של '+esc(me.name||'')+'?')+'</b><div style="margin-top:6px">'+(gu?'ההתקדמות, הפנינים והציוד יימחקו מהמכשיר הזה.':'החשבון, ההתקדמות, השיאים, הפנינים והציוד יימחקו מהמכשיר ומהענן. אי אפשר לבטל את המחיקה.')+'</div></div><div style="display:flex;gap:10px;justify-content:center;margin-top:10px"><button class="btn" data-act="delaccok" type="button" style="background:linear-gradient(180deg,#ff8aa0,#e2405f);color:#fff;">מחיקה לצמיתות</button><button class="btn alt" data-tab="me" type="button">ביטול</button></div>';return}
   if(t.dataset.act==='delaccok'){var dk=Object.keys(DB.users).filter(function(k){return DB.users[k]===me})[0];if(dk){delRec('u',dk);saveNow()}logout();setErr('');var lh=$('lHint');if(lh){lh.textContent='החשבון נמחק.';lh.style.display='block'}return}
