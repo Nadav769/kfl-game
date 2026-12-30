@@ -986,7 +986,7 @@ table.fit{min-width:0!important}table.fit th,table.fit td{white-space:normal;pad
   </div>
   <div class="hint" id="privacy"></div>
   <div dir="ltr" style="font:400 9px Rubik,sans-serif;color:#cfefff;opacity:.55;text-align:center;margin-top:6px">Dolphin model: &quot;Model 61A - Bottlenose Dolphin&quot; by DigitalLife3D, CC BY-NC 4.0 · &quot;School Of Fish&quot; by Titanas YT, CC BY 4.0 · &quot;Fan Coral Med&quot; by Valery.Li, CC BY 4.0 · &quot;Animated Crab rigged FREE&quot; by TwilightFox · &quot;Ice Gun&quot; by Andrey Gulev, CC BY 4.0 · &quot;Note book&quot; by Skreater, CC BY 4.0 · &quot;Pitted Puddled Beach Sand&quot; by -Arthur-, CC BY 4.0 (puddles removed) · <a href="https://nadav769.github.io/kfl-game/credits.html" target="_blank" rel="noopener" style="color:inherit">all credits</a></div>
-  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 31.12 · 00:55</div>
+  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 31.12 · 01:08</div>
 </div></div>
 
 <!-- REGISTER -->
@@ -1021,7 +1021,7 @@ table.fit{min-width:0!important}table.fit th,table.fit td{white-space:normal;pad
 <!-- MENU -->
 <div id="menu" class="screen"><div class="wrap mhome">
   <h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1>
-  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 31.12 · 00:55</div>
+  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 31.12 · 01:08</div>
   <h3 class="sec" id="mGradeH">בחרו כיתה</h3>
   <div class="grades">
     <button class="grade g1" data-g="1" type="button"><i class="gl">א</i><div class="tx"><em>כיתה א'</em><span>כפולות 1, 2, 5, 10</span></div></button>
@@ -5507,33 +5507,44 @@ function ensureFresh(cb){if(!SYNC){cb();return}var done=false,t=setTimeout(funct
 
 /* ====== תפריט ====== */
 var GRADE_TABLES={1:[2,5,10],2:[2,3,4,5,6],3:[2,3,4,5,6,7,8,9,10],4:[2,3,4,5,6,7,8,9,10,11,12],5:[2,3,4,5,6,7,8,9,10,11,12],6:[2,3,4,5,6,7,8,9,10,11,12]};
-/* v79: a locked grade looks like a wrapped box: one chain around its width and one around its height,
-   each passing over the card's edges and bending behind it, held by a padlock that hangs where they cross */
-function lockSvg(w,h){var P=10,W=w+2*P,H=h+2*P,R=Math.min(26,h*.22),X0=P,Y0=P,X1=P+w,Y1=P+h,cx=P+w*.3,cy=P+h*.56,o='',S=13;
-  function link(x,y,ang,k,ring,dark){/* k: 1 = flat on the card, smaller = bending over the edge */
-    var t='translate('+x.toFixed(1)+' '+y.toFixed(1)+') rotate('+ang+') scale('+k.toFixed(2)+' 1)',g=dark?'url(#lkd)':'url(#lkm)';
-    return ring?'<ellipse transform="'+t+'" rx="8.6" ry="5" fill="none" stroke="'+g+'" stroke-width="3.6"/><ellipse transform="'+t+'" rx="7.6" ry="3.9" fill="none" stroke="#fff" stroke-opacity="'+(dark?.15:.55)+'" stroke-width=".9"/>'
-      :'<rect transform="'+t+'" x="-8.6" y="-2.3" width="17.2" height="4.6" rx="2.3" fill="'+g+'" stroke="#4f5862" stroke-width=".7"/>'}
-  function chain(hor){var a=hor?X0:Y0,b=hor?X1:Y1,c=hor?cy:cx,n=Math.ceil((b-a+2*P)/S),out='',sh='',ang=hor?0:90;
-    for(var i=0;i<=n;i++){var v=a-P+i*S,ring=i%2===0,d=Math.min(v-a,b-v),k=1,dark=false,x=hor?v:c,y=hor?c:v;
-      if(d<-5)continue;
-      if(d<0){k=.35;dark=true}else if(d<7){k=.55+.45*d/7}
-      if(d>=0)sh+='<g transform="translate(2 3)">'+link(x,y,ang,k,ring,true).replace(/url\(#lkd\)/g,'#06141f')+'</g>';
-      out+=link(x,y,ang,k,ring,dark)}
-    return {sh:sh,out:out}}
-  var A=chain(true),B=chain(false);
+/* v80: two chains cross the card from corner to corner (an X) and hug its rounded corners: at each end the chain bends
+   around the corner along the card's rim, then goes behind the card. A big padlock holds them where they cross */
+function lockSvg(w,h){var P=12,W=w+2*P,H=h+2*P,R=Math.min(26,h*.24),X0=P,Y0=P,X1=P+w,Y1=P+h,S=13,o='',c45=Math.SQRT1_2;
+  function arcPts(cx,cy,a0,a1,rr){var n=14,a=[];for(var i=0;i<=n;i++){var t=a0+(a1-a0)*i/n;a.push([cx+rr*Math.cos(t),cy+rr*Math.sin(t)])}return a}
+  function path(pts){var seg=[],L=0;for(var i=1;i<pts.length;i++){var d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push([L,d,pts[i-1],pts[i],pts[i-1][2]&&pts[i][2]]);L+=d}return{seg:seg,L:L}}
+  function at(pp,l){for(var i=0;i<pp.seg.length;i++){var sg=pp.seg[i];if(l<=sg[0]+sg[1]||i===pp.seg.length-1){var t=sg[1]?(l-sg[0])/sg[1]:0,a=sg[2],b=sg[3];return{x:a[0]+(b[0]-a[0])*t,y:a[1]+(b[1]-a[1])*t,ang:Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI,rim:!!sg[4]}}}}
+  function link(x,y,ang,k,ring,tone){var t='translate('+x.toFixed(1)+' '+y.toFixed(1)+') rotate('+ang.toFixed(1)+') scale(1 '+k.toFixed(2)+')',g=tone>0?'url(#lkd)':'url(#lkm)';
+    return ring?'<ellipse transform="'+t+'" rx="8.8" ry="5.2" fill="none" stroke="'+g+'" stroke-width="3.8"/><ellipse transform="'+t+'" rx="7.8" ry="4" fill="none" stroke="#fff" stroke-opacity="'+(tone>0?.12:.55)+'" stroke-width=".9"/>'
+      :'<rect transform="'+t+'" x="-8.8" y="-2.4" width="17.6" height="4.8" rx="2.4" fill="'+g+'" stroke="#4f5862" stroke-width=".7"/>'}
+  /* a chain: rim run along one edge -> around the rounded corner -> diagonal across the face -> around the opposite corner -> rim run */
+  function chain(pts){var pp=path(pts),n=Math.floor(pp.L/S),out='',sh='';
+    for(var i=0;i<=n;i++){var q=at(pp,i*S+(pp.L-n*S)/2),ring=i%2===0,e=Math.min(i,n-i),tone=q.rim?1:0,k=q.rim?.62:1;
+      if(q.rim&&e<2)k=.38;
+      if(!q.rim)sh+='<g transform="translate(2 3)">'+link(q.x,q.y,q.ang,k,ring,1).replace(/url\(#lkd\)/g,'#06141f').replace(/#4f5862/g,'#06141f')+'</g>';
+      out+=link(q.x,q.y,q.ang,k,ring,tone)}
+    return{sh:sh,out:out}}
+  function rim(x,y){return[x,y,1]}function face(x,y){return[x,y,0]}
+  var run=R*.9,
+  /* chain 1: top rim (from the right) -> top-left corner -> diagonal -> bottom-right corner -> bottom rim (to the left) */
+  c1=[rim(X0+R+run,Y0)].concat(arcPts(X0+R,Y0+R,-Math.PI/2,-Math.PI*3/4,R).map(function(p){return rim(p[0],p[1])}))
+     .concat([face(X0+R-R*c45,Y0+R-R*c45),face(X1-R+R*c45,Y1-R+R*c45)])
+     .concat(arcPts(X1-R,Y1-R,Math.PI/4,Math.PI/2,R).map(function(p){return rim(p[0],p[1])})).concat([rim(X1-R-run,Y1)]),
+  /* chain 2: right rim (from below) -> top-right corner -> diagonal -> bottom-left corner -> left rim (upwards) */
+  c2=[rim(X1,Y0+R+run)].concat(arcPts(X1-R,Y0+R,0,-Math.PI/4,R).map(function(p){return rim(p[0],p[1])}))
+     .concat([face(X1-R+R*c45,Y0+R-R*c45),face(X0+R-R*c45,Y1-R+R*c45)])
+     .concat(arcPts(X0+R,Y1-R,Math.PI*3/4,Math.PI,R).map(function(p){return rim(p[0],p[1])})).concat([rim(X0,Y1-R-run)]);
+  /* the joins between rim and face are face segments only when both ends are face points */
+  var A=chain(c1),B=chain(c2);
   o+='<defs><linearGradient id="lkm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="#cfd6dd"/><stop offset=".65" stop-color="#8b95a0"/><stop offset="1" stop-color="#e9edf1"/></linearGradient>'
-   +'<linearGradient id="lkd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aa3ad"/><stop offset="1" stop-color="#4c5560"/></linearGradient>'
+   +'<linearGradient id="lkd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#aab2bb"/><stop offset="1" stop-color="#58616b"/></linearGradient>'
    +'<linearGradient id="lkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset=".45" stop-color="#c6cdd5"/><stop offset=".56" stop-color="#a5aeb8"/><stop offset="1" stop-color="#e1e6eb"/></linearGradient>'
    +'<filter id="lkb"><feGaussianBlur stdDeviation="1.6"/></filter>'
    +'<filter id="lks" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="4" stdDeviation="3.5" flood-color="#04121f" flood-opacity=".6"/></filter>'
    +'<clipPath id="lkc"><rect x="'+X0+'" y="'+Y0+'" width="'+w+'" height="'+h+'" rx="'+R+'"/></clipPath></defs>';
-  /* shadows fall on the card only */
   o+='<g clip-path="url(#lkc)" opacity=".5" filter="url(#lkb)">'+A.sh+B.sh+'</g>';
   o+='<g>'+B.out+'</g><g>'+A.out+'</g>';
-  /* padlock hangs from the crossing: its shackle loops over both chains */
-  var L=Math.max(.72,Math.min(1.05,h/130));
-  o+='<g filter="url(#lks)" transform="translate('+cx.toFixed(1)+' '+(cy+2).toFixed(1)+') scale('+L.toFixed(2)+')">'
+  var L=Math.max(.85,Math.min(1.2,h/112)),cx=P+w/2,cy=P+h/2;
+  o+='<g filter="url(#lks)" transform="translate('+cx.toFixed(1)+' '+(cy-6).toFixed(1)+') scale('+L.toFixed(2)+')">'
    +'<path d="M-13 18 V4 A13 13 0 0 1 13 4 V18" fill="none" stroke="#56606a" stroke-width="9" stroke-linecap="round"/>'
    +'<path d="M-13 18 V4 A13 13 0 0 1 13 4 V18" fill="none" stroke="url(#lkm)" stroke-width="6.2" stroke-linecap="round"/>'
    +'<rect x="-22" y="14" width="44" height="36" rx="7" fill="url(#lkg)" stroke="#56606a" stroke-width="1.5"/>'
@@ -5541,7 +5552,7 @@ function lockSvg(w,h){var P=10,W=w+2*P,H=h+2*P,R=Math.min(26,h*.22),X0=P,Y0=P,X1
    +'<circle cx="0" cy="30" r="4.4" fill="#1b2530"/><path d="M-2.2 31 L2.2 31 L1.5 41 L-1.5 41 Z" fill="#1b2530"/></g>';
   return '<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-hidden="true">'+o+'</svg>'}
 function paintLocks(){Array.prototype.forEach.call(document.querySelectorAll('#menu .grade.lock'),function(b){var ic=b.__lkx;if(!ic)return;var w=b.offsetWidth,h=b.offsetHeight;if(!w||!h){requestAnimationFrame(paintLocks);return}
-  ic.style.left=(b.offsetLeft-10)+'px';ic.style.top=(b.offsetTop-10)+'px';ic.style.width=(w+20)+'px';ic.style.height=(h+20)+'px';var k=w+'x'+h;if(ic.__k===k)return;ic.__k=k;ic.innerHTML=lockSvg(w,h)})}
+  ic.style.left=(b.offsetLeft-12)+'px';ic.style.top=(b.offsetTop-12)+'px';ic.style.width=(w+24)+'px';ic.style.height=(h+24)+'px';var k=w+'x'+h;if(ic.__k===k)return;ic.__k=k;ic.innerHTML=lockSvg(w,h)})}
 addEventListener('resize',function(){paintLocks()});
 function applyMenuScope(){var g=me&&me.grade,tb=g?GRADE_TABLES[g]:null;
   Array.prototype.forEach.call(document.querySelectorAll('#menu .grade'),function(b){var lk=!!g&&+b.dataset.g!==g;b.style.display='';b.classList.toggle('lock',lk);b.setAttribute('aria-disabled',lk?'true':'false');var ic=b.__lkx;if(lk&&!ic){ic=b.__lkx=document.createElement('span');ic.className='lkx';b.parentNode.appendChild(ic)}else if(!lk&&ic){ic.remove();b.__lkx=null}});requestAnimationFrame(paintLocks);
