@@ -5537,7 +5537,7 @@ function lockSvg(){var W=240,H=140,o='';
    +'<filter id="lks" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#04121f" flood-opacity=".55"/></filter></defs>';
   o+=chain(-12,-8,W+12,H+8)+chain(W+12,-8,-12,H+8);
   /* padlock */
-  o+='<g filter="url(#lks)" transform="translate(120 70) scale(1.45)"><path d="M-17 -6 V-20 A17 17 0 0 1 17 -20 V-6" fill="none" stroke="#5f6873" stroke-width="10.5" stroke-linecap="round"/><path d="M-17 -6 V-20 A17 17 0 0 1 17 -20 V-6" fill="none" stroke="url(#lkm)" stroke-width="7.5" stroke-linecap="round"/>'
+  o+='<g filter="url(#lks)" transform="translate(120 72) scale(1.12)"><path d="M-17 -6 V-20 A17 17 0 0 1 17 -20 V-6" fill="none" stroke="#5f6873" stroke-width="10.5" stroke-linecap="round"/><path d="M-17 -6 V-20 A17 17 0 0 1 17 -20 V-6" fill="none" stroke="url(#lkm)" stroke-width="7.5" stroke-linecap="round"/>'
    +'<rect x="-27" y="-8" width="54" height="44" rx="8" fill="url(#lkg)" stroke="#5f6873" stroke-width="1.6"/><rect x="-23" y="-4" width="46" height="9" rx="4" fill="#ffffff" opacity=".55"/>'
    +'<circle cx="0" cy="12" r="5.2" fill="#1d2731"/><path d="M-2.6 13 L2.6 13 L1.8 25 L-1.8 25 Z" fill="#1d2731"/></g>';
   return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+o+'</svg>'}
