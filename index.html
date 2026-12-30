@@ -986,7 +986,7 @@ table.fit{min-width:0!important}table.fit th,table.fit td{white-space:normal;pad
   </div>
   <div class="hint" id="privacy"></div>
   <div dir="ltr" style="font:400 9px Rubik,sans-serif;color:#cfefff;opacity:.55;text-align:center;margin-top:6px">Dolphin model: &quot;Model 61A - Bottlenose Dolphin&quot; by DigitalLife3D, CC BY-NC 4.0 · &quot;School Of Fish&quot; by Titanas YT, CC BY 4.0 · &quot;Fan Coral Med&quot; by Valery.Li, CC BY 4.0 · &quot;Animated Crab rigged FREE&quot; by TwilightFox · &quot;Ice Gun&quot; by Andrey Gulev, CC BY 4.0 · &quot;Note book&quot; by Skreater, CC BY 4.0 · &quot;Pitted Puddled Beach Sand&quot; by -Arthur-, CC BY 4.0 (puddles removed) · <a href="https://nadav769.github.io/kfl-game/credits.html" target="_blank" rel="noopener" style="color:inherit">all credits</a></div>
-  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 31.12 · 01:08</div>
+  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 31.12 · 01:33</div>
 </div></div>
 
 <!-- REGISTER -->
@@ -1021,7 +1021,7 @@ table.fit{min-width:0!important}table.fit th,table.fit td{white-space:normal;pad
 <!-- MENU -->
 <div id="menu" class="screen"><div class="wrap mhome">
   <h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1>
-  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 31.12 · 01:08</div>
+  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 31.12 · 01:33</div>
   <h3 class="sec" id="mGradeH">בחרו כיתה</h3>
   <div class="grades">
     <button class="grade g1" data-g="1" type="button"><i class="gl">א</i><div class="tx"><em>כיתה א'</em><span>כפולות 1, 2, 5, 10</span></div></button>
@@ -5507,43 +5507,53 @@ function ensureFresh(cb){if(!SYNC){cb();return}var done=false,t=setTimeout(funct
 
 /* ====== תפריט ====== */
 var GRADE_TABLES={1:[2,5,10],2:[2,3,4,5,6],3:[2,3,4,5,6,7,8,9,10],4:[2,3,4,5,6,7,8,9,10,11,12],5:[2,3,4,5,6,7,8,9,10,11,12],6:[2,3,4,5,6,7,8,9,10,11,12]};
-/* v80: two chains cross the card from corner to corner (an X) and hug its rounded corners: at each end the chain bends
-   around the corner along the card's rim, then goes behind the card. A big padlock holds them where they cross */
-function lockSvg(w,h){var P=12,W=w+2*P,H=h+2*P,R=Math.min(26,h*.24),X0=P,Y0=P,X1=P+w,Y1=P+h,S=13,o='',c45=Math.SQRT1_2;
-  function arcPts(cx,cy,a0,a1,rr){var n=14,a=[];for(var i=0;i<=n;i++){var t=a0+(a1-a0)*i/n;a.push([cx+rr*Math.cos(t),cy+rr*Math.sin(t)])}return a}
-  function path(pts){var seg=[],L=0;for(var i=1;i<pts.length;i++){var d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push([L,d,pts[i-1],pts[i],pts[i-1][2]&&pts[i][2]]);L+=d}return{seg:seg,L:L}}
-  function at(pp,l){for(var i=0;i<pp.seg.length;i++){var sg=pp.seg[i];if(l<=sg[0]+sg[1]||i===pp.seg.length-1){var t=sg[1]?(l-sg[0])/sg[1]:0,a=sg[2],b=sg[3];return{x:a[0]+(b[0]-a[0])*t,y:a[1]+(b[1]-a[1])*t,ang:Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI,rim:!!sg[4]}}}}
-  function link(x,y,ang,k,ring,tone){var t='translate('+x.toFixed(1)+' '+y.toFixed(1)+') rotate('+ang.toFixed(1)+') scale(1 '+k.toFixed(2)+')',g=tone>0?'url(#lkd)':'url(#lkm)';
-    return ring?'<ellipse transform="'+t+'" rx="8.8" ry="5.2" fill="none" stroke="'+g+'" stroke-width="3.8"/><ellipse transform="'+t+'" rx="7.8" ry="4" fill="none" stroke="#fff" stroke-opacity="'+(tone>0?.12:.55)+'" stroke-width=".9"/>'
-      :'<rect transform="'+t+'" x="-8.8" y="-2.4" width="17.6" height="4.8" rx="2.4" fill="'+g+'" stroke="#4f5862" stroke-width=".7"/>'}
-  /* a chain: rim run along one edge -> around the rounded corner -> diagonal across the face -> around the opposite corner -> rim run */
-  function chain(pts){var pp=path(pts),n=Math.floor(pp.L/S),out='',sh='';
-    for(var i=0;i<=n;i++){var q=at(pp,i*S+(pp.L-n*S)/2),ring=i%2===0,e=Math.min(i,n-i),tone=q.rim?1:0,k=q.rim?.62:1;
-      if(q.rim&&e<2)k=.38;
-      if(!q.rim)sh+='<g transform="translate(2 3)">'+link(q.x,q.y,q.ang,k,ring,1).replace(/url\(#lkd\)/g,'#06141f').replace(/#4f5862/g,'#06141f')+'</g>';
-      out+=link(q.x,q.y,q.ang,k,ring,tone)}
-    return{sh:sh,out:out}}
-  function rim(x,y){return[x,y,1]}function face(x,y){return[x,y,0]}
-  var run=R*.9,
-  /* chain 1: top rim (from the right) -> top-left corner -> diagonal -> bottom-right corner -> bottom rim (to the left) */
-  c1=[rim(X0+R+run,Y0)].concat(arcPts(X0+R,Y0+R,-Math.PI/2,-Math.PI*3/4,R).map(function(p){return rim(p[0],p[1])}))
-     .concat([face(X0+R-R*c45,Y0+R-R*c45),face(X1-R+R*c45,Y1-R+R*c45)])
-     .concat(arcPts(X1-R,Y1-R,Math.PI/4,Math.PI/2,R).map(function(p){return rim(p[0],p[1])})).concat([rim(X1-R-run,Y1)]),
-  /* chain 2: right rim (from below) -> top-right corner -> diagonal -> bottom-left corner -> left rim (upwards) */
-  c2=[rim(X1,Y0+R+run)].concat(arcPts(X1-R,Y0+R,0,-Math.PI/4,R).map(function(p){return rim(p[0],p[1])}))
-     .concat([face(X1-R+R*c45,Y0+R-R*c45),face(X0+R-R*c45,Y1-R+R*c45)])
-     .concat(arcPts(X0+R,Y1-R,Math.PI*3/4,Math.PI,R).map(function(p){return rim(p[0],p[1])})).concat([rim(X0,Y1-R-run)]);
-  /* the joins between rim and face are face segments only when both ends are face points */
+/* v82: the chains follow the card picture's own outline (traced from the art, on its bright rim), not a CSS box.
+   v81: two chains cross the card as an X and hug its rounded corners. Each chain is one smooth curve: it lies on the face
+   with a slight sag, bends smoothly onto the rounded corner, follows the rim tightly and tucks behind the edge.
+   Links alternate face-on rings and edge-on bars with a small natural twist. A big padlock holds them where they cross */
+function lockSvg(w,h){var P=12,W=w+2*P,H=h+2*P,R=Math.min(26,h*.24),X0=P,Y0=P,X1=P+w,Y1=P+h,S=12.5,o='',rs=R-1.2,seed=1;
+  function rnd(){seed=(seed*9301+49297)%233280;return seed/233280}
+  function arc(cx,cy,a0,a1){var n=24,a=[];for(var i=0;i<=n;i++){var t=(a0+(a1-a0)*i/n)*Math.PI/180;a.push([cx+rs*Math.cos(t),cy+rs*Math.sin(t),1])}return a}
+  function line(a,b,rim,sag){var n=Math.max(2,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/3)),o=[];for(var i=1;i<n;i++){var t=i/n;o.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t+(sag||0)*4*t*(1-t),rim])}return o}
+  function resample(pts,d){var o=[pts[0]],acc=0;for(var i=1;i<pts.length;i++){var a=pts[i-1],b=pts[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!L)continue;var t=(d-acc);while(t<=L){var f=t/L;o.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f]);t+=d}acc=L-(t-d)}return o}
+  function smooth(p,win,pass){for(var k=0;k<pass;k++){var q=p.map(function(x){return x.slice()});for(var i=1;i<p.length-1;i++){var sx=0,sy=0,sr=0,n=0;for(var j=-win;j<=win;j++){var m=p[Math.max(0,Math.min(p.length-1,i+j))];sx+=m[0];sy+=m[1];sr+=m[2];n++}q[i]=[sx/n,sy/n,sr/n]}p=q}return p}
+  function link(x,y,ang,k,ring,tone,op){var t='translate('+x.toFixed(1)+' '+y.toFixed(1)+') rotate('+ang.toFixed(1)+') scale(1 '+k.toFixed(2)+')',g=tone>.5?'url(#lkd)':'url(#lkm)',a=' opacity="'+op.toFixed(2)+'"';
+    return ring?'<g'+a+'><ellipse transform="'+t+'" rx="8.6" ry="5.1" fill="none" stroke="#4a535d" stroke-width="5"/><ellipse transform="'+t+'" rx="8.6" ry="5.1" fill="none" stroke="'+g+'" stroke-width="3.6"/><ellipse transform="'+t+'" rx="7.6" ry="3.9" fill="none" stroke="#fff" stroke-opacity="'+(tone>.5?.15:.6)+'" stroke-width=".9"/></g>'
+      :'<g'+a+'><rect transform="'+t+'" x="-8.6" y="-2.5" width="17.2" height="5" rx="2.5" fill="'+g+'" stroke="#4a535d" stroke-width=".9"/><rect transform="'+t+'" x="-6.5" y="-1.4" width="13" height="1.1" rx=".5" fill="#fff" opacity="'+(tone>.5?.15:.55)+'"/></g>'}
+  function chain(raw){var p=smooth(resample(raw,2),5,3),L=0,cum=[0];for(var i=1;i<p.length;i++){L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);cum.push(L)}
+    var n=Math.floor(L/S),off=(L-n*S)/2,out='',sh='',ends=[];
+    for(var i=0,j=0;i<=n;i++){var l=off+i*S;while(j<p.length-2&&cum[j+1]<l)j++;var a=p[j],b=p[j+1],f=(l-cum[j])/((cum[j+1]-cum[j])||1),x=a[0]+(b[0]-a[0])*f,y=a[1]+(b[1]-a[1])*f,r=a[2]+(b[2]-a[2])*f;
+      var q=p[Math.max(0,j-3)],z=p[Math.min(p.length-1,j+4)],ang=Math.atan2(z[1]-q[1],z[0]-q[0])*180/Math.PI+(rnd()-.5)*9,e=Math.min(i,n-i),ring=i%2===0;
+      var k=1-.3*r,op=1;if(e<3){k*=.6+.13*e;op=.35+.22*e}
+      if(r<.5)sh+=link(x+2,y+3.2,ang,k,ring,1,1).replace(/url\(#lk[dm]\)|#4a535d|#fff/g,'#06141f');
+      out+=link(x,y,ang,k,ring,r,op)}
+    ends.push(p[0],p[p.length-1]);return{sh:sh,out:out,ends:ends}}
+  var QO=[0.5,0.0528,0.4909,0.053,0.4818,0.0537,0.4727,0.0537,0.4635,0.053,0.4542,0.0528,0.4448,0.0531,0.4353,0.0528,0.4257,0.0529,0.416,0.0537,0.4065,0.0561,0.3962,0.0556,0.3858,0.0558,0.375,0.0555,0.3641,0.0559,0.3527,0.0559,0.3408,0.0556,0.3287,0.0561,0.3156,0.0554,0.3037,0.0585,0.2894,0.0577,0.2748,0.0579,0.2596,0.0583,0.2447,0.0607,0.2269,0.06,0.2089,0.0607,0.1906,0.0628,0.171,0.0649,0.1523,0.0701,0.1341,0.0775,0.1183,0.089,0.1045,0.1036,0.0908,0.1193,0.0794,0.1377,0.0689,0.1574,0.0602,0.1788,0.0532,0.2017,0.0474,0.2255,0.0434,0.2502,0.0408,0.2755,0.0379,0.3005,0.0362,0.3257,0.0359,0.3512,0.036,0.3766,0.0345,0.4012,0.0342,0.4261,0.0345,0.4508,0.0345,0.4754,0.0327,0.5],q=[];for(var qi=0;qi<QO.length;qi+=2)q.push([QO[qi],QO[qi+1]]);
+  function mp(u,v){return[X0+u*w,Y0+v*h]}
+  var ring=[];q.forEach(function(t){ring.push(mp(1-t[0],t[1]))});q.slice().reverse().forEach(function(t){ring.push(mp(1-t[0],1-t[1]))});
+  q.forEach(function(t){ring.push(mp(t[0],1-t[1]))});q.slice().reverse().forEach(function(t){ring.push(mp(t[0],t[1]))});
+  ring=resample(ring.map(function(t){return[t[0],t[1],1]}),2);var NR=ring.length;
+  function at(i){return ring[((i%NR)+NR)%NR]}
+  function near(x,y){var b=0,bd=1e9;for(var i=0;i<NR;i++){var d=Math.hypot(ring[i][0]-x,ring[i][1]-y);if(d<bd){bd=d;b=i}}return b}
+  function seg(a,b){var o=[],st=b>=a?1:-1;for(var i=a;i!==b+st;i+=st)o.push(at(i).slice());return o}
+  var iTL=near(X0,Y0),iTR=near(X1,Y0),iBR=near(X1,Y1),iBL=near(X0,Y1),m=Math.round(R*1.6/2),sag=Math.min(6,h*.04);
+  /* outline polygon for the shadow clip */
+  var poly=ring.map(function(t){return t[0].toFixed(1)+','+t[1].toFixed(1)}).join(' ');
+  var c1=seg(iTL+m,iTL).concat(line(at(iTL),at(iBR),0,sag)).concat(seg(iBR,iBR+m)),
+      c2=seg(iTR+m,iTR).concat(line(at(iTR),at(iBL),0,sag)).concat(seg(iBL,iBL+m));
   var A=chain(c1),B=chain(c2);
   o+='<defs><linearGradient id="lkm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="#cfd6dd"/><stop offset=".65" stop-color="#8b95a0"/><stop offset="1" stop-color="#e9edf1"/></linearGradient>'
-   +'<linearGradient id="lkd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#aab2bb"/><stop offset="1" stop-color="#58616b"/></linearGradient>'
+   +'<linearGradient id="lkd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9c1c9"/><stop offset="1" stop-color="#626b75"/></linearGradient>'
    +'<linearGradient id="lkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset=".45" stop-color="#c6cdd5"/><stop offset=".56" stop-color="#a5aeb8"/><stop offset="1" stop-color="#e1e6eb"/></linearGradient>'
-   +'<filter id="lkb"><feGaussianBlur stdDeviation="1.6"/></filter>'
+   +'<filter id="lkb"><feGaussianBlur stdDeviation="1.7"/></filter>'
    +'<filter id="lks" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="4" stdDeviation="3.5" flood-color="#04121f" flood-opacity=".6"/></filter>'
-   +'<clipPath id="lkc"><rect x="'+X0+'" y="'+Y0+'" width="'+w+'" height="'+h+'" rx="'+R+'"/></clipPath></defs>';
-  o+='<g clip-path="url(#lkc)" opacity=".5" filter="url(#lkb)">'+A.sh+B.sh+'</g>';
-  o+='<g>'+B.out+'</g><g>'+A.out+'</g>';
-  var L=Math.max(.85,Math.min(1.2,h/112)),cx=P+w/2,cy=P+h/2;
+   +'<clipPath id="lkc"><polygon points="'+poly+'"/></clipPath>'
+   +'<clipPath id="lke">'+A.ends.concat(B.ends).map(function(e){return '<circle cx="'+e[0].toFixed(1)+'" cy="'+e[1].toFixed(1)+'" r="16"/>'}).join('')+'</clipPath></defs>';
+  o+='<g clip-path="url(#lkc)" opacity=".45" filter="url(#lkb)">'+A.sh+B.sh+'</g>';
+  o+=B.out+A.out;
+  /* the card's own rim passes over the chain tails, so they read as tucked behind the edge */
+  
+  var L=Math.max(.85,Math.min(1.2,h/112)),cx=P+w/2,cy=P+h/2+sag;
   o+='<g filter="url(#lks)" transform="translate('+cx.toFixed(1)+' '+(cy-6).toFixed(1)+') scale('+L.toFixed(2)+')">'
    +'<path d="M-13 18 V4 A13 13 0 0 1 13 4 V18" fill="none" stroke="#56606a" stroke-width="9" stroke-linecap="round"/>'
    +'<path d="M-13 18 V4 A13 13 0 0 1 13 4 V18" fill="none" stroke="url(#lkm)" stroke-width="6.2" stroke-linecap="round"/>'
