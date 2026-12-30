@@ -51,9 +51,11 @@
 .pfpc .m3dw{position:relative;display:block;width:84px;height:84px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 35% 30%,rgba(120,220,255,.55),rgba(10,60,120,.75) 70%);border:3px solid rgba(255,255,255,.4)}
 .pfpc.on .m3dw{border-color:var(--gold);box-shadow:0 0 14px rgba(255,226,122,.6)}
 .pfpc.lock{opacity:.45;cursor:default}.pfpc em{font-style:normal;font-size:12.5px}
-.grade.lock{filter:grayscale(1) brightness(.75);opacity:.55;cursor:not-allowed}
-.grade.lock:after{display:none!important}
-.grade .lki{position:absolute;top:8px;left:10px;font-size:20px;filter:none;text-shadow:none}
+.grade.lock{background-color:#6f7a86!important;background-blend-mode:luminosity!important;cursor:not-allowed}
+.grade.lock>*:not(.lkx){filter:grayscale(1);opacity:.55}
+.grade.lock:after,.grade.lock:before{display:none!important}
+.grade .lkx{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;margin:0!important;padding:0!important;z-index:3;pointer-events:none;border-radius:inherit;overflow:hidden;filter:none!important;opacity:1!important}
+.grade .lkx svg{display:block;width:100%;height:100%}
 </style>
 
 <link rel="icon" href="assets/icons/icon-192.png">
@@ -982,7 +984,7 @@ table.fit{min-width:0!important}table.fit th,table.fit td{white-space:normal;pad
   </div>
   <div class="hint" id="privacy"></div>
   <div dir="ltr" style="font:400 9px Rubik,sans-serif;color:#cfefff;opacity:.55;text-align:center;margin-top:6px">Dolphin model: &quot;Model 61A - Bottlenose Dolphin&quot; by DigitalLife3D, CC BY-NC 4.0 · &quot;School Of Fish&quot; by Titanas YT, CC BY 4.0 · &quot;Fan Coral Med&quot; by Valery.Li, CC BY 4.0 · &quot;Animated Crab rigged FREE&quot; by TwilightFox · &quot;Ice Gun&quot; by Andrey Gulev, CC BY 4.0 · &quot;Note book&quot; by Skreater, CC BY 4.0 · &quot;Pitted Puddled Beach Sand&quot; by -Arthur-, CC BY 4.0 (puddles removed) · <a href="https://nadav769.github.io/kfl-game/credits.html" target="_blank" rel="noopener" style="color:inherit">all credits</a></div>
-  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 30.12 · 20:52</div>
+  <div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.7;text-align:center;margin-top:6px">BUILD: 30.12 · 21:16</div>
 </div></div>
 
 <!-- REGISTER -->
@@ -1017,7 +1019,7 @@ table.fit{min-width:0!important}table.fit th,table.fit td{white-space:normal;pad
 <!-- MENU -->
 <div id="menu" class="screen"><div class="wrap mhome">
   <h1 class="logo" data-t="בועות לוח הכפל 3D">בועות לוח הכפל 3D</h1>
-  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 30.12 · 20:52</div>
+  <div id="mChips"></div><div style="font:700 11px Rubik,sans-serif;color:#9fe;opacity:.8;margin:-2px 0 4px">BUILD: 30.12 · 21:16</div>
   <h3 class="sec" id="mGradeH">בחרו כיתה</h3>
   <div class="grades">
     <button class="grade g1" data-g="1" type="button"><i class="gl">א</i><div class="tx"><em>כיתה א'</em><span>כפולות 1, 2, 5, 10</span></div></button>
@@ -5503,8 +5505,26 @@ function ensureFresh(cb){if(!SYNC){cb();return}var done=false,t=setTimeout(funct
 
 /* ====== תפריט ====== */
 var GRADE_TABLES={1:[2,5,10],2:[2,3,4,5,6],3:[2,3,4,5,6,7,8,9,10],4:[2,3,4,5,6,7,8,9,10,11,12],5:[2,3,4,5,6,7,8,9,10,11,12],6:[2,3,4,5,6,7,8,9,10,11,12]};
+/* v78: a locked grade is wrapped in two crossing chains held by a big padlock, like a locked box */
+function lockSvg(){var W=240,H=140,o='';
+  function chain(x0,y0,x1,y1){var dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy),a=Math.atan2(dy,dx)*180/Math.PI,n=Math.floor(L/15),sh='',fr='';
+    for(var i=0;i<=n;i++){var x=x0+dx*i/n,y=y0+dy*i/n,t='translate('+x.toFixed(1)+' '+y.toFixed(1)+') rotate('+a.toFixed(1)+')';
+      var e=i%2?'<rect x="-10" y="-2.4" width="20" height="4.8" rx="2.4"':'<ellipse rx="10.2" ry="5.8"';
+      sh+=(i%2?'<rect x="-8" y="-1.9" width="16" height="3.8" rx="1.9" transform="translate(1.6 2.4) '+t.slice(10)+'"':'')+'';
+      fr+=e+' transform="'+t+'" '+(i%2?'fill="url(#lkm)" stroke="#5f6873" stroke-width=".8"':'fill="none" stroke="url(#lkm)" stroke-width="4"')+'/>'}
+    return '<g opacity=".45" transform="translate(1.6 2.6)" filter="url(#lkb)">'+fr.replace(/url\(#lkm\)/g,'#0a1a2a').replace(/#5f6873/g,'#0a1a2a')+'</g>'+'<g>'+fr+'</g>'+'<g fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width=".9">'+fr.replace(/<rect[^>]*\/>/g,'').replace(/stroke="url\(#lkm\)" stroke-width="4"/g,'').replace(/rx="10.2" ry="5.8"/g,'rx="9" ry="4.4"')+'</g>'}
+  o+='<defs><linearGradient id="lkm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#cfd6dd"/><stop offset=".6" stop-color="#8f99a4"/><stop offset="1" stop-color="#e6eaee"/></linearGradient>'
+   +'<linearGradient id="lkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3f5f7"/><stop offset=".45" stop-color="#c3cad2"/><stop offset=".55" stop-color="#a7b0ba"/><stop offset="1" stop-color="#dfe4e9"/></linearGradient>'
+   +'<filter id="lkb" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.4"/></filter>'
+   +'<filter id="lks" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#04121f" flood-opacity=".55"/></filter></defs>';
+  o+=chain(-12,-8,W+12,H+8)+chain(W+12,-8,-12,H+8);
+  /* padlock */
+  o+='<g filter="url(#lks)" transform="translate(120 72) scale(1.12)"><path d="M-17 -6 V-20 A17 17 0 0 1 17 -20 V-6" fill="none" stroke="#5f6873" stroke-width="10.5" stroke-linecap="round"/><path d="M-17 -6 V-20 A17 17 0 0 1 17 -20 V-6" fill="none" stroke="url(#lkm)" stroke-width="7.5" stroke-linecap="round"/>'
+   +'<rect x="-27" y="-8" width="54" height="44" rx="8" fill="url(#lkg)" stroke="#5f6873" stroke-width="1.6"/><rect x="-23" y="-4" width="46" height="9" rx="4" fill="#ffffff" opacity=".55"/>'
+   +'<circle cx="0" cy="12" r="5.2" fill="#1d2731"/><path d="M-2.6 13 L2.6 13 L1.8 25 L-1.8 25 Z" fill="#1d2731"/></g>';
+  return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+o+'</svg>'}
 function applyMenuScope(){var g=me&&me.grade,tb=g?GRADE_TABLES[g]:null;
-  Array.prototype.forEach.call(document.querySelectorAll('#menu .grade'),function(b){var lk=!!g&&+b.dataset.g!==g;b.style.display='';b.classList.toggle('lock',lk);b.setAttribute('aria-disabled',lk?'true':'false');var ic=b.querySelector('.lki');if(lk&&!ic){ic=document.createElement('span');ic.className='lki';ic.textContent='🔒';b.appendChild(ic)}else if(!lk&&ic)ic.remove()});
+  Array.prototype.forEach.call(document.querySelectorAll('#menu .grade'),function(b){var lk=!!g&&+b.dataset.g!==g;b.style.display='';b.classList.toggle('lock',lk);b.setAttribute('aria-disabled',lk?'true':'false');var ic=b.querySelector('.lkx');if(lk&&!ic){ic=document.createElement('span');ic.className='lkx';ic.innerHTML=lockSvg();b.appendChild(ic)}else if(!lk&&ic)ic.remove()});
   Array.prototype.forEach.call(document.querySelectorAll('#tRow .tbtn'),function(b){b.style.display=(!tb||tb.indexOf(+b.dataset.t)>=0)?'':'none'});
   $('mGradeH').textContent=g?'המשחק של הכיתה שלי':'בחרו כיתה';
   var gr=document.querySelector('#menu .grades');gr.style.gridTemplateColumns=''}
